@@ -32,6 +32,20 @@ button.ctl:hover,button.ctl.on{border-color:var(--acc);color:var(--acc)}
 .banner{text-align:center;min-height:30px;font-size:19px;font-weight:800;color:var(--acc2);margin-top:10px}
 section{color:var(--mut);line-height:1.65;max-width:640px;margin:16px auto}section h2{color:var(--txt)}
 footer{color:var(--mut);font-size:13px;text-align:center;padding:14px}
+
+body{overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+h1{background:linear-gradient(90deg,#37e0a0,#4dc3ff,#b78cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1 span{color:transparent}
+.panel{border-color:#3a4a8a;box-shadow:0 0 0 1px rgba(77,195,255,.15),0 20px 50px rgba(0,0,0,.45),0 0 42px rgba(55,224,160,.08)}
+.hud span{background:#10162b;border:1px solid var(--line);border-radius:999px;padding:5px 12px}
+.big{box-shadow:0 6px 24px rgba(55,224,160,.45);animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.overlay{background:rgba(5,8,20,.55)}
+.confetti{position:fixed;top:-14px;width:10px;height:16px;z-index:99;pointer-events:none;border-radius:3px;animation:fall 2.2s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.9}}
+.panel.shaking{animation:pshake .22s}
+@keyframes pshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+button{touch-action:manipulation}
 </style></head><body><main>
 <h1>Memory <span>Pairs</span></h1>
 <p class="sub">Match every pair in as few moves as you can.</p>
@@ -40,6 +54,7 @@ footer{color:var(--mut);font-size:13px;text-align:center;padding:14px}
 <span>Time <b id="time">0:00</b></span><span>Best <b id="best">—</b></span><span>🔥 Streak <b id="streak">0</b></span></div>
 <div class="mem" id="grid"></div>
 <div class="banner" id="banner"></div>
+<div style="text-align:center"><button class="ctl" id="again" style="display:none;background:var(--acc);color:#06251a;font-weight:800;font-size:19px;padding:13px 34px;border-color:var(--acc)">↻ Play again (Space)</button></div>
 <div class="controls">
 <button class="ctl" data-size="easy">🌱 Easy 4×3</button>
 <button class="ctl on" data-size="classic">⭐ Classic 4×4</button>
@@ -66,7 +81,27 @@ function beep(f,d=.09,type="sine",g=.11){if(muted)return;try{AC=AC||new(window.A
  v.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(v).connect(AC.destination);
  o.start();o.stop(AC.currentTime+d)}catch(e){}}
 function setMute(){$("mute").textContent=muted?"🔇 Muted":"🔊 Sound";store.set("muted",muted)}
-$("mute").onclick=()=>{muted=!muted;setMute();beep(660)};setMute();
+$("mute").onclick=()=>{muted=!muted;setMute();
+/* Tier0 juice: synthesized music loop + confetti */
+let musicTimer=null,noteI=0;
+const NOTES=[523,587,659,784,880,784,659,587];
+function startMusic(){if(muted||musicTimer)return;
+ try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+  if(AC.state==="suspended")AC.resume()}catch(e){return}
+ musicTimer=setInterval(()=>{if(muted)return;
+  beep(NOTES[noteI%NOTES.length],.22,"triangle",.028);
+  if(noteI%4===0)beep(131,.5,"sine",.035);noteI++},300)}
+function stopMusic(){clearInterval(musicTimer);musicTimer=null}
+document.addEventListener("pointerdown",startMusic);
+document.addEventListener("keydown",startMusic);
+function celebrate(){const colors=["#37e0a0","#4dc3ff","#ffb84d","#ff7d9c","#ffe45e","#b78cff"];
+ for(let i=0;i<70;i++){const d=document.createElement("div");d.className="confetti";
+  d.style.left=Math.random()*100+"vw";d.style.background=colors[i%colors.length];
+  d.style.animationDelay=(Math.random()*.5)+"s";document.body.appendChild(d);
+  setTimeout(()=>d.remove(),3000)}}
+function panelShake(){const p=document.querySelector(".panel");if(!p)return;
+ p.classList.remove("shaking");void p.offsetWidth;p.classList.add("shaking")}
+if(muted)stopMusic();else startMusic();beep(660)};setMute();
 
 const ICONS=[
 {id:"apple",svg:'<svg viewBox="0 0 48 48"><path d="M24 14c-2-4 1-8 6-9 0 5-3 8-6 9z" fill="#37e0a0"/><path d="M24 16c-6-5-16-1-16 8 0 10 8 18 12 18 2 0 2-1 4-1s2 1 4 1c4 0 12-8 12-18 0-9-10-13-16-8z" fill="#ff5470"/></svg>'},
@@ -82,7 +117,7 @@ const ICONS=[
 {id:"berry",svg:'<svg viewBox="0 0 48 48"><path d="M24 44C14 36 9 27 11 19c1-5 7-7 13-7s12 2 13 7c2 8-3 17-13 25z" fill="#ff3355"/><path d="M24 13c-1-5-6-7-11-6 2 4 6 6 9 6-4-2-9 0-12 3 5 2 10 1 14-1 4 2 9 3 14 1-3-3-8-5-12-3 3 0 7-2 9-6-5-1-10 1-11 6z" fill="#2fbf71"/><g fill="#ffe45e"><circle cx="18" cy="24" r="1.6"/><circle cx="27" cy="22" r="1.6"/><circle cx="22" cy="31" r="1.6"/><circle cx="31" cy="30" r="1.6"/></g></svg>'},
 {id:"bell",svg:'<svg viewBox="0 0 48 48"><path d="M24 5a4 4 0 0 1 4 4c6 2 9 7 9 15l3 9H8l3-9c0-8 3-13 9-15a4 4 0 0 1 4-4z" fill="#ffe45e"/><rect x="7" y="33" width="34" height="5" rx="2.5" fill="#ffb84d"/><circle cx="24" cy="43" r="4" fill="#ff9f43"/></svg>'}];
 const SIZES={easy:{cols:4,pairs:6},classic:{cols:4,pairs:8},hard:{cols:6,pairs:12}};
-let size="classic",open=[],moves=0,pairs=0,lock=false,peekUsed=false,isDaily=false,matchCombo=0;
+let size="classic",open=[],moves=0,pairs=0,lock=false,peekUsed=false,isDaily=false,matchCombo=0,finished=false,previewShown=false;
 let startAt=null,timerInt=null,elapsed=0;
 function fmt(s){return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
 function tick(){if(startAt)$("time").textContent=fmt(Math.floor((Date.now()-startAt)/1000))}
@@ -100,7 +135,8 @@ function newGame(daily){
                  :Math.floor(Math.random()*1e9);
  const icons=ICONS.slice(0,cfg.pairs);
  const deck=seededShuffle([...icons,...icons],seed);
- open=[];moves=0;pairs=0;lock=false;peekUsed=false;matchCombo=0;startAt=null;elapsed=0;
+ if(!daily){const a=deck.indexOf(icons[0]),b=deck.lastIndexOf(icons[0]);[deck[0],deck[a]]=[deck[a],deck[0]];[deck[1],deck[b]]=[deck[b],deck[1]]}
+ open=[];moves=0;pairs=0;lock=false;peekUsed=false;matchCombo=0;finished=false;startAt=null;elapsed=0;$("again").style.display="none";
  clearInterval(timerInt);$("time").textContent="0:00";
  $("moves").textContent=0;$("pairs").textContent="0/"+cfg.pairs;
  $("banner").textContent=daily?"📅 Daily challenge — same board for everyone today!":"";
@@ -120,16 +156,22 @@ function newGame(daily){
     if(a.dataset.icon===c.dataset.icon){
      setTimeout(()=>{a.classList.add("done");c.classList.add("done")},180);
      open=[];pairs++;matchCombo++;$("pairs").textContent=pairs+"/"+cfg.pairs;
-     beep(740,.09);setTimeout(()=>beep(990,.1),80);
+     beep(620+matchCombo*90,.09);setTimeout(()=>beep(840+matchCombo*90,.1),80);
      if(matchCombo>=2&&pairs<cfg.pairs)
       $("banner").textContent="🔥 Combo ×"+matchCombo+" — "+matchCombo+" pairs in a row!";
      if(pairs===cfg.pairs)win(cfg);
-    }else{lock=true;matchCombo=0;a.classList.add("shake");c.classList.add("shake");beep(220,.1,"triangle",.07);
+    }else{lock=true;matchCombo=0;panelShake();a.classList.add("shake");c.classList.add("shake");beep(220,.1,"triangle",.07);
      setTimeout(()=>{a.classList.remove("open","shake");c.classList.remove("open","shake");
       open=[];lock=false},1180)}}};
   grid.appendChild(b)});
+ if(!previewShown){previewShown=true;lock=true;
+  const cards=[...grid.children];cards.forEach(c=>c.classList.add("open"));
+  $("banner").textContent="👀 Memorize the board!";
+  setTimeout(()=>{cards.forEach(c=>c.classList.remove("open"));lock=false;
+   $("banner").textContent=daily?"📅 Daily challenge — same board for everyone today!":"Tap two cards — first pair is on us!"},1100)}
 }
 function win(cfg){
+ finished=true;$("again").style.display="inline-block";celebrate();
  clearInterval(timerInt);elapsed=startAt?Math.floor((Date.now()-startAt)/1000):0;
  $("time").textContent=fmt(elapsed);
  const best=store.get(bestKey(),null),isBest=best===null||moves<best;
@@ -156,6 +198,7 @@ document.querySelectorAll("[data-size]").forEach(b=>b.onclick=()=>{
  document.querySelectorAll("[data-size]").forEach(o=>o.classList.toggle("on",o===b));
  newGame(false);beep(520,.06)});
 $("new").onclick=()=>{newGame(false);beep(520,.06)};
+$("again").onclick=()=>{newGame(isDaily);beep(660,.07)};
 $("daily").onclick=()=>{newGame(true);beep(620,.07)};
 $("peek").onclick=()=>{
  if(peekUsed||lock){$("banner").textContent=peekUsed?"👀 Peek already used this game.":"";return}
@@ -168,6 +211,7 @@ $("peek").onclick=()=>{
 document.addEventListener("keydown",e=>{
  if(e.key==="m"||e.key==="M"){muted=!muted;setMute()}
  if(e.key==="n"||e.key==="N")newGame(false);
+ if((e.key===" "||e.key==="Enter")&&finished){e.preventDefault();newGame(isDaily)}
  if(e.key==="d"||e.key==="D")newGame(true)});
 newGame(true);
 </script></body></html>
