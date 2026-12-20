@@ -47,7 +47,7 @@ footer{color:var(--mut);font-size:13px;text-align:center;padding:14px}
 </div>
 <section><h2>How to play</h2>
 <p>Every orb grows your snake and nudges the speed up. Eat orbs within 4 seconds of each other to raise your combo multiplier (up to ×5). Every 5 orbs you level up — from level 3, neon blocks appear as obstacles. A bonus star worth 50 points flashes on the board for a few seconds; risk the detour or play safe?</p>
-<p>Free in your browser — no download, no sign-up. Best score is stored locally on your device only. Press <b>P</b> or <b>Space</b> to pause, <b>M</b> to mute.</p></section>
+<p>Free in your browser — no download, no sign-up. Best score is stored locally on your device only. After Play there is a 3-2-1 countdown and the snake waits for your first direction. Press <b>P</b> to pause, <b>Space</b> or click to restart after a crash, <b>M</b> to mute.</p></section>
 </main><footer>PlayLoop Daily · Original browser game · Scores stay on your device</footer>
 <script>
 "use strict";
@@ -65,7 +65,7 @@ function setMute(){$("mute").textContent=muted?"🔇 Muted":"🔊 Sound";store.s
 $("mute").onclick=()=>{muted=!muted;setMute();beep(660)};setMute();
 
 const cv=$("cv"),x=cv.getContext("2d"),CELL=24,N=20;
-const SPEEDS={chill:190,classic:150,turbo:112};
+const SPEEDS={chill:240,classic:210,turbo:160}; /* v2: level-1 speed ~30% slower */
 let speedMode=store.get("snakeSpeed","classic");if(!SPEEDS[speedMode])speedMode="classic";
 document.querySelectorAll("[data-speed]").forEach(b=>{
  b.classList.toggle("on",b.dataset.speed===speedMode);
@@ -75,6 +75,7 @@ document.querySelectorAll("[data-speed]").forEach(b=>{
 
 let snake,dir,queue,food,bonus,blocks,parts,score,orbs,combo,lastEat,level;
 let timer=null,paused=false,playing=false;
+let countdown=0,waitingFirst=false,firstDir=null,crash=null,floats=[],cdTimer=null;
 $("best").textContent=store.get("snakeBest",0);
 const free=p=>!snake.some(s=>s.x===p.x&&s.y===p.y)&&!blocks.some(s=>s.x===p.x&&s.y===p.y)
  &&!(food&&food.x===p.x&&food.y===p.y);
@@ -107,6 +108,21 @@ function draw(){
  parts=parts.filter(p=>p.life>0);
  parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.life-=.05;x.globalAlpha=Math.max(0,p.life);
   x.fillStyle=p.color;x.beginPath();x.arc(p.x,p.y,3,0,7);x.fill();x.globalAlpha=1});
+ if(crash){const cx=Math.max(0,Math.min(N-1,crash.x))*CELL,cy=Math.max(0,Math.min(N-1,crash.y))*CELL;
+  x.strokeStyle=Math.floor(Date.now()/160)%2?"#ff5470":"#ffffff";x.lineWidth=4;
+  x.strokeRect(cx+2,cy+2,CELL-4,CELL-4);
+  x.beginPath();x.moveTo(cx+5,cy+5);x.lineTo(cx+CELL-5,cy+CELL-5);
+  x.moveTo(cx+CELL-5,cy+5);x.lineTo(cx+5,cy+CELL-5);x.stroke();x.lineWidth=1}
+ floats=floats.filter(f=>f.life>0);
+ floats.forEach(f=>{f.y-=.9;f.life-=.035;x.globalAlpha=Math.max(0,f.life);
+  x.fillStyle=f.color;x.font="bold 17px system-ui";x.textAlign="center";
+  x.fillText(f.text,f.x,f.y);x.globalAlpha=1});
+ if(countdown>0||waitingFirst){x.fillStyle="rgba(5,8,20,.45)";x.fillRect(0,0,480,480);
+  x.fillStyle="#eef2ff";x.textAlign="center";
+  if(countdown>0){x.font="bold 110px system-ui";x.fillText(countdown,240,270)}
+  else{x.font="bold 30px system-ui";x.fillText("Your move!",240,228);
+   x.font="19px system-ui";x.fillStyle="#aab6d8";
+   x.fillText("Press an arrow key, WASD or swipe to start",240,262)}}
 }
 function interval(){return Math.max(62,SPEEDS[speedMode]-orbs*2.2-(level-1)*6)}
 function restartTimer(){clearInterval(timer);timer=setInterval(step,interval())}
@@ -119,19 +135,25 @@ function gameOver(){
  $("ovTitle").textContent=isBest?"🏆 New best!":"Game over";
  $("ovText").innerHTML="Score <b>"+score+"</b> · Level "+level+" · Length "+snake.length+
   "<br>"+(score>=500?"Legendary run!":score>=250?"Great run — the combo is your friend.":score>=100?"Solid! Chase the bonus stars.":"Tip: plan two turns ahead.");
- $("play").textContent="↻ Play again";$("ov").classList.remove("hidden");
+ $("play").textContent="↻ Play again (Space / click)";
+ setTimeout(()=>{if(!playing)$("ov").classList.remove("hidden")},750);
 }
 function step(){
- if(queue.length){const d=queue.shift();if(!(d.x===-dir.x&&d.y===-dir.y))dir=d}
+ while(queue.length){const d=queue.shift();
+  if(d.x===dir.x&&d.y===dir.y)continue;
+  if(d.x===-dir.x&&d.y===-dir.y)continue; /* never reverse into yourself */
+  dir=d;break}
  const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
  if(head.x<0||head.y<0||head.x>=N||head.y>=N||snake.some(p=>p.x===head.x&&p.y===head.y)
-   ||blocks.some(p=>p.x===head.x&&p.y===head.y)){draw();gameOver();return}
+   ||blocks.some(p=>p.x===head.x&&p.y===head.y)){crash=head;burst(Math.max(0,Math.min(N-1,head.x))*CELL+12,Math.max(0,Math.min(N-1,head.y))*CELL+12,"#ff5470");draw();gameOver();return}
  snake.unshift(head);
  const now=Date.now();
  if(bonus&&now>bonus.until)bonus=null;
  if(head.x===food.x&&head.y===food.y){
   combo=now-lastEat<4000?Math.min(5,combo+1):1;lastEat=now;orbs++;
   score+=10*combo;beep(520+combo*90,.08);burst(head.x*CELL+12,head.y*CELL+12,"#ffb84d");
+  floats.push({x:head.x*CELL+12,y:head.y*CELL-2,life:1,color:"#ffb84d",
+   text:"+"+(10*combo)+(combo>1?"  combo ×"+combo:"")});
   food=place();
   const nl=1+Math.floor(orbs/5);
   if(nl>level){level=nl;toast("⬆ Level "+level+(level===3?" — obstacles appear!":""));
@@ -140,28 +162,45 @@ function step(){
   restartTimer();
  }else if(bonus&&head.x===bonus.x&&head.y===bonus.y){
   score+=50;bonus=null;beep(1180,.16,"triangle",.14);burst(head.x*CELL+12,head.y*CELL+12,"#ffe45e");
+  floats.push({x:head.x*CELL+12,y:head.y*CELL-2,life:1,color:"#ffe45e",text:"+50 ★"});
   toast("★ +50 bonus!");
  }else snake.pop();
  if(now-lastEat>=4000&&combo>1){combo=1}
  hud();draw();
 }
+function beginMove(){
+ waitingFirst=false;countdown=0;$("ov").classList.add("hidden");
+ if(firstDir){queue=[firstDir];firstDir=null}
+ restartTimer();beep(880,.09);draw();
+}
 function start(){
  snake=[{x:9,y:10},{x:8,y:10},{x:7,y:10}];dir={x:1,y:0};queue=[];
- blocks=[];parts=[];bonus=null;score=0;orbs=0;combo=1;lastEat=0;level=1;paused=false;playing=true;
- food=place();hud();draw();$("ov").classList.add("hidden");
- $("pause").textContent="⏸ Pause";restartTimer();beep(660,.07);
+ blocks=[];parts=[];floats=[];crash=null;bonus=null;score=0;orbs=0;combo=1;lastEat=0;level=1;
+ paused=false;playing=true;firstDir=null;
+ food=place();hud();$("ov").classList.add("hidden");
+ $("pause").textContent="⏸ Pause";
+ clearInterval(timer);timer=null;clearInterval(cdTimer);
+ countdown=3;waitingFirst=true;draw();beep(520,.09);
+ cdTimer=setInterval(()=>{countdown--;
+  if(countdown>0){beep(520,.09);draw()}
+  else{clearInterval(cdTimer);cdTimer=null;
+   if(firstDir)beginMove();else{toast("Press a direction to start");draw()}}},620);
 }
 $("play").onclick=start;
-function togglePause(){if(!playing)return;
+function togglePause(){if(!playing||countdown>0||waitingFirst)return;
  if(paused){paused=false;restartTimer();$("pause").textContent="⏸ Pause";$("ov").classList.add("hidden")}
  else{paused=true;clearInterval(timer);timer=null;$("pause").textContent="▶ Resume";
   $("ovTitle").textContent="Paused";$("ovText").textContent="Take a breath. Your snake is waiting.";
   $("play").textContent="▶ Resume";$("ov").classList.remove("hidden")}}
 $("pause").onclick=togglePause;
 const DIRS={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}};
-function turn(name){const d=DIRS[name];if(!d)return;
+function turn(name){const d=DIRS[name];if(!d||!playing||paused)return;
+ if(waitingFirst){if(d.x===-1&&d.y===0)return; /* neck is on the left */
+  firstDir=d;if(countdown<=0)beginMove();return}
  const last=queue.length?queue[queue.length-1]:dir;
- if(!(d.x===-last.x&&d.y===-last.y)&&queue.length<3)queue.push(d)}
+ if(d.x===last.x&&d.y===last.y)return;
+ if(d.x===-last.x&&d.y===-last.y)return;
+ if(queue.length<4)queue.push(d)}
 document.querySelectorAll("[data-dir]").forEach(b=>{
  b.addEventListener("pointerdown",e=>{e.preventDefault();turn(b.dataset.dir)})});
 let ts=null;
@@ -177,8 +216,10 @@ document.addEventListener("keydown",e=>{
  else if(e.key==="m"||e.key==="M"){muted=!muted;setMute()}
  else if(e.key==="Enter"&&!playing)start();
 });
+cv.addEventListener("pointerdown",()=>{if(!playing)start()});
+$("ov").addEventListener("pointerdown",e=>{if(!playing&&e.target===$("ov"))start()});
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&playing&&!paused)togglePause()});
 snake=[{x:9,y:10},{x:8,y:10},{x:7,y:10}];dir={x:1,y:0};queue=[];blocks=[];parts=[];
-score=0;orbs=0;combo=1;level=1;lastEat=0;food={x:14,y:10};hud();draw();
-setInterval(()=>{if(!playing||paused)draw()},120);
+score=0;orbs=0;combo=1;level=1;lastEat=0;floats=[];crash=null;food={x:14,y:10};hud();draw();
+setInterval(()=>{if(!playing||paused||countdown>0||waitingFirst||floats.length)draw()},120);
 </script></body></html>
