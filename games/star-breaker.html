@@ -27,6 +27,20 @@ button:hover{border-color:var(--acc);color:var(--acc)}
 .prog i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),#4dc3ff);width:0%;transition:width .25s}
 section{color:var(--mut);line-height:1.65;max-width:720px;margin:16px auto}section h2{color:var(--txt)}
 footer{color:var(--mut);font-size:13px;text-align:center;padding:14px}
+
+body{overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+h1{background:linear-gradient(90deg,#37e0a0,#4dc3ff,#b78cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1 span{color:transparent}
+.panel{border-color:#3a4a8a;box-shadow:0 0 0 1px rgba(77,195,255,.15),0 20px 50px rgba(0,0,0,.45),0 0 42px rgba(55,224,160,.08)}
+.hud span{background:#10162b;border:1px solid var(--line);border-radius:999px;padding:5px 12px}
+.big{box-shadow:0 6px 24px rgba(55,224,160,.45);animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.overlay{background:rgba(5,8,20,.55)}
+.confetti{position:fixed;top:-14px;width:10px;height:16px;z-index:99;pointer-events:none;border-radius:3px;animation:fall 2.2s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.9}}
+.panel.shaking{animation:pshake .22s}
+@keyframes pshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+button{touch-action:manipulation}
 </style></head><body><main>
 <h1>Star <span>Breaker</span></h1>
 <p class="sub">Bounce the star, smash every brick, catch the power-ups.</p>
@@ -58,7 +72,27 @@ function beep(f,d=.07,type="sine",g=.1){if(muted)return;try{AC=AC||new(window.Au
  v.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(v).connect(AC.destination);
  o.start();o.stop(AC.currentTime+d)}catch(e){}}
 function setMute(){$("mute").textContent=muted?"🔇 Muted":"🔊 Sound";store.set("muted",muted)}
-$("mute").onclick=()=>{muted=!muted;setMute();beep(660)};setMute();
+$("mute").onclick=()=>{muted=!muted;setMute();
+/* Tier0 juice: synthesized music loop + confetti */
+let musicTimer=null,noteI=0;
+const NOTES=[523,587,659,784,880,784,659,587];
+function startMusic(){if(muted||musicTimer)return;
+ try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+  if(AC.state==="suspended")AC.resume()}catch(e){return}
+ musicTimer=setInterval(()=>{if(muted)return;
+  beep(NOTES[noteI%NOTES.length],.22,"triangle",.028);
+  if(noteI%4===0)beep(131,.5,"sine",.035);noteI++},300)}
+function stopMusic(){clearInterval(musicTimer);musicTimer=null}
+document.addEventListener("pointerdown",startMusic);
+document.addEventListener("keydown",startMusic);
+function celebrate(){const colors=["#37e0a0","#4dc3ff","#ffb84d","#ff7d9c","#ffe45e","#b78cff"];
+ for(let i=0;i<70;i++){const d=document.createElement("div");d.className="confetti";
+  d.style.left=Math.random()*100+"vw";d.style.background=colors[i%colors.length];
+  d.style.animationDelay=(Math.random()*.5)+"s";document.body.appendChild(d);
+  setTimeout(()=>d.remove(),3000)}}
+function panelShake(){const p=document.querySelector(".panel");if(!p)return;
+ p.classList.remove("shaking");void p.offsetWidth;p.classList.add("shaking")}
+if(muted)stopMusic();else startMusic();beep(660)};setMute();
 
 const cv=$("cv"),x=cv.getContext("2d"),W=640,H=440;
 const COLORS=["#37e0a0","#4dc3ff","#b78cff","#ffb84d","#ff7d9c","#ffe45e"];
@@ -73,7 +107,7 @@ const LEVELS=[
 let paddle,ball,bricks,drops,parts,score,lives,level,combo,serving,wideUntil,slowUntil;
 let floats=[],shakeUntil=0,totalBricks=0;
 let raf=null,paused=false,playing=false,keys={},lastT=0;
-$("best").textContent=store.get("breakerBest",0);
+$("best").textContent=store.get("breakerBest",0);if(store.get("breakerBest",0)>0)$("ovText").innerHTML+=" <br>🏆 Best: <b>"+store.get("breakerBest",0)+"</b> — beat it!";
 function toast(t){$("toast").textContent=t;clearTimeout(toast._t);toast._t=setTimeout(()=>$("toast").textContent="",2400)}
 function hud(){$("score").textContent=score;$("level").textContent=level;
  $("lives").textContent=lives>0?"★".repeat(lives)+" ("+lives+")":"0";
@@ -91,7 +125,7 @@ function wall(){
  totalBricks=bricks.filter(k=>k.hp!==Infinity).length;
 }
 function resetBall(){
- const sp=4.6+level*.35;
+ const sp=level===1?3.5:4.6+level*.35;
  ball={x:W/2,y:392,vx:sp*.55*(Math.random()<.5?-1:1),vy:-sp,r:9,speed:sp};
  serving=true;combo=1;
 }
@@ -154,14 +188,14 @@ function gameOver(){
  playing=false;cancelAnimationFrame(raf);raf=null;
  beep(160,.35,"sawtooth",.1);setTimeout(()=>beep(110,.4,"sawtooth",.1),160);
  const best=store.get("breakerBest",0),isBest=score>best;
- if(isBest){store.set("breakerBest",score);$("best").textContent=score}
+ if(isBest){store.set("breakerBest",score);$("best").textContent=score;celebrate()}
  $("ovTitle").textContent=isBest?"🏆 New best!":"Game over";
  $("ovText").innerHTML="Score <b>"+score+"</b> · Reached level "+level+
   "<br>"+(level>=4?"You cracked the hard walls!":level>=2?"Nice — combos are where the points hide.":"Tip: edge hits angle the star to the corners.");
  $("play").textContent="↻ Play again";$("ov").classList.remove("hidden");
 }
 function levelClear(){
- level++;score+=100;toast("🎉 Level clear! +100 — Level "+level);
+ level++;score+=100;toast("🎉 Level clear! +100 — Level "+level);celebrate();
  [660,880,1100].forEach((f,i)=>setTimeout(()=>beep(f,.13,"triangle",.12),i*100));
  wall();resetBall();hud();
 }
@@ -228,6 +262,7 @@ function start(){
  cancelAnimationFrame(raf);raf=requestAnimationFrame(step);beep(660,.07);
 }
 $("play").onclick=()=>{if(paused&&playing)togglePause();else start()};
+$("ov").addEventListener("pointerdown",()=>{if(!playing)start()});
 function togglePause(){if(!playing)return;
  if(paused){paused=false;$("pause").textContent="⏸ Pause";$("ov").classList.add("hidden");
   lastT=0;raf=requestAnimationFrame(step)}
