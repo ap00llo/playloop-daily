@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Memory Pairs — Daily Challenge · PlayLoop Daily</title>
+<meta name="description" content="Match all the pairs in as few moves as you can. Three board sizes, a daily challenge, star ratings and streaks.">
+<style>
+:root{--bg:#0b1020;--card:#151c33;--line:#28335c;--txt:#eef2ff;--mut:#aab6d8;--acc:#37e0a0;--acc2:#ffb84d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#1d2b5c,var(--bg));color:var(--txt);min-height:100vh}
+main{max-width:640px;margin:auto;padding:14px}
+h1{text-align:center;margin:6px 0 2px;font-size:clamp(28px,6vw,42px)}h1 span{color:var(--acc)}
+.sub{text-align:center;color:var(--mut);margin:0 0 12px}
+.panel{background:rgba(21,28,51,.92);border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.hud{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;color:var(--mut);margin:4px 0 12px;font-size:15px}.hud b{color:#fff}
+.mem{display:grid;gap:10px;justify-content:center;max-width:480px;margin:auto}
+.mem button{aspect-ratio:1;border-radius:14px;background:linear-gradient(145deg,#22315f,#18234a);
+ border:1px solid var(--line);color:var(--txt);cursor:pointer;padding:0;position:relative;
+ transition:transform .28s,background .28s;transform-style:preserve-3d}
+.mem button .face{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.mem button .back{font-size:26px;color:var(--acc);font-weight:800}
+.mem button .front{font-size:clamp(26px,7vw,40px);opacity:0;transform:rotateY(90deg);transition:opacity .18s,transform .28s}
+.mem button.open,.mem button.done{transform:rotateY(180deg);background:#24356e}
+.mem button.open .front,.mem button.done .front{opacity:1;transform:rotateY(180deg)}
+.mem button.open .back,.mem button.done .back{opacity:0}
+.mem button.done{border-color:var(--acc);box-shadow:0 0 14px rgba(55,224,160,.35)}
+.mem button.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:rotateY(180deg) translateX(0)}25%{transform:rotateY(180deg) translateX(-4px)}75%{transform:rotateY(180deg) translateX(4px)}}
+.controls{display:flex;gap:9px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+button.ctl{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:11px 17px;font-size:15px;cursor:pointer}
+button.ctl:hover,button.ctl.on{border-color:var(--acc);color:var(--acc)}
+.banner{text-align:center;min-height:30px;font-size:19px;font-weight:800;color:var(--acc2);margin-top:10px}
+section{color:var(--mut);line-height:1.65;max-width:640px;margin:16px auto}section h2{color:var(--txt)}
+footer{color:var(--mut);font-size:13px;text-align:center;padding:14px}
+</style></head><body><main>
+<h1>Memory <span>Pairs</span></h1>
+<p class="sub">Match every pair in as few moves as you can.</p>
+<div class="panel">
+<div class="hud"><span>Moves <b id="moves">0</b></span><span>Pairs <b id="pairs">0/8</b></span>
+<span>Time <b id="time">0:00</b></span><span>Best <b id="best">—</b></span><span>🔥 Streak <b id="streak">0</b></span></div>
+<div class="mem" id="grid"></div>
+<div class="banner" id="banner"></div>
+<div class="controls">
+<button class="ctl" data-size="easy">🌱 Easy 4×3</button>
+<button class="ctl on" data-size="classic">⭐ Classic 4×4</button>
+<button class="ctl" data-size="hard">🧠 Hard 6×4</button></div>
+<div class="controls">
+<button class="ctl" id="daily">📅 Daily challenge</button>
+<button class="ctl" id="new">↻ New game</button>
+<button class="ctl" id="peek">👀 Peek (3s)</button>
+<button class="ctl" id="mute">🔊 Sound</button></div>
+</div>
+<section><h2>How to play</h2>
+<p>Tap two cards. Matching pairs stay face up; mismatches flip back — remember where they were! Fewer moves and a faster time earn up to ⭐⭐⭐. Use <b>Peek</b> once per game to glimpse the whole board for 3 seconds (it costs 2 moves).</p>
+<p>The <b>Daily challenge</b> deals the same Classic layout to every player that day, so scores are comparable — finish it daily to build your streak. Free in your browser, no sign-up; best scores and streaks are stored locally on your device only.</p></section>
+</main><footer>PlayLoop Daily · Original browser game · Scores stay on your device</footer>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem("playloop_"+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+set(k,v){try{localStorage.setItem("playloop_"+k,JSON.stringify(v))}catch(e){}}};
+let AC=null,muted=store.get("muted",false);
+function beep(f,d=.09,type="sine",g=.11){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+ if(AC.state==="suspended")AC.resume();const o=AC.createOscillator(),v=AC.createGain();
+ o.type=type;o.frequency.value=f;v.gain.setValueAtTime(g,AC.currentTime);
+ v.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(v).connect(AC.destination);
+ o.start();o.stop(AC.currentTime+d)}catch(e){}}
+function setMute(){$("mute").textContent=muted?"🔇 Muted":"🔊 Sound";store.set("muted",muted)}
+$("mute").onclick=()=>{muted=!muted;setMute();beep(660)};setMute();
+
+const ICONS=["🍎","🚀","🐼","🎸","🌵","🦉","🍩","⚽","🎈","🐙","🍓","🔔"];
+const SIZES={easy:{cols:4,pairs:6},classic:{cols:4,pairs:8},hard:{cols:6,pairs:12}};
+let size="classic",open=[],moves=0,pairs=0,lock=false,peekUsed=false,isDaily=false;
+let startAt=null,timerInt=null,elapsed=0;
+function fmt(s){return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+function tick(){if(startAt)$("time").textContent=fmt(Math.floor((Date.now()-startAt)/1000))}
+function bestKey(){return "memoryBest_"+size}
+function showBest(){const b=store.get(bestKey(),null);$("best").textContent=b===null?"—":b+" moves"}
+function showStreak(){$("streak").textContent=store.get("memoryStreak",0)}
+function seededShuffle(arr,seed){let s=seed>>>0;const rnd=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};
+ for(let i=arr.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
+function stars(m,p){return m<=p*1.6?"⭐⭐⭐":m<=p*2.3?"⭐⭐":"⭐"}
+function newGame(daily){
+ isDaily=!!daily;if(daily){size="classic";
+  document.querySelectorAll("[data-size]").forEach(o=>o.classList.toggle("on",o.dataset.size==="classic"))}
+ const cfg=SIZES[size],today=new Date();
+ const seed=daily?today.getFullYear()*10000+(today.getMonth()+1)*100+today.getDate()
+                 :Math.floor(Math.random()*1e9);
+ const icons=ICONS.slice(0,cfg.pairs);
+ const deck=seededShuffle([...icons,...icons],seed);
+ open=[];moves=0;pairs=0;lock=false;peekUsed=false;startAt=null;elapsed=0;
+ clearInterval(timerInt);$("time").textContent="0:00";
+ $("moves").textContent=0;$("pairs").textContent="0/"+cfg.pairs;
+ $("banner").textContent=daily?"📅 Daily challenge — same board for everyone today!":"";
+ showBest();showStreak();
+ const grid=$("grid");grid.innerHTML="";
+ grid.style.gridTemplateColumns="repeat("+cfg.cols+",1fr)";
+ deck.forEach(icon=>{
+  const b=document.createElement("button");b.dataset.icon=icon;
+  b.setAttribute("aria-label","memory card");
+  b.innerHTML='<span class="face back">?</span><span class="face front">'+icon+"</span>";
+  b.onclick=()=>{
+   if(lock||b.classList.contains("open")||b.classList.contains("done"))return;
+   if(!startAt){startAt=Date.now();timerInt=setInterval(tick,500)}
+   beep(440,.05);b.classList.add("open");open.push(b);
+   if(open.length===2){moves++;$("moves").textContent=moves;
+    const[a,c]=open;
+    if(a.dataset.icon===c.dataset.icon){
+     setTimeout(()=>{a.classList.add("done");c.classList.add("done")},180);
+     open=[];pairs++;$("pairs").textContent=pairs+"/"+cfg.pairs;
+     beep(740,.09);setTimeout(()=>beep(990,.1),80);
+     if(pairs===cfg.pairs)win(cfg);
+    }else{lock=true;a.classList.add("shake");c.classList.add("shake");beep(220,.1,"triangle",.07);
+     setTimeout(()=>{a.classList.remove("open","shake");c.classList.remove("open","shake");
+      open=[];lock=false},780)}}};
+  grid.appendChild(b)});
+}
+function win(cfg){
+ clearInterval(timerInt);elapsed=startAt?Math.floor((Date.now()-startAt)/1000):0;
+ $("time").textContent=fmt(elapsed);
+ const best=store.get(bestKey(),null),isBest=best===null||moves<best;
+ if(isBest){store.set(bestKey(),moves);showBest()}
+ [660,880,1100,1320].forEach((f,i)=>setTimeout(()=>beep(f,.14,"triangle",.12),i*110));
+ let extra="";
+ if(isDaily){
+  const today=new Date(),key=today.getFullYear()+"-"+(today.getMonth()+1)+"-"+today.getDate();
+  const last=store.get("memoryDailyLast","");
+  if(last!==key){
+   const y=new Date(today-864e5),ykey=y.getFullYear()+"-"+(y.getMonth()+1)+"-"+y.getDate();
+   const streak=last===ykey?store.get("memoryStreak",0)+1:1;
+   store.set("memoryStreak",streak);store.set("memoryDailyLast",key);showStreak();
+   extra=" 🔥 "+streak+"-day streak!";}
+ }
+ $("banner").textContent="🎉 "+stars(moves,cfg.pairs)+" Finished in "+moves+" moves · "+fmt(elapsed)
+  +(isBest?" · New best!":"")+extra;
+}
+document.querySelectorAll("[data-size]").forEach(b=>b.onclick=()=>{
+ size=b.dataset.size;
+ document.querySelectorAll("[data-size]").forEach(o=>o.classList.toggle("on",o===b));
+ newGame(false);beep(520,.06)});
+$("new").onclick=()=>{newGame(false);beep(520,.06)};
+$("daily").onclick=()=>{newGame(true);beep(620,.07)};
+$("peek").onclick=()=>{
+ if(peekUsed||lock){$("banner").textContent=peekUsed?"👀 Peek already used this game.":"";return}
+ peekUsed=true;moves+=2;$("moves").textContent=moves;lock=true;beep(880,.12);
+ const cards=[...document.querySelectorAll("#grid button")];
+ cards.forEach(c=>c.classList.add("open"));
+ setTimeout(()=>{cards.forEach(c=>{if(!c.classList.contains("done"))c.classList.remove("open")});
+  open=[];lock=false},3000);
+ $("banner").textContent="👀 Memorize! (+2 moves)";};
+document.addEventListener("keydown",e=>{
+ if(e.key==="m"||e.key==="M"){muted=!muted;setMute()}
+ if(e.key==="n"||e.key==="N")newGame(false);
+ if(e.key==="d"||e.key==="D")newGame(true)});
+newGame(true);
+</script></body></html>
