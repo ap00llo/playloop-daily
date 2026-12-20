@@ -3,255 +3,65 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PlayLoop Daily — Free Mini Games, No Download</title>
-<meta name="description" content="Play free mini games in your browser: Neon Snake, Memory Pairs and Star Breaker. No download, no sign-up, works on phone and desktop.">
-<meta property="og:title" content="PlayLoop Daily — Free Mini Games">
+<title>PlayLoop Daily — Free Browser Games, No Download, No Sign-Up</title>
+<meta name="description" content="Play free mini games in your browser: Neon Snake arcade, Memory Pairs daily card matching, and Star Breaker brick breaker. No download, no sign-up, works on phone and desktop.">
+<meta property="og:title" content="PlayLoop Daily — Free Browser Games">
 <meta property="og:description" content="Three quick browser games. No download, no sign-up.">
 <meta property="og:type" content="website">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"PlayLoop Daily","description":"Free browser mini games with no download or sign-up."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"PlayLoop Daily","description":"Free browser mini games with no download or sign-up.","url":"https://ap00llo.github.io/playloop-daily/"}</script>
 <style>
-:root{--bg:#0b1020;--card:#151c33;--line:#28335c;--txt:#eef2ff;--mut:#aab6d8;--acc:#37e0a0;--acc2:#ffb84d}
+:root{--bg:#0b1020;--card:#151c33;--line:#28335c;--txt:#eef2ff;--mut:#aab6d8;--acc:#37e0a0}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#1d2b5c,var(--bg));color:var(--txt)}
 header,main,footer{max-width:1060px;margin:auto;padding:20px}
-header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
 .logo{font-size:28px;font-weight:800}.logo span{color:var(--acc)}
-nav a{color:var(--mut);text-decoration:none;margin-left:16px}nav a:hover{color:#fff}
 .hero{text-align:center;padding:28px 10px 8px}.hero h1{font-size:clamp(30px,5vw,52px);margin:0 0 10px}.hero p{color:var(--mut);font-size:18px}
-.tabs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:22px 0}
-button{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:11px 18px;font-size:16px;cursor:pointer}
-button:hover,button.on{border-color:var(--acc);color:var(--acc)}
-.panel{background:rgba(21,28,51,.92);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
-.game{display:none}.game.on{display:block}
-.hud{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;color:var(--mut);margin:8px 0 14px}.hud b{color:#fff}
-canvas{display:block;margin:auto;max-width:100%;background:#070b18;border:1px solid var(--line);border-radius:14px;touch-action:none}
-.controls{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
-.pad{display:grid;grid-template-columns:repeat(3,58px);gap:8px;justify-content:center;margin-top:14px}.pad button{padding:14px 0;border-radius:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:22px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}.card p{color:var(--mut);line-height:1.55}
-.mem{display:grid;grid-template-columns:repeat(4,minmax(58px,92px));gap:10px;justify-content:center}
-.mem button{aspect-ratio:1;font-size:34px;border-radius:14px;background:#1b2547}.mem button.open{background:#24356e}.mem button.done{border-color:var(--acc);opacity:.75}
-section{line-height:1.65;color:var(--mut)}section h2,section h3{color:var(--txt)}
-.adslot{border:1px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--mut);margin:22px 0}
-footer{color:var(--mut);font-size:14px;text-align:center}
-@media(max-width:560px){nav{display:none}.mem{grid-template-columns:repeat(4,1fr)}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin:26px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.card img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.card div{padding:18px}.card p{color:var(--mut);line-height:1.55}
+.play{display:inline-block;background:var(--acc);color:#06281c;font-weight:800;padding:11px 22px;border-radius:999px;text-decoration:none}
+.alt{color:var(--mut);font-size:14px;margin-left:12px}
+section{line-height:1.7;color:var(--mut)}section h2{color:var(--txt)}
+footer{color:var(--mut);text-align:center}
 </style>
 </head>
 <body>
-<header><div class="logo">Play<span>Loop</span> Daily</div>
-<nav><a href="#play">Play</a><a href="#games">Games</a><a href="#how">How it works</a><a href="#faq">FAQ</a></nav></header>
+<header><div class="logo">PlayLoop <span>Daily</span></div></header>
 <main>
-<div class="hero"><h1>Free mini games.<br>No download. No sign-up.</h1>
-<p>Three quick games built for a five-minute break — on phone or desktop.</p></div>
-
-<div class="tabs" id="play">
-<button class="tab on" data-g="snake">🐍 Neon Snake</button>
-<button class="tab" data-g="memory">🧠 Memory Pairs</button>
-<button class="tab" data-g="breaker">⭐ Star Breaker</button>
+<div class="hero">
+<h1>Free browser games, no download</h1>
+<p>Three quick games for phone and desktop. No sign-up, just play.</p>
 </div>
-
-<div class="panel">
-<!-- SNAKE -->
-<div class="game on" id="g-snake">
-<div class="hud"><span>Score <b id="sScore">0</b></span><span>Best <b id="sBest">0</b></span><span>Length <b id="sLen">3</b></span></div>
-<canvas id="snakeCv" width="480" height="480" aria-label="Neon Snake game"></canvas>
-<div class="controls"><button id="sStart">▶ Start / Restart</button><button id="sPause">⏸ Pause</button></div>
-<div class="pad"><span></span><button data-dir="up">↑</button><span></span><button data-dir="left">←</button><button data-dir="down">↓</button><button data-dir="right">→</button></div>
+<div class="grid">
+<article class="card">
+<img src="games/neon-snake-square.png" alt="Neon Snake free online arcade game">
+<div><h2>Neon Snake</h2>
+<p>The classic snake game in a neon arena. Eat glowing orbs, build combos, dodge walls and your own tail. Three speed modes, bonus stars and obstacles.</p>
+<a class="play" href="games/neon-snake.html">Play Neon Snake</a>
+<a class="alt" href="https://playgama.ai/play/bggx2ciehwplg2">on Playgama</a></div>
+</article>
+<article class="card">
+<img src="games/memory-pairs-square.png" alt="Memory Pairs daily card matching game">
+<div><h2>Memory Pairs</h2>
+<p>A daily-seeded memory matching puzzle. Flip two cards, find every pair, earn stars and keep your daily streak alive. Three board sizes and a peek power-up.</p>
+<a class="play" href="games/memory-pairs.html">Play Memory Pairs</a>
+<a class="alt" href="https://playgama.ai/play/7yh6d337lgcuvb">on Playgama</a></div>
+</article>
+<article class="card">
+<img src="games/star-breaker-square.png" alt="Star Breaker free brick breaker game">
+<div><h2>Star Breaker</h2>
+<p>A cosmic brick breaker. Bounce the star, smash every brick across 6 levels, catch power-ups and stack combo multipliers. Don't let the star fall.</p>
+<a class="play" href="games/star-breaker.html">Play Star Breaker</a>
+<a class="alt" href="https://playgama.ai/play/egoaqjzgrzzylp">on Playgama</a></div>
+</article>
 </div>
-
-<!-- MEMORY -->
-<div class="game" id="g-memory">
-<div class="hud"><span>Moves <b id="mMoves">0</b></span><span>Pairs <b id="mPairs">0/8</b></span><span>Best moves <b id="mBest">—</b></span><span>Daily seed <b id="mSeed"></b></span></div>
-<div class="mem" id="memGrid"></div>
-<div class="controls"><button id="mStart">↻ New game</button><button id="mDaily">📅 Daily challenge</button></div>
-</div>
-
-<!-- BREAKER -->
-<div class="game" id="g-breaker">
-<div class="hud"><span>Score <b id="bScore">0</b></span><span>Best <b id="bBest">0</b></span><span>Lives <b id="bLives">3</b></span><span>Level <b id="bLevel">1</b></span></div>
-<canvas id="breakCv" width="640" height="440" aria-label="Star Breaker game"></canvas>
-<div class="controls"><button id="bStart">▶ Start / Restart</button><button id="bPause">⏸ Pause</button></div>
-<p style="text-align:center;color:var(--mut)">Move with mouse, touch, or ← → keys.</p>
-</div>
-</div>
-
-<div class="adslot">Advertisement</div>
-
-<div class="grid" id="games">
-<article class="card"><h2>🐍 Neon Snake</h2><p>Eat the glowing orbs, grow longer, and don't bite yourself. Every orb makes you faster — how long can you survive?</p><button onclick="showGame('snake')">Play Neon Snake</button></article>
-<article class="card"><h2>🧠 Memory Pairs</h2><p>Flip the cards and match all eight pairs in as few moves as possible. A fresh daily layout arrives every day.</p><button onclick="showGame('memory')">Play Memory Pairs</button></article>
-<article class="card"><h2>⭐ Star Breaker</h2><p>Bounce the star, smash every brick, and clear the level. Three lives, rising speed, no mercy.</p><button onclick="showGame('breaker')">Play Star Breaker</button></article>
-</div>
-
-<section id="how"><h2>How to play</h2>
-<h3>Neon Snake</h3><p>Use the arrow keys, WASD, swipe, or the on-screen pad. Each orb is worth 10 points and adds one segment. Hitting a wall or your own tail ends the run. Tip: plan two turns ahead once you pass length 12 — speed rises with every orb.</p>
-<h3>Memory Pairs</h3><p>Tap two cards. Matching pairs stay face up; mismatches flip back. Finish in fewer moves to beat your best. The daily challenge uses the same layout for every player that day, so scores are comparable.</p>
-<h3>Star Breaker</h3><p>Move the paddle to keep the star in play and break all bricks. Edge hits angle the star sharply — use them to reach corner bricks. Clearing a level adds speed and a fresh wall.</p></section>
-
-<section id="faq"><h2>FAQ</h2>
-<h3>Is it really free?</h3><p>Yes. The games run in your browser and are supported by advertising. No download, no account, no payment.</p>
-<h3>Does it work on my phone?</h3><p>Yes — every game supports touch controls and adapts to small screens.</p>
-<h3>Where are my scores saved?</h3><p>Best scores are stored locally in your browser only. Nothing is uploaded.</p></section>
+<section>
+<h2>Quick games for a short break</h2>
+<p>Looking for a free snake game online, a memory card matching game for brain training, or a brick breaker you can play in the browser without installing anything? PlayLoop Daily games load instantly, work with keyboard, mouse and touch, and save your best scores on your device.</p>
+<h2>Also on itch.io</h2>
+<p>Prefer itch.io? Play <a href="https://playloopdaily.itch.io/neon-snake">Neon Snake</a>, <a href="https://playloopdaily.itch.io/memory-pairs">Memory Pairs</a> and <a href="https://playloopdaily.itch.io/star-breaker">Star Breaker</a> there too.</p>
+</section>
 </main>
-<footer>PlayLoop Daily · Original browser games · Scores stay on your device</footer>
-
-<script>
-"use strict";
-const $=id=>document.getElementById(id);
-const store={get(k,d){try{const v=localStorage.getItem("playloop_"+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
-set(k,v){try{localStorage.setItem("playloop_"+k,JSON.stringify(v))}catch(e){}}};
-function showGame(name){
- document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.g===name));
- document.querySelectorAll(".game").forEach(g=>g.classList.toggle("on",g.id==="g-"+name));
- $("play").scrollIntoView({behavior:"smooth",block:"start"});
-}
-document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>showGame(t.dataset.g));
-
-/* ---------- Snake ---------- */
-const sc=$("snakeCv"),sx=sc.getContext("2d"),CELL=24,N=20;
-let snake,dir,nextDir,food,sScore=0,sTimer=null,sPaused=false;
-$("sBest").textContent=store.get("snakeBest",0);
-function sPlaceFood(){do{food={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)}}
- while(snake.some(p=>p.x===food.x&&p.y===food.y))}
-function sDraw(){
- sx.fillStyle="#070b18";sx.fillRect(0,0,480,480);
- sx.strokeStyle="rgba(70,90,160,.18)";
- for(let i=1;i<N;i++){sx.beginPath();sx.moveTo(i*CELL,0);sx.lineTo(i*CELL,480);sx.stroke();
- sx.beginPath();sx.moveTo(0,i*CELL);sx.lineTo(480,i*CELL);sx.stroke()}
- sx.fillStyle="#ffb84d";sx.beginPath();
- sx.arc(food.x*CELL+12,food.y*CELL+12,8,0,7);sx.fill();
- snake.forEach((p,i)=>{sx.fillStyle=i===0?"#37e0a0":"hsl(155,75%,"+(52-i*.7)+"%)";
-  sx.beginPath();sx.roundRect(p.x*CELL+2,p.y*CELL+2,CELL-4,CELL-4,6);sx.fill()});
-}
-function sStep(){
- dir=nextDir;
- const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
- if(head.x<0||head.y<0||head.x>=N||head.y>=N||snake.some(p=>p.x===head.x&&p.y===head.y)){
-  clearInterval(sTimer);sTimer=null;
-  if(sScore>store.get("snakeBest",0)){store.set("snakeBest",sScore);$("sBest").textContent=sScore}
-  sx.fillStyle="rgba(0,0,0,.55)";sx.fillRect(0,0,480,480);
-  sx.fillStyle="#fff";sx.font="bold 34px system-ui";sx.textAlign="center";
-  sx.fillText("Game over — "+sScore,240,232);
-  sx.font="18px system-ui";sx.fillText("Press Start to play again",240,266);return}
- snake.unshift(head);
- if(head.x===food.x&&head.y===food.y){sScore+=10;$("sScore").textContent=sScore;sPlaceFood();
-  clearInterval(sTimer);sTimer=setInterval(sStep,Math.max(65,150-snake.length*3))}
- else snake.pop();
- $("sLen").textContent=snake.length;sDraw();
-}
-function sStart(){
- snake=[{x:9,y:10},{x:8,y:10},{x:7,y:10}];dir={x:1,y:0};nextDir=dir;sScore=0;sPaused=false;
- $("sScore").textContent=0;$("sLen").textContent=3;sPlaceFood();sDraw();
- clearInterval(sTimer);sTimer=setInterval(sStep,150);
-}
-const DIRS={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}};
-function sTurn(name){const d=DIRS[name];if(d&&!(d.x===-dir.x&&d.y===-dir.y))nextDir=d}
-document.querySelectorAll("[data-dir]").forEach(b=>b.onclick=()=>sTurn(b.dataset.dir));
-$("sStart").onclick=sStart;
-$("sPause").onclick=()=>{if(!sTimer&&!sPaused)return;
- if(sPaused){sTimer=setInterval(sStep,Math.max(65,150-snake.length*3));sPaused=false;$("sPause").textContent="⏸ Pause"}
- else{clearInterval(sTimer);sTimer=null;sPaused=true;$("sPause").textContent="▶ Resume"}};
-let touchStart=null;
-sc.addEventListener("touchstart",e=>{touchStart=e.touches[0]},{passive:true});
-sc.addEventListener("touchend",e=>{if(!touchStart)return;const t=e.changedTouches[0];
- const dx=t.clientX-touchStart.clientX,dy=t.clientY-touchStart.clientY;
- if(Math.max(Math.abs(dx),Math.abs(dy))>24)sTurn(Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up"));
- touchStart=null},{passive:true});
-
-/* ---------- Memory ---------- */
-const ICONS=["🍎","🚀","🐼","🎸","🌵","🦉","🍩","⚽"];
-let mOpen=[],mMoves=0,mPairs=0,mLock=false;
-$("mBest").textContent=store.get("memoryBest","—");
-function seededShuffle(arr,seed){let s=seed>>>0;const rnd=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};
- for(let i=arr.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
-function mNew(daily){
- const today=new Date(),seed=daily?today.getFullYear()*10000+(today.getMonth()+1)*100+today.getDate():Math.floor(Math.random()*1e9);
- $("mSeed").textContent=daily?seed:"random";
- const deck=seededShuffle([...ICONS,...ICONS],seed);
- mOpen=[];mMoves=0;mPairs=0;mLock=false;
- $("mMoves").textContent=0;$("mPairs").textContent="0/8";
- const grid=$("memGrid");grid.innerHTML="";
- deck.forEach(icon=>{
-  const b=document.createElement("button");b.textContent="？";b.dataset.icon=icon;b.setAttribute("aria-label","memory card");
-  b.onclick=()=>{
-   if(mLock||b.classList.contains("open")||b.classList.contains("done"))return;
-   b.textContent=icon;b.classList.add("open");mOpen.push(b);
-   if(mOpen.length===2){mMoves++;$("mMoves").textContent=mMoves;
-    const[a,c]=mOpen;
-    if(a.dataset.icon===c.dataset.icon){a.classList.add("done");c.classList.add("done");mOpen=[];mPairs++;
-     $("mPairs").textContent=mPairs+"/8";
-     if(mPairs===8){const best=store.get("memoryBest",null);
-      if(best===null||mMoves<best){store.set("memoryBest",mMoves);$("mBest").textContent=mMoves}
-      setTimeout(()=>alert("🎉 Finished in "+mMoves+" moves!"),150)}}
-    else{mLock=true;setTimeout(()=>{a.textContent="？";c.textContent="？";
-     a.classList.remove("open");c.classList.remove("open");mOpen=[];mLock=false},650)}}};
-  grid.appendChild(b)});
-}
-$("mStart").onclick=()=>mNew(false);
-$("mDaily").onclick=()=>mNew(true);
-mNew(true);
-
-/* ---------- Breaker ---------- */
-const bc=$("breakCv"),bx=bc.getContext("2d");
-let paddle,ball,bricks,bScore=0,bLives=3,bLevel=1,bTimer=null,bPaused=false,keys={};
-$("bBest").textContent=store.get("breakerBest",0);
-function bWall(){bricks=[];const cols=8,rows=5,w=72,h=22;
- for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)
-  bricks.push({x:18+c*(w+6),y:46+r*(h+7),w,h,alive:true,
-   color:["#37e0a0","#4dc3ff","#b78cff","#ffb84d","#ff7d9c"][r]})}
-function bResetBall(){ball={x:320,y:390,vx:3.4*(Math.random()<.5?-1:1),vy:-4.2-bLevel*.35,r:9};
- paddle={x:270,y:414,w:100,h:13}}
-function bDraw(){
- bx.fillStyle="#070b18";bx.fillRect(0,0,640,440);
- bricks.forEach(k=>{if(!k.alive)return;bx.fillStyle=k.color;
-  bx.beginPath();bx.roundRect(k.x,k.y,k.w,k.h,6);bx.fill()});
- bx.fillStyle="#eef2ff";bx.beginPath();bx.roundRect(paddle.x,paddle.y,paddle.w,paddle.h,7);bx.fill();
- bx.fillStyle="#ffb84d";bx.beginPath();bx.arc(ball.x,ball.y,ball.r,0,7);bx.fill();
-}
-function bStep(){
- if(keys.ArrowLeft)paddle.x-=7;if(keys.ArrowRight)paddle.x+=7;
- paddle.x=Math.max(0,Math.min(640-paddle.w,paddle.x));
- ball.x+=ball.vx;ball.y+=ball.vy;
- if(ball.x<ball.r||ball.x>640-ball.r)ball.vx*=-1;
- if(ball.y<ball.r)ball.vy*=-1;
- if(ball.vy>0&&ball.y+ball.r>=paddle.y&&ball.y<paddle.y+paddle.h&&
-    ball.x>paddle.x-ball.r&&ball.x<paddle.x+paddle.w+ball.r){
-  const rel=(ball.x-(paddle.x+paddle.w/2))/(paddle.w/2);
-  const sp=Math.hypot(ball.vx,ball.vy);
-  ball.vx=rel*sp*.85;ball.vy=-Math.sqrt(Math.max(4,sp*sp-ball.vx*ball.vx));ball.y=paddle.y-ball.r}
- for(const k of bricks){if(!k.alive)continue;
-  if(ball.x>k.x-ball.r&&ball.x<k.x+k.w+ball.r&&ball.y>k.y-ball.r&&ball.y<k.y+k.h+ball.r){
-   k.alive=false;bScore+=10;$("bScore").textContent=bScore;ball.vy*=-1;break}}
- if(bricks.every(k=>!k.alive)){bLevel++;$("bLevel").textContent=bLevel;bWall();bResetBall()}
- if(ball.y>452){bLives--;$("bLives").textContent=bLives;
-  if(bLives<=0){clearInterval(bTimer);bTimer=null;
-   if(bScore>store.get("breakerBest",0)){store.set("breakerBest",bScore);$("bBest").textContent=bScore}
-   bDraw();bx.fillStyle="rgba(0,0,0,.55)";bx.fillRect(0,0,640,440);
-   bx.fillStyle="#fff";bx.font="bold 34px system-ui";bx.textAlign="center";
-   bx.fillText("Game over — "+bScore,320,215);return}
-  bResetBall()}
- bDraw();
-}
-function bStart(){bScore=0;bLives=3;bLevel=1;bPaused=false;
- $("bScore").textContent=0;$("bLives").textContent=3;$("bLevel").textContent=1;
- bWall();bResetBall();bDraw();clearInterval(bTimer);bTimer=setInterval(bStep,16)}
-$("bStart").onclick=bStart;
-$("bPause").onclick=()=>{if(bPaused){bTimer=setInterval(bStep,16);bPaused=false;$("bPause").textContent="⏸ Pause"}
- else if(bTimer){clearInterval(bTimer);bTimer=null;bPaused=true;$("bPause").textContent="▶ Resume"}};
-function bMove(clientX){const r=bc.getBoundingClientRect();
- paddle.x=Math.max(0,Math.min(640-paddle.w,(clientX-r.left)*(640/r.width)-paddle.w/2))}
-bc.addEventListener("mousemove",e=>bMove(e.clientX));
-bc.addEventListener("touchmove",e=>{bMove(e.touches[0].clientX);e.preventDefault()},{passive:false});
-document.addEventListener("keydown",e=>{
- keys[e.key]=true;
- const map={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right",
-  w:"up",s:"down",a:"left",d:"right"};
- if(map[e.key]&&$("g-snake").classList.contains("on")){sTurn(map[e.key]);e.preventDefault()}
-});
-document.addEventListener("keyup",e=>keys[e.key]=false);
-
-/* initial boards */
-snake=[{x:9,y:10},{x:8,y:10},{x:7,y:10}];dir={x:1,y:0};nextDir=dir;sPlaceFood();sDraw();
-bWall();bResetBall();bDraw();
-</script>
+<footer>PlayLoop Daily — new mini games, updated often.</footer>
 </body>
 </html>
