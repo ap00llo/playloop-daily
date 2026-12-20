@@ -28,6 +28,20 @@ button:hover,button.on{border-color:var(--acc);color:var(--acc)}
 section{color:var(--mut);line-height:1.65;max-width:640px;margin:16px auto}section h2{color:var(--txt)}
 footer{color:var(--mut);font-size:13px;text-align:center;padding:14px}
 @media(hover:hover) and (min-width:760px){.pad{display:none}}
+
+body{overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+h1{background:linear-gradient(90deg,#37e0a0,#4dc3ff,#b78cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1 span{color:transparent}
+.panel{border-color:#3a4a8a;box-shadow:0 0 0 1px rgba(77,195,255,.15),0 20px 50px rgba(0,0,0,.45),0 0 42px rgba(55,224,160,.08)}
+.hud span{background:#10162b;border:1px solid var(--line);border-radius:999px;padding:5px 12px}
+.big{box-shadow:0 6px 24px rgba(55,224,160,.45);animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.overlay{background:rgba(5,8,20,.55)}
+.confetti{position:fixed;top:-14px;width:10px;height:16px;z-index:99;pointer-events:none;border-radius:3px;animation:fall 2.2s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.9}}
+.panel.shaking{animation:pshake .22s}
+@keyframes pshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+button{touch-action:manipulation}
 </style></head><body><main>
 <h1>Neon <span>Snake</span></h1>
 <p class="sub">Eat orbs, grab bonus stars, don't bite yourself.</p>
@@ -62,7 +76,27 @@ function beep(f,d=.09,type="sine",g=.12){if(muted)return;try{AC=AC||new(window.A
  v.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(v).connect(AC.destination);
  o.start();o.stop(AC.currentTime+d)}catch(e){}}
 function setMute(){$("mute").textContent=muted?"🔇 Muted":"🔊 Sound";store.set("muted",muted)}
-$("mute").onclick=()=>{muted=!muted;setMute();beep(660)};setMute();
+$("mute").onclick=()=>{muted=!muted;setMute();
+/* Tier0 juice: synthesized music loop + confetti */
+let musicTimer=null,noteI=0;
+const NOTES=[523,587,659,784,880,784,659,587];
+function startMusic(){if(muted||musicTimer)return;
+ try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+  if(AC.state==="suspended")AC.resume()}catch(e){return}
+ musicTimer=setInterval(()=>{if(muted)return;
+  beep(NOTES[noteI%NOTES.length],.22,"triangle",.028);
+  if(noteI%4===0)beep(131,.5,"sine",.035);noteI++},300)}
+function stopMusic(){clearInterval(musicTimer);musicTimer=null}
+document.addEventListener("pointerdown",startMusic);
+document.addEventListener("keydown",startMusic);
+function celebrate(){const colors=["#37e0a0","#4dc3ff","#ffb84d","#ff7d9c","#ffe45e","#b78cff"];
+ for(let i=0;i<70;i++){const d=document.createElement("div");d.className="confetti";
+  d.style.left=Math.random()*100+"vw";d.style.background=colors[i%colors.length];
+  d.style.animationDelay=(Math.random()*.5)+"s";document.body.appendChild(d);
+  setTimeout(()=>d.remove(),3000)}}
+function panelShake(){const p=document.querySelector(".panel");if(!p)return;
+ p.classList.remove("shaking");void p.offsetWidth;p.classList.add("shaking")}
+if(muted)stopMusic();else startMusic();beep(660)};setMute();
 
 const cv=$("cv"),x=cv.getContext("2d"),CELL=24,N=20;
 const SPEEDS={chill:240,classic:210,turbo:160}; /* v2: level-1 speed ~30% slower */
@@ -75,8 +109,8 @@ document.querySelectorAll("[data-speed]").forEach(b=>{
 
 let snake,dir,queue,food,bonus,blocks,parts,score,orbs,combo,lastEat,level;
 let timer=null,paused=false,playing=false;
-let countdown=0,waitingFirst=false,firstDir=null,crash=null,floats=[],cdTimer=null;
-$("best").textContent=store.get("snakeBest",0);
+let countdown=0,waitingFirst=false,firstDir=null,crash=null,floats=[],cdTimer=null,shakeUntil=0;
+$("best").textContent=store.get("snakeBest",0);if(store.get("snakeBest",0)>0)$("ovText").innerHTML+=" <br>🏆 Best: <b>"+store.get("snakeBest",0)+"</b> — beat it!";
 const free=p=>!snake.some(s=>s.x===p.x&&s.y===p.y)&&!blocks.some(s=>s.x===p.x&&s.y===p.y)
  &&!(food&&food.x===p.x&&food.y===p.y);
 function place(){let p;do{p={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)}}while(!free(p));return p}
@@ -84,7 +118,8 @@ function toast(t){$("toast").textContent=t;clearTimeout(toast._t);toast._t=setTi
 function burst(cx,cy,color){for(let i=0;i<14;i++){const a=Math.random()*6.28,v=1+Math.random()*2.6;
  parts.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,color})}}
 function draw(){
- x.fillStyle="#070b18";x.fillRect(0,0,480,480);
+ x.save();if(Date.now()<shakeUntil)x.translate((Math.random()-.5)*7,(Math.random()-.5)*6);
+ x.fillStyle="#070b18";x.fillRect(-8,-8,496,496);x.fillRect(0,0,480,480);
  x.strokeStyle="rgba(70,90,160,.16)";x.lineWidth=1;
  for(let i=1;i<N;i++){x.beginPath();x.moveTo(i*CELL,0);x.lineTo(i*CELL,480);x.stroke();
   x.beginPath();x.moveTo(0,i*CELL);x.lineTo(480,i*CELL);x.stroke()}
@@ -123,6 +158,7 @@ function draw(){
   else{x.font="bold 30px system-ui";x.fillText("Your move!",240,228);
    x.font="19px system-ui";x.fillStyle="#aab6d8";
    x.fillText("Press an arrow key, WASD or swipe to start",240,262)}}
+ x.restore();
 }
 function interval(){return Math.max(62,SPEEDS[speedMode]-orbs*2.2-(level-1)*6)}
 function restartTimer(){clearInterval(timer);timer=setInterval(step,interval())}
@@ -131,7 +167,7 @@ function hud(){$("score").textContent=score;$("len").textContent=snake.length;
 function gameOver(){
  playing=false;clearInterval(timer);timer=null;beep(160,.35,"sawtooth",.1);setTimeout(()=>beep(110,.4,"sawtooth",.1),160);
  const best=store.get("snakeBest",0),isBest=score>best;
- if(isBest){store.set("snakeBest",score);$("best").textContent=score}
+ if(isBest){store.set("snakeBest",score);$("best").textContent=score;celebrate()}
  $("ovTitle").textContent=isBest?"🏆 New best!":"Game over";
  $("ovText").innerHTML="Score <b>"+score+"</b> · Level "+level+" · Length "+snake.length+
   "<br>"+(score>=500?"Legendary run!":score>=250?"Great run — the combo is your friend.":score>=100?"Solid! Chase the bonus stars.":"Tip: plan two turns ahead.");
@@ -145,14 +181,14 @@ function step(){
   dir=d;break}
  const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
  if(head.x<0||head.y<0||head.x>=N||head.y>=N||snake.some(p=>p.x===head.x&&p.y===head.y)
-   ||blocks.some(p=>p.x===head.x&&p.y===head.y)){crash=head;burst(Math.max(0,Math.min(N-1,head.x))*CELL+12,Math.max(0,Math.min(N-1,head.y))*CELL+12,"#ff5470");draw();gameOver();return}
+   ||blocks.some(p=>p.x===head.x&&p.y===head.y)){crash=head;shakeUntil=Date.now()+260;panelShake();burst(Math.max(0,Math.min(N-1,head.x))*CELL+12,Math.max(0,Math.min(N-1,head.y))*CELL+12,"#ff5470");draw();gameOver();return}
  snake.unshift(head);
  const now=Date.now();
  if(bonus&&now>bonus.until)bonus=null;
  if(head.x===food.x&&head.y===food.y){
   combo=now-lastEat<4000?Math.min(5,combo+1):1;lastEat=now;orbs++;
   score+=10*combo;beep(520+combo*90,.08);burst(head.x*CELL+12,head.y*CELL+12,"#ffb84d");
-  floats.push({x:head.x*CELL+12,y:head.y*CELL-2,life:1,color:"#ffb84d",
+  if(combo>=3)shakeUntil=Date.now()+110;floats.push({x:head.x*CELL+12,y:head.y*CELL-2,life:1,color:"#ffb84d",
    text:"+"+(10*combo)+(combo>1?"  combo ×"+combo:"")});
   food=place();
   const nl=1+Math.floor(orbs/5);
@@ -177,7 +213,7 @@ function start(){
  snake=[{x:9,y:10},{x:8,y:10},{x:7,y:10}];dir={x:1,y:0};queue=[];
  blocks=[];parts=[];floats=[];crash=null;bonus=null;score=0;orbs=0;combo=1;lastEat=0;level=1;
  paused=false;playing=true;firstDir=null;
- food=place();hud();$("ov").classList.add("hidden");
+ food={x:12,y:10};hud();$("ov").classList.add("hidden");
  $("pause").textContent="⏸ Pause";
  clearInterval(timer);timer=null;clearInterval(cdTimer);
  countdown=3;waitingFirst=true;draw();beep(520,.09);
@@ -217,7 +253,7 @@ document.addEventListener("keydown",e=>{
  else if(e.key==="Enter"&&!playing)start();
 });
 cv.addEventListener("pointerdown",()=>{if(!playing)start()});
-$("ov").addEventListener("pointerdown",e=>{if(!playing&&e.target===$("ov"))start()});
+$("ov").addEventListener("pointerdown",e=>{if(!playing)start()});
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&playing&&!paused)togglePause()});
 snake=[{x:9,y:10},{x:8,y:10},{x:7,y:10}];dir={x:1,y:0};queue=[];blocks=[];parts=[];
 score=0;orbs=0;combo=1;level=1;lastEat=0;floats=[];crash=null;food={x:14,y:10};hud();draw();
