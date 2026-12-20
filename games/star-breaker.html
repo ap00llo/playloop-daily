@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Star Breaker — PlayLoop Daily</title>
+<meta name="description" content="Bounce the star, smash the brick walls, catch power-ups. Hand-built levels, combos and three lives.">
+<style>
+:root{--bg:#0b1020;--card:#151c33;--line:#28335c;--txt:#eef2ff;--mut:#aab6d8;--acc:#37e0a0;--acc2:#ffb84d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#1d2b5c,var(--bg));color:var(--txt);min-height:100vh}
+main{max-width:720px;margin:auto;padding:14px}
+h1{text-align:center;margin:6px 0 2px;font-size:clamp(28px,6vw,42px)}h1 span{color:var(--acc)}
+.sub{text-align:center;color:var(--mut);margin:0 0 12px}
+.panel{background:rgba(21,28,51,.92);border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.hud{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;color:var(--mut);margin:4px 0 10px;font-size:15px}.hud b{color:#fff}
+.wrap{position:relative;max-width:640px;margin:auto}
+canvas{display:block;width:100%;height:auto;background:#070b18;border:1px solid var(--line);border-radius:14px;touch-action:none}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(5,8,20,.72);border-radius:14px;text-align:center;padding:18px}
+.overlay h2{margin:0;font-size:30px}.overlay p{color:var(--mut);margin:0;line-height:1.55;max-width:380px}
+.hidden{display:none!important}
+button{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:11px 18px;font-size:16px;cursor:pointer}
+button:hover{border-color:var(--acc);color:var(--acc)}
+.big{background:var(--acc);color:#06251a;border-color:var(--acc);font-weight:800;font-size:19px;padding:13px 34px}
+.big:hover{color:#06251a;filter:brightness(1.08)}
+.controls{display:flex;gap:9px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.toast{text-align:center;color:var(--acc2);min-height:22px;font-weight:700;margin-top:8px}
+section{color:var(--mut);line-height:1.65;max-width:720px;margin:16px auto}section h2{color:var(--txt)}
+footer{color:var(--mut);font-size:13px;text-align:center;padding:14px}
+</style></head><body><main>
+<h1>Star <span>Breaker</span></h1>
+<p class="sub">Bounce the star, smash every brick, catch the power-ups.</p>
+<div class="panel">
+<div class="hud"><span>Score <b id="score">0</b></span><span>Best <b id="best">0</b></span>
+<span>Lives <b id="lives">★★★</b></span><span>Level <b id="level">1</b></span><span>Combo <b id="combo">×1</b></span></div>
+<div class="wrap"><canvas id="cv" width="640" height="440" aria-label="Star Breaker game"></canvas>
+<div class="overlay" id="ov"><h2 id="ovTitle">Ready?</h2>
+<p id="ovText">Move the paddle with mouse, touch or ← → keys.<br>Click or press Space to launch the star.<br>Catch falling capsules: <b>W</b> wide paddle · <b>S</b> slow star · <b>+</b> extra life.</p>
+<button class="big" id="play">▶ Play</button></div></div>
+<div class="toast" id="toast"></div>
+<div class="controls"><button id="pause">⏸ Pause</button><button id="mute">🔊 Sound</button></div>
+</div>
+<section><h2>How to play</h2>
+<p>Keep the star in play and break every brick to clear the level. Edge hits angle the star sharply — use them to reach corner bricks. Bricks broken without touching the paddle build your combo multiplier. Dark bricks take two hits; grey bricks are unbreakable. Each level is a new hand-built wall and a slightly faster star.</p>
+<p>Free in your browser — no download, no sign-up. Best score is stored locally on your device only. Press <b>P</b> to pause, <b>M</b> to mute.</p></section>
+</main><footer>PlayLoop Daily · Original browser game · Scores stay on your device</footer>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem("playloop_"+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+set(k,v){try{localStorage.setItem("playloop_"+k,JSON.stringify(v))}catch(e){}}};
+let AC=null,muted=store.get("muted",false);
+function beep(f,d=.07,type="sine",g=.1){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+ if(AC.state==="suspended")AC.resume();const o=AC.createOscillator(),v=AC.createGain();
+ o.type=type;o.frequency.value=f;v.gain.setValueAtTime(g,AC.currentTime);
+ v.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(v).connect(AC.destination);
+ o.start();o.stop(AC.currentTime+d)}catch(e){}}
+function setMute(){$("mute").textContent=muted?"🔇 Muted":"🔊 Sound";store.set("muted",muted)}
+$("mute").onclick=()=>{muted=!muted;setMute();beep(660)};setMute();
+
+const cv=$("cv"),x=cv.getContext("2d"),W=640,H=440;
+const COLORS=["#37e0a0","#4dc3ff","#b78cff","#ffb84d","#ff7d9c","#ffe45e"];
+/* level maps: . empty, 1-6 colour brick, 2-hit = D, unbreakable = X */
+const LEVELS=[
+["11111111","22222222","33333333","44444444","55555555"],
+["1.1.1.1.",".2.2.2.2","3.3.3.3.",".4.4.4.4","5.5.5.5."],
+["..1111..",".122221.","12333321",".1DDDD1.","..1111.."],
+["X..11..X",".222222.","3D3333D3",".444444.","X..55..X"],
+["16161616","2D2D2D2D","34343434","4D4D4D4D","56565656"],
+["111XX111","22222222","33DDDD33","44444444","55X55X55"]];
+let paddle,ball,bricks,drops,parts,score,lives,level,combo,serving,wideUntil,slowUntil;
+let raf=null,paused=false,playing=false,keys={},lastT=0;
+$("best").textContent=store.get("breakerBest",0);
+function toast(t){$("toast").textContent=t;clearTimeout(toast._t);toast._t=setTimeout(()=>$("toast").textContent="",2400)}
+function hud(){$("score").textContent=score;$("level").textContent=level;
+ $("lives").textContent="★".repeat(Math.max(0,lives))||"—";$("combo").textContent="×"+combo}
+function wall(){
+ bricks=[];const map=LEVELS[(level-1)%LEVELS.length],cols=8,w=72,h=22;
+ map.forEach((row,r)=>{[...row].forEach((ch,c)=>{
+  if(ch===".")return;
+  bricks.push({x:18+c*(w+6),y:44+r*(h+7),w,h,
+   hp:ch==="X"?Infinity:ch==="D"?2:1,
+   color:ch==="X"?"#5a6480":ch==="D"?"#7a4dff":COLORS[(+ch-1)%6]})})});
+}
+function resetBall(){
+ const sp=4.6+level*.35;
+ ball={x:W/2,y:392,vx:sp*.55*(Math.random()<.5?-1:1),vy:-sp,r:9,speed:sp};
+ serving=true;combo=1;
+}
+function draw(){
+ x.fillStyle="#070b18";x.fillRect(0,0,W,H);
+ x.strokeStyle="rgba(70,90,160,.12)";
+ for(let i=1;i<8;i++){x.beginPath();x.moveTo(i*80,0);x.lineTo(i*80,H);x.stroke()}
+ bricks.forEach(k=>{if(k.hp<=0)return;
+  x.fillStyle=k.color;x.globalAlpha=k.hp===1&&k.color==="#7a4dff"?.55:1;
+  x.beginPath();x.roundRect(k.x,k.y,k.w,k.h,6);x.fill();x.globalAlpha=1;
+  x.fillStyle="rgba(255,255,255,.22)";x.beginPath();x.roundRect(k.x+3,k.y+3,k.w-6,6,3);x.fill()});
+ drops.forEach(d=>{x.fillStyle=d.color;x.beginPath();x.roundRect(d.x-13,d.y-10,26,20,9);x.fill();
+  x.fillStyle="#10162b";x.font="bold 13px system-ui";x.textAlign="center";x.fillText(d.kind,d.x,d.y+5)});
+ const pw=paddle.w;
+ x.fillStyle="#eef2ff";x.shadowColor="#4dc3ff";x.shadowBlur=10;
+ x.beginPath();x.roundRect(paddle.x,paddle.y,pw,paddle.h,7);x.fill();x.shadowBlur=0;
+ x.fillStyle="#ffb84d";x.shadowColor="#ffb84d";x.shadowBlur=16;
+ x.font="bold 22px system-ui";x.textAlign="center";
+ x.fillText("★",ball.x,ball.y+8);x.shadowBlur=0;
+ if(serving&&playing){x.fillStyle="#aab6d8";x.font="16px system-ui";
+  x.fillText("Click or press Space to launch",W/2,H-14)}
+ parts=parts.filter(p=>p.life>0);
+ parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.life-=.04;
+  x.globalAlpha=Math.max(0,p.life);x.fillStyle=p.color;
+  x.beginPath();x.arc(p.x,p.y,3,0,7);x.fill();x.globalAlpha=1});
+}
+function burst(cx,cy,color){for(let i=0;i<12;i++){const a=Math.random()*6.28,v=1+Math.random()*2.4;
+ parts.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1,life:1,color})}}
+function dropPower(kx,ky){
+ if(Math.random()>.16)return;
+ const kinds=[{kind:"W",color:"#37e0a0"},{kind:"S",color:"#4dc3ff"},{kind:"+",color:"#ff7d9c"}];
+ const d=kinds[Math.floor(Math.random()*kinds.length)];
+ drops.push({x:kx,y:ky,vy:2.2,...d});
+}
+function gameOver(){
+ playing=false;cancelAnimationFrame(raf);raf=null;
+ beep(160,.35,"sawtooth",.1);setTimeout(()=>beep(110,.4,"sawtooth",.1),160);
+ const best=store.get("breakerBest",0),isBest=score>best;
+ if(isBest){store.set("breakerBest",score);$("best").textContent=score}
+ $("ovTitle").textContent=isBest?"🏆 New best!":"Game over";
+ $("ovText").innerHTML="Score <b>"+score+"</b> · Reached level "+level+
+  "<br>"+(level>=4?"You cracked the hard walls!":level>=2?"Nice — combos are where the points hide.":"Tip: edge hits angle the star to the corners.");
+ $("play").textContent="↻ Play again";$("ov").classList.remove("hidden");
+}
+function levelClear(){
+ level++;score+=100;toast("🎉 Level clear! +100 — Level "+level);
+ [660,880,1100].forEach((f,i)=>setTimeout(()=>beep(f,.13,"triangle",.12),i*100));
+ wall();resetBall();hud();
+}
+function step(t){
+ if(!playing||paused)return;
+ const dt=Math.min(32,t-lastT||16)/16.7;lastT=t;
+ if(keys.ArrowLeft)paddle.x-=8*dt;
+ if(keys.ArrowRight)paddle.x+=8*dt;
+ paddle.w=Date.now()<wideUntil?150:100;
+ paddle.x=Math.max(0,Math.min(W-paddle.w,paddle.x));
+ if(serving){ball.x=paddle.x+paddle.w/2;ball.y=paddle.y-14}
+ else{
+  const slow=Date.now()<slowUntil?.62:1;
+  /* sub-step to avoid tunnelling */
+  const steps=3;
+  for(let s=0;s<steps;s++){
+   ball.x+=ball.vx*dt*slow/steps;ball.y+=ball.vy*dt*slow/steps;
+   if(ball.x<ball.r){ball.x=ball.r;ball.vx=Math.abs(ball.vx);beep(300,.04)}
+   if(ball.x>W-ball.r){ball.x=W-ball.r;ball.vx=-Math.abs(ball.vx);beep(300,.04)}
+   if(ball.y<ball.r){ball.y=ball.r;ball.vy=Math.abs(ball.vy);beep(300,.04)}
+   if(ball.vy>0&&ball.y+ball.r>=paddle.y&&ball.y<paddle.y+paddle.h+6&&
+      ball.x>paddle.x-ball.r&&ball.x<paddle.x+paddle.w+ball.r){
+    const rel=Math.max(-1,Math.min(1,(ball.x-(paddle.x+paddle.w/2))/(paddle.w/2)));
+    const sp=ball.speed;
+    ball.vx=rel*sp*.88;ball.vy=-Math.sqrt(Math.max(6,sp*sp-ball.vx*ball.vx));
+    ball.y=paddle.y-ball.r;combo=1;hud();beep(420,.05)}
+   for(const k of bricks){
+    if(k.hp<=0)continue;
+    if(ball.x>k.x-ball.r&&ball.x<k.x+k.w+ball.r&&ball.y>k.y-ball.r&&ball.y<k.y+k.h+ball.r){
+     const overlapX=Math.min(ball.x-(k.x-ball.r),(k.x+k.w+ball.r)-ball.x);
+     const overlapY=Math.min(ball.y-(k.y-ball.r),(k.y+k.h+ball.r)-ball.y);
+     if(overlapX<overlapY)ball.vx*=-1;else ball.vy*=-1;
+     if(k.hp!==Infinity){k.hp--;combo=Math.min(8,combo+1);
+      if(k.hp<=0){score+=10*combo;burst(k.x+k.w/2,k.y+k.h/2,k.color);
+       dropPower(k.x+k.w/2,k.y+k.h/2);beep(560+combo*60,.06)}
+      else{score+=5;beep(380,.06,"triangle")}}
+     else beep(240,.05,"square",.06);
+     hud();break}}
+  }
+  drops=drops.filter(d=>d.y<H+16);
+  drops.forEach(d=>{d.y+=d.vy*dt;
+   if(d.y>paddle.y-8&&d.y<paddle.y+paddle.h+8&&d.x>paddle.x-10&&d.x<paddle.x+paddle.w+10){
+    d.y=H+99;beep(980,.13,"triangle",.13);
+    if(d.kind==="W"){wideUntil=Date.now()+12000;toast("↔ Wide paddle!")}
+    if(d.kind==="S"){slowUntil=Date.now()+9000;toast("🐌 Slow star!")}
+    if(d.kind==="+"){lives=Math.min(5,lives+1);toast("★ Extra life!")}
+    hud()}});
+  if(bricks.every(k=>k.hp<=0||k.hp===Infinity))levelClear();
+  if(ball.y>H+14){lives--;hud();beep(200,.25,"sawtooth",.09);
+   if(lives<=0){draw();gameOver();return}
+   toast("★ "+lives+(lives===1?" life":" lives")+" left");resetBall()}
+ }
+ draw();raf=requestAnimationFrame(step);
+}
+function start(){
+ score=0;lives=3;level=1;combo=1;drops=[];parts=[];wideUntil=0;slowUntil=0;
+ paddle={x:W/2-50,y:414,w:100,h:13};
+ wall();resetBall();hud();draw();
+ $("ov").classList.add("hidden");paused=false;playing=true;
+ $("pause").textContent="⏸ Pause";lastT=0;
+ cancelAnimationFrame(raf);raf=requestAnimationFrame(step);beep(660,.07);
+}
+$("play").onclick=()=>{if(paused&&playing)togglePause();else start()};
+function togglePause(){if(!playing)return;
+ if(paused){paused=false;$("pause").textContent="⏸ Pause";$("ov").classList.add("hidden");
+  lastT=0;raf=requestAnimationFrame(step)}
+ else{paused=true;cancelAnimationFrame(raf);$("pause").textContent="▶ Resume";
+  $("ovTitle").textContent="Paused";$("ovText").textContent="The star is frozen mid-flight.";
+  $("play").textContent="▶ Resume";$("ov").classList.remove("hidden")}}
+$("pause").onclick=togglePause;
+function move(clientX){const r=cv.getBoundingClientRect();
+ paddle.x=Math.max(0,Math.min(W-paddle.w,(clientX-r.left)*(W/r.width)-paddle.w/2))}
+cv.addEventListener("mousemove",e=>move(e.clientX));
+cv.addEventListener("touchmove",e=>{move(e.touches[0].clientX);e.preventDefault()},{passive:false});
+cv.addEventListener("pointerdown",e=>{move(e.clientX);if(playing&&serving&&!paused){serving=false;beep(720,.07)}});
+document.addEventListener("keydown",e=>{
+ keys[e.key]=true;
+ if(["ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();
+ if(e.key===" "){if(!playing)start();else if(serving&&!paused){serving=false;beep(720,.07)}}
+ if(e.key==="p"||e.key==="P")togglePause();
+ if(e.key==="m"||e.key==="M"){muted=!muted;setMute()}
+ if(e.key==="Enter"&&!playing)start();
+});
+document.addEventListener("keyup",e=>keys[e.key]=false);
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&playing&&!paused)togglePause()});
+paddle={x:W/2-50,y:414,w:100,h:13};score=0;lives=3;level=1;combo=1;drops=[];parts=[];
+wideUntil=0;slowUntil=0;wall();resetBall();hud();draw();
+</script></body></html>
