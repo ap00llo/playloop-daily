@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ap00llo.github.io/playloop-daily/sitemap.xml
