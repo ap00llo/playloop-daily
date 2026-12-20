@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Neon Snake — PlayLoop Daily</title>
-<meta name="description" content="Eat the glowing orbs, chase bonus stars, grow longer — a neon snake arcade with combos, levels and three speeds.">
+<title>Neon Snake</title>
+<meta name="description" content="Outlast the shrinking ring, race a rival snake, clear 90-second contracts and draft a build between rounds.">
 <style>
 :root{--bg:#0b1020;--card:#151c33;--line:#28335c;--txt:#eef2ff;--mut:#aab6d8;--acc:#37e0a0;--acc2:#ffb84d}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -15,10 +15,10 @@ h1{text-align:center;margin:6px 0 2px;font-size:clamp(28px,6vw,42px)}h1 span{col
 .wrap{position:relative;max-width:480px;margin:auto}
 canvas{display:block;width:100%;height:auto;background:#070b18;border:1px solid var(--line);border-radius:14px;touch-action:none}
 .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(5,8,20,.72);border-radius:14px;text-align:center;padding:18px}
-.overlay h2{margin:0;font-size:30px}.overlay p{color:var(--mut);margin:0;line-height:1.55;max-width:340px}
+.overlay h2{margin:0;font-size:28px}.overlay p{color:var(--mut);margin:0;line-height:1.55;max-width:380px}
 .hidden{display:none!important}
-button{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:11px 18px;font-size:16px;cursor:pointer}
-button:hover,button.on{border-color:var(--acc);color:var(--acc)}
+button{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:10px 16px;font-size:15px;cursor:pointer}
+button:hover{border-color:var(--acc);color:var(--acc)}
 .big{background:var(--acc);color:#06251a;border-color:var(--acc);font-weight:800;font-size:19px;padding:13px 34px}
 .big:hover{color:#06251a;filter:brightness(1.08)}
 .controls{display:flex;gap:9px;justify-content:center;margin-top:12px;flex-wrap:wrap}
@@ -42,220 +42,517 @@ h1 span{color:transparent}
 .panel.shaking{animation:pshake .22s}
 @keyframes pshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 button{touch-action:manipulation}
-</style></head><body><main>
+.cbar{max-width:480px;margin:0 auto 10px;background:#10162b;border:1px solid var(--line);border-radius:999px;height:14px;overflow:hidden;position:relative}
+.cbar i{display:block;height:100%;background:linear-gradient(90deg,#ffb84d,#ff5470);width:100%;transition:width .2s}
+.cbar span{position:absolute;inset:0;text-align:center;font-size:11px;line-height:14px;color:#fff;font-weight:700}
+.draftRow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.dcard{width:112px;min-height:126px;border-radius:16px;border:2px solid var(--line);background:linear-gradient(160deg,#1c2750,#121a34);padding:10px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;transition:transform .15s,border-color .15s}
+.dcard:hover{border-color:var(--acc);transform:translateY(-4px)}
+.dcard .ic{font-size:30px}.dcard .nm{font-weight:800;font-size:14px}.dcard .ds{font-size:11px;color:var(--mut);line-height:1.3}
+.gearTag{display:inline-block;background:#10162b;border:1px solid var(--line);border-radius:999px;padding:3px 9px;font-size:12px;margin:2px;color:var(--mut)}
+.skinDot{width:14px;height:14px;border-radius:50%;display:inline-block;vertical-align:middle;margin-right:4px}
+/* ---- v5: contract chain preview + streak ---- */
+.chainPrev{display:flex;flex-direction:column;gap:3px;margin:6px auto 0;max-width:360px;text-align:left;font-size:11.5px;color:var(--mut)}
+.chainPrev .cpRow{padding:3px 7px;border-radius:8px;background:#10162b;border:1px solid var(--line);line-height:1.35}
+.chainPrev .cpRow.now{border-color:var(--acc);color:var(--txt)}
+.chainPrev .cpRow b{color:var(--txt)}
+.chainPrev .cpN{display:inline-block;width:15px;color:var(--acc);font-weight:800}
+.chainPrev .cpT{float:right;color:var(--acc2);font-weight:700}
+.nextBox{margin:8px auto 0;padding:7px 9px;border:1px solid var(--line);border-radius:11px;background:#10162b;font-size:12px;color:var(--mut);line-height:1.45;max-width:360px}
+.nextBox b{color:var(--txt)}
+.nextBox .rw{color:var(--acc)}
+.nextBox .stk{color:var(--acc2)}
+
+/* ---- v4: inline svg icons + audio + small-screen layout ---- */
+.ic{width:1em;height:1em;display:inline-block;vertical-align:-.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ic.sm{width:.82em;height:.82em;color:#ffe45e;vertical-align:-.05em}
+.dcard .ic{width:32px;height:32px;font-size:0;color:var(--acc)}
+.m3grid button .ic{width:58%;height:58%}
+.route span .ic{width:15px;height:15px}
+button .ic{margin-right:3px}
+.overlay{max-height:100%;overflow-y:auto}
+@media(max-height:820px){section,footer{display:none}}
+@media(max-width:430px){
+ main{padding:10px}.panel{padding:10px;border-radius:16px}h1{font-size:26px}
+ .dcard{width:94px;min-height:116px;padding:9px 5px}
+ .overlay{position:fixed;inset:0;border-radius:0;z-index:150;background:rgba(5,8,20,.95);padding:14px;gap:8px}
+ .overlay h2{font-size:22px}.overlay p{font-size:13.5px;line-height:1.45}
+ .big{font-size:17px;padding:11px 22px}
+ .controls button,.controls .ctl{font-size:12.5px;padding:8px 10px}
+ .hud{font-size:13px;gap:7px}.hud span{padding:4px 9px}
+  .pad{grid-template-columns:repeat(3,42px);gap:5px;margin-top:6px}
+ .pad button{padding:8px 0;font-size:15px}
+}
+main{padding:8px 14px 10px}
+h1{margin:2px 0 0;font-size:clamp(24px,5vw,36px)}
+.sub{margin:2px 0 8px;font-size:14px}
+.panel{padding:12px}
+.hud{margin:2px 0 8px}
+.controls{margin-top:8px}
+.toast{min-height:18px;margin-top:6px}
+@media(max-height:780px) and (min-width:431px){.wrap{max-width:410px}}@media(max-width:430px){.wrap{max-width:230px}}
+/* ---- v5: compact ready/draft overlay + mobile height trim ---- */
+.overlay{padding:12px;gap:6px}
+.overlay h2{font-size:24px}
+.overlay p{line-height:1.4;font-size:14px}
+.chainPrev{gap:2px;font-size:11px}
+.chainPrev .cpRow{padding:2px 6px}
+.nextBox{margin-top:6px;padding:6px 8px;font-size:11.5px;line-height:1.4}
+@media(max-width:430px){.wrap{max-width:212px}.overlay{padding:12px;gap:6px}.overlay h2{font-size:21px}.overlay p{font-size:13px}}
+.dcard{position:relative}
+.dcard.rec{border-color:var(--acc2);box-shadow:0 0 14px rgba(255,184,77,.28)}
+.dcard .recTag{position:absolute;top:4px;right:4px;font-size:9px;color:#06251a;background:var(--acc2);border-radius:999px;padding:1px 6px;font-weight:800}</style></head><body><svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z" fill="currentColor" stroke="none"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1.2" fill="currentColor" stroke="none"/><rect x="14" y="4" width="4" height="16" rx="1.2" fill="currentColor" stroke="none"/></symbol><symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/><path d="M16 8.5a5 5 0 0 1 0 7M18.6 6a8.5 8.5 0 0 1 0 12"/></symbol><symbol id="i-muted" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/><path d="M16 9l5 6M21 9l-5 6"/></symbol><symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4 6.2 20.5l1.1-6.5L2.6 9.4l6.5-.9z" fill="currentColor" stroke="none"/></symbol><symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M10 17h4v3h-4z"/></symbol><symbol id="i-party" viewBox="0 0 24 24"><path d="M4 20l5-12 7 7z"/><path d="M13 4l1 2M18 5l-2 2M17 10l2 1M10 3l1 2M6 7l2 1"/></symbol><symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8C10 4 5 5 8 8M12 8c2-4 7-3 4 0"/></symbol><symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/></symbol><symbol id="i-revive" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></symbol><symbol id="i-gem" viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 10L2 10z"/><path d="M2 10h20M9 4l3 6 3-6"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.9-4M4 4v5h5"/><path d="M4 13a8 8 0 0 0 14.9 4M20 20v-5h-5"/></symbol><symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="currentColor" stroke="none"/></symbol><symbol id="i-diamond" viewBox="0 0 24 24"><path d="M12 3l7 9-7 9-7-9z" fill="currentColor" stroke="none"/></symbol><symbol id="i-magnet" viewBox="0 0 24 24"><path d="M6 4v8a6 6 0 0 0 12 0V4h-4v8a2 2 0 0 1-4 0V4z"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 10-13h-6z" fill="currentColor" stroke="none"/></symbol><symbol id="i-boom" viewBox="0 0 24 24"><path d="M12 2l2 5 5-2-2 5 4 3-5 1 1 5-5-2-4 3 1-5-5-1 4-3-3-5 5 2z" fill="currentColor" stroke="none"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2v20M4 6l16 12M20 6L4 18M12 4L9.5 2M12 4l2.5-2M12 20l-2.5 2M12 20l2.5 2M5 9l-3-1M19 15l3 1M19 9l3-1M5 15l-3 1"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol><symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 7h4l10 10h4M17 4l4 3-4 3M3 17h4l3-3.5M17 17h4l-4 3M14 10l3-3h4"/></symbol><symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21V4M6 5h12l-3 4 3 4H6"/></symbol><symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.6 0 2-1 1.5-2s0-2 1.5-2H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="8" cy="11" r="1.2" fill="currentColor"/><circle cx="12" cy="7.5" r="1.2" fill="currentColor"/><circle cx="16" cy="10" r="1.2" fill="currentColor"/></symbol></svg><main>
 <h1>Neon <span>Snake</span></h1>
-<p class="sub">Eat orbs, grab bonus stars, don't bite yourself.</p>
+<p class="sub">Arena Contracts — survive the ring, race the rival, draft your build.</p>
 <div class="panel">
 <div class="hud"><span>Score <b id="score">0</b></span><span>Best <b id="best">0</b></span>
-<span>Level <b id="level">1</b></span><span>Length <b id="len">3</b></span><span>Combo <b id="combo">×1</b></span></div>
-<div class="wrap"><canvas id="cv" width="480" height="480" aria-label="Neon Snake game"></canvas>
+<span>Contract <b id="contract">1/5</b> · Streak <b id="streak">0</b></span><span>Length <b id="len">3</b></span><span>Combo <b id="combo">×1</b></span>
+<span>Shield <b id="shield">0</b></span></div>
+<div class="cbar"><i id="timeFill"></i><span id="timeTxt">contract</span></div>
+<div class="wrap"><canvas id="cv" width="480" height="480" aria-label="Neon Snake arena"></canvas>
 <div class="overlay" id="ov"><h2 id="ovTitle">Ready?</h2>
-<p id="ovText">Steer with arrow keys, WASD, swipe or the pad.<br>Golden orbs = 10 pts. Bonus stars appear briefly — worth 50!<br>Chain orbs fast to build your combo.</p>
-<button class="big" id="play">▶ Play</button></div></div>
+<p id="ovText">Steer with arrows, WASD, swipe or pad. Clear the contract before the ring closes in. Dodge the rival snake — or make it crash.</p>
+<div id="ovPreview"></div>
+<div id="ovExtra"></div>
+<button class="big" id="play"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg> Play</button></div></div>
 <div class="toast" id="toast"></div>
 <div class="controls">
-<button data-speed="chill">🐢 Chill</button><button data-speed="classic" class="on">⚡ Classic</button><button data-speed="turbo">🔥 Turbo</button>
-<button id="pause">⏸ Pause</button><button id="mute">🔊 Sound</button></div>
+<button id="pause"><svg class="ic" aria-hidden="true"><use href="#i-pause"/></svg> Pause</button><button id="mute"><svg class="ic" aria-hidden="true"><use href="#i-sound"/></svg> Sound</button><button id="daily"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg> Daily chain</button><button id="skin"><svg class="ic" aria-hidden="true"><use href="#i-palette"/></svg> Skin</button></div>
 <div class="pad"><span></span><button data-dir="up" aria-label="up">↑</button><span></span>
 <button data-dir="left" aria-label="left">←</button><button data-dir="down" aria-label="down">↓</button><button data-dir="right" aria-label="right">→</button></div>
 </div>
 <section><h2>How to play</h2>
-<p>Every orb grows your snake and nudges the speed up. Eat orbs within 4 seconds of each other to raise your combo multiplier (up to ×5). Every 5 orbs you level up — from level 3, neon blocks appear as obstacles. A bonus star worth 50 points flashes on the board for a few seconds; risk the detour or play safe?</p>
-<p>Free in your browser — no download, no sign-up. Best score is stored locally on your device only. After Play there is a 3-2-1 countdown and the snake waits for your first direction. Press <b>P</b> to pause, <b>Space</b> or click to restart after a crash, <b>M</b> to mute.</p></section>
+<p id="contractLine">Contract: —</p>
+<p id="gearLine">Build: none yet.</p>
+<p>The arena ring shrinks every few seconds — anything outside it is lethal. A rival snake hunts the same orbs; if it hits the ring or its own tail, you win a duel contract. Dash into orbs to build combo (up to ×5). After each contract, draft one of three permanent upgrades for the run. Golden stars are worth bonus points and progress.</p>
+<p>Free in your browser — no download, no sign-up. Best score, skins and stars stay on your device only. Press <b>P</b> to pause, <b>Space</b> to launch/restart, <b>M</b> to mute.</p></section>
 </main><footer>PlayLoop Daily · Original browser game · Scores stay on your device</footer>
 <script>
 "use strict";
+/* ================= PlayLoop Daily — Neon Snake v3 (Arena Contracts) =================
+   v3 adds: 5 contract archetypes, shrinking ring, rival AI snake, post-contract draft,
+   skin meta, daily fixed chain, state machine, versioned save, telemetry, ad-break hook.
+   Speed menu and endless-default removed per blueprint. adBreak is a no-op in plain build. */
 const $=id=>document.getElementById(id);
+function ico(n,cls){return '<svg class="ic'+(cls?' '+cls:'')+'" aria-hidden="true"><use href="#i-'+n+'"/></svg>'}
+const SAVE_VERSION=3;
 const store={get(k,d){try{const v=localStorage.getItem("playloop_"+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
 set(k,v){try{localStorage.setItem("playloop_"+k,JSON.stringify(v))}catch(e){}}};
-/* sound */
-let AC=null,muted=store.get("muted",false);
-function beep(f,d=.09,type="sine",g=.12){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
- if(AC.state==="suspended")AC.resume();const o=AC.createOscillator(),v=AC.createGain();
- o.type=type;o.frequency.value=f;v.gain.setValueAtTime(g,AC.currentTime);
- v.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(v).connect(AC.destination);
- o.start();o.stop(AC.currentTime+d)}catch(e){}}
-function setMute(){$("mute").textContent=muted?"🔇 Muted":"🔊 Sound";store.set("muted",muted)}
-$("mute").onclick=()=>{muted=!muted;setMute();
-/* Tier0 juice: synthesized music loop + confetti */
-let musicTimer=null,noteI=0;
-const NOTES=[523,587,659,784,880,784,659,587];
-function startMusic(){if(muted||musicTimer)return;
- try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
-  if(AC.state==="suspended")AC.resume()}catch(e){return}
- musicTimer=setInterval(()=>{if(muted)return;
-  beep(NOTES[noteI%NOTES.length],.22,"triangle",.028);
-  if(noteI%4===0)beep(131,.5,"sine",.035);noteI++},300)}
-function stopMusic(){clearInterval(musicTimer);musicTimer=null}
-document.addEventListener("pointerdown",startMusic);
-document.addEventListener("keydown",startMusic);
+if(store.get("saveVersion",0)<SAVE_VERSION){const old=store.get("snakeBest",0);if(old>0&&store.get("best",0)===0)store.set("best",old);store.set("saveVersion",SAVE_VERSION)}
+let __telBuf=null,__telAt=0;
+function flushTelemetry(){if(!__telBuf)return;try{store.set("telemetry",__telBuf);__telAt=Date.now()}catch(e){}}
+function telemetry(ev){try{if(!__telBuf)__telBuf=Object.assign({},store.get("telemetry",{}));__telBuf[ev]=(__telBuf[ev]||0)+1;if(Date.now()-__telAt>8000)flushTelemetry()}catch(e){}}
+window.addEventListener("beforeunload",()=>{if(state==="playing")telemetry("abandons");flushTelemetry()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)flushTelemetry()});
+/* ================= V4 audio: real CC0 ogg assets (audio/neon-snake/), one volume controller ================= */
+const AUDIO_DIR="audio/neon-snake/";
+const SFX_FILES={eat:"eat.ogg",turn:"turn.ogg",crash:"crash.ogg",pick:"pick.ogg",contract:"contract.ogg",bonus:"bonus.ogg",shield:"shield.ogg",click:"click.ogg",start:"start.ogg",over:"over.ogg"};
+let muted=store.get("muted",false);
+const snd={platform:true,ad:false,hidden:document.hidden,held:false};
+const __sfxPool={};
+function sfxOn(){return !muted&&snd.platform&&!snd.ad&&!snd.hidden&&!snd.held}
+function playSfx(n,rate,vol){
+ if(!sfxOn()||!SFX_FILES[n])return;
+ try{
+  let pool=__sfxPool[n];if(!pool){pool=__sfxPool[n]=[];for(let i=0;i<3;i++){const a=new Audio(AUDIO_DIR+SFX_FILES[n]);a.preload="auto";pool.push(a)}}
+  let a=pool.find(x=>x.paused||x.ended)||pool[0];
+  try{a.currentTime=0}catch(e){}
+  a.volume=vol==null?.55:vol;a.playbackRate=rate||1;
+  const p=a.play();if(p&&p.catch)p.catch(()=>{});
+ }catch(e){}
+}
+let bgm=null;
+function ensureBgm(){if(bgm)return bgm;try{bgm=new Audio(AUDIO_DIR+"bgm.ogg");bgm.loop=true;bgm.preload="auto";bgm.volume=.32}catch(e){}return bgm}
+function musicOn(){return !muted&&snd.platform&&!snd.ad&&!snd.hidden&&!snd.held}
+function startMusic(){if(!musicOn())return;const m=ensureBgm();if(!m)return;try{if(m.paused){const p=m.play();if(p&&p.catch)p.catch(()=>{})}}catch(e){}}
+function stopMusic(){if(bgm&&!bgm.paused){try{bgm.pause()}catch(e){}}}
+function soundRefresh(){if(musicOn())startMusic();else stopMusic()}
+function unlockAudio(){if(musicOn())startMusic()}
+document.addEventListener("pointerdown",unlockAudio);
+document.addEventListener("keydown",unlockAudio);
+document.addEventListener("visibilitychange",()=>{snd.hidden=document.hidden;soundRefresh()});
+function setMute(){
+ const btn=$("mute");if(btn)btn.innerHTML=ico(muted?"muted":"sound")+(muted?" Muted":" Sound");
+ store.set("muted",muted);soundRefresh();
+}
+$("mute").onclick=()=>{muted=!muted;setMute();if(!muted)playSfx("click")};
+setMute();
+
+function drawStar(c,cx,cy,r,color){c.save();c.fillStyle=color;c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;const px=cx+Math.cos(a)*rr,py=cy+Math.sin(a)*rr;if(i===0)c.moveTo(px,py);else c.lineTo(px,py)}c.closePath();c.fill();c.restore()}
+
 function celebrate(){const colors=["#37e0a0","#4dc3ff","#ffb84d","#ff7d9c","#ffe45e","#b78cff"];
- for(let i=0;i<70;i++){const d=document.createElement("div");d.className="confetti";
-  d.style.left=Math.random()*100+"vw";d.style.background=colors[i%colors.length];
-  d.style.animationDelay=(Math.random()*.5)+"s";document.body.appendChild(d);
-  setTimeout(()=>d.remove(),3000)}}
-function panelShake(){const p=document.querySelector(".panel");if(!p)return;
- p.classList.remove("shaking");void p.offsetWidth;p.classList.add("shaking")}
-if(muted)stopMusic();else startMusic();beep(660)};setMute();
+ for(let i=0;i<70;i++){const d=document.createElement("div");d.className="confetti";d.style.left=Math.random()*100+"vw";d.style.background=colors[i%colors.length];d.style.animationDelay=(Math.random()*.5)+"s";document.body.appendChild(d);setTimeout(()=>d.remove(),3000)}}
+function panelShake(){const p=document.querySelector(".panel");if(!p)return;p.classList.remove("shaking");void p.offsetWidth;p.classList.add("shaking")}
 
+function adBreak(p){/* injected: interstitial at a natural break */}
+function adReward(p,fn){/* injected: rewarded ad, grant on rewarded state */ try{fn()}catch(e){}}
+function adBanner(on,p){/* injected: banner on idle screens */}
+
+/* ---------- RNG / daily chain ---------- */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function todaySeed(){const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()}
+
+/* ---------- contracts: 5 archetypes, 90-120s ---------- */
+const CONTRACTS=[
+ {id:"harvest",name:"Harvest",goal:"Collect 12 orbs",type:"orbs",target:12,sec:100},
+ {id:"survive",name:"Survivor",goal:"Outlast the ring",type:"survive",target:0,sec:95},
+ {id:"duel",name:"Duel",goal:"Make the rival crash",type:"duel",target:1,sec:110},
+ {id:"grow",name:"Growth",goal:"Reach length 14",type:"length",target:14,sec:105},
+ {id:"star",name:"Star hunt",goal:"Grab 3 bonus stars",type:"stars",target:3,sec:120}];
+function chainFor(seed){const rng=mulberry32(seed>>>0),a=[...CONTRACTS];
+ for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,5)}
+
+/* ---------- upgrades (build) ---------- */
+const UPGRADES={
+ speed:{ic:ico("bolt"),nm:"Overclock",ds:"Move faster (+1 tier).",apply:g=>{g.speed++}},
+ magnet:{ic:ico("magnet"),nm:"Magnet",ds:"Orbs pull toward you.",apply:g=>{g.magnet++}},
+ shield:{ic:ico("shield"),nm:"Shield",ds:"+1 free fatal hit.",apply:g=>{g.shield++}},
+ slowring:{ic:ico("clock"),nm:"Slow ring",ds:"Ring closes 40% slower.",apply:g=>{g.slowring++}},
+ growth:{ic:ico("plus"),nm:"Growth",ds:"Start +2 long, orbs +2.",apply:g=>{g.growth++}},
+ bonus:{ic:ico("star"),nm:"Bonus",ds:"Star points ×2.",apply:g=>{g.bonus++}}};
+const UP_IDS=Object.keys(UPGRADES);
+
+/* ---------- skins meta (cosmetic, unlock by total stars) ---------- */
+const SKINS=[
+ {name:"Neon",need:0,head:"#37e0a0",body:t=>"hsl(155,78%,"+Math.max(24,54-t*.8)+"%)"},
+ {name:"Ice",need:6,head:"#4dc3ff",body:t=>"hsl(200,85%,"+Math.max(24,56-t*.8)+"%)"},
+ {name:"Ember",need:15,head:"#ff9f43",body:t=>"hsl(24,90%,"+Math.max(26,56-t*.8)+"%)"},
+ {name:"Violet",need:30,head:"#b78cff",body:t=>"hsl(270,80%,"+Math.max(28,58-t*.8)+"%)"}];
+let skinIdx=store.get("snakeSkin",0);
+function unlockedSkins(){const stars=store.get("snakeStars",0);return SKINS.map((s,i)=>({s,i,ok:stars>=s.need}))}
+
+/* ---------- entities / state ---------- */
 const cv=$("cv"),x=cv.getContext("2d"),CELL=24,N=20;
-const SPEEDS={chill:240,classic:210,turbo:160}; /* v2: level-1 speed ~30% slower */
-let speedMode=store.get("snakeSpeed","classic");if(!SPEEDS[speedMode])speedMode="classic";
-document.querySelectorAll("[data-speed]").forEach(b=>{
- b.classList.toggle("on",b.dataset.speed===speedMode);
- b.onclick=()=>{speedMode=b.dataset.speed;store.set("snakeSpeed",speedMode);
-  document.querySelectorAll("[data-speed]").forEach(o=>o.classList.toggle("on",o===b));
-  if(timer)restartTimer();beep(520,.06)}});
-
-let snake,dir,queue,food,bonus,blocks,parts,score,orbs,combo,lastEat,level;
-let timer=null,paused=false,playing=false;
-let countdown=0,waitingFirst=false,firstDir=null,crash=null,floats=[],cdTimer=null,shakeUntil=0;
-$("best").textContent=store.get("snakeBest",0);if(store.get("snakeBest",0)>0)$("ovText").innerHTML+=" <br>🏆 Best: <b>"+store.get("snakeBest",0)+"</b> — beat it!";
-const free=p=>!snake.some(s=>s.x===p.x&&s.y===p.y)&&!blocks.some(s=>s.x===p.x&&s.y===p.y)
- &&!(food&&food.x===p.x&&food.y===p.y);
-function place(){let p;do{p={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)}}while(!free(p));return p}
-function toast(t){$("toast").textContent=t;clearTimeout(toast._t);toast._t=setTimeout(()=>$("toast").textContent="",2400)}
-function burst(cx,cy,color){for(let i=0;i<14;i++){const a=Math.random()*6.28,v=1+Math.random()*2.6;
- parts.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,color})}}
+let snake,dir,queue,food,bonus,rival,parts,score,orbs,combo,lastEat,level;
+let ringR,ringStep,contractIdx,contract,contractTicks,ticksTotal,contractOrbs,contractStars,duelWon;
+let build,shield,shieldUsed,serving=false;
+let timer=null,paused=false,state="ready",countdown=0,waitingFirst=false,firstDir=null,crash=null,floats=[],cdTimer=null,shakeUntil=0;
+let reviveUsed=false,doubleUsed=false,lastScoreBase=0;
+let runChain=[],isDaily=false,sessionStart=0,starPicked=0,dailySeed=0;
+let streak=0,readySeed=null,nextChain=null,draftPreview=null,lastUnlock="",ringWarnTick=-1;
+$("best").textContent=store.get("best",0);
+function toast(t){$("toast").innerHTML=t;clearTimeout(toast._t);toast._t=setTimeout(()=>$("toast").textContent="",2400)}
+function burst(cx,cy,color){for(let i=0;i<14;i++){const a=Math.random()*6.28,v=1+Math.random()*2.6;parts.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,color})}}
+function inRing(p){return Math.max(Math.abs(p.x-(N-1)/2),Math.abs(p.y-(N-1)/2))<=ringR}
 function draw(){
  x.save();if(Date.now()<shakeUntil)x.translate((Math.random()-.5)*7,(Math.random()-.5)*6);
- x.fillStyle="#070b18";x.fillRect(-8,-8,496,496);x.fillRect(0,0,480,480);
- x.strokeStyle="rgba(70,90,160,.16)";x.lineWidth=1;
- for(let i=1;i<N;i++){x.beginPath();x.moveTo(i*CELL,0);x.lineTo(i*CELL,480);x.stroke();
-  x.beginPath();x.moveTo(0,i*CELL);x.lineTo(480,i*CELL);x.stroke()}
- blocks.forEach(b=>{x.fillStyle="#3b2a63";x.beginPath();x.roundRect(b.x*CELL+2,b.y*CELL+2,CELL-4,CELL-4,5);x.fill();
-  x.strokeStyle="#b78cff";x.stroke()});
+ x.fillStyle="#070b18";x.fillRect(-8,-8,496,496);
+ /* danger zone outside ring */
+ x.fillStyle="rgba(255,54,96,.10)";
+ for(let gy=0;gy<N;gy++)for(let gx=0;gx<N;gx++)if(!inRing({x:gx,y:gy}))x.fillRect(gx*CELL,gy*CELL,CELL,CELL);
+ /* ring outline */
+ const per=build?(build.slowring?18:10):10,rem=ringStep%per;
+ const warn=ringR>5.5&&rem>=per-2;
+ x.strokeStyle=warn?(Math.floor(Date.now()/120)%2?"#ff5470":"#ffb84d"):"rgba(255,84,112,.65)";x.lineWidth=warn?4:2.5;
+ const lo=Math.ceil((N-1)/2-ringR),hi=Math.floor((N-1)/2+ringR);
+ x.strokeRect(lo*CELL+1,lo*CELL+1,(hi-lo+1)*CELL-2,(hi-lo+1)*CELL-2);x.lineWidth=1;
+ if(warn){x.fillStyle="#ffb84d";x.font="bold 14px system-ui";x.textAlign="center";x.fillText("Ring closing!",240,20)}
+ x.strokeStyle="rgba(70,90,160,.16)";
+ for(let i=1;i<N;i++){x.beginPath();x.moveTo(i*CELL,0);x.lineTo(i*CELL,480);x.stroke();x.beginPath();x.moveTo(0,i*CELL);x.lineTo(480,i*CELL);x.stroke()}
+ /* rival */
+ if(rival&&rival.alive){rival.body.forEach((p,i)=>{x.fillStyle=i===0?"#ff5470":"hsl(348,80%,"+Math.max(26,52-i*.7)+"%)";
+  x.beginPath();x.roundRect(p.x*CELL+2,p.y*CELL+2,CELL-4,CELL-4,6);x.fill()})}
  const pulse=1+Math.sin(Date.now()/180)*.15;
  x.fillStyle="#ffb84d";x.shadowColor="#ffb84d";x.shadowBlur=14;
  x.beginPath();x.arc(food.x*CELL+12,food.y*CELL+12,8*pulse,0,7);x.fill();x.shadowBlur=0;
  if(bonus){const left=(bonus.until-Date.now())/1000;
-  x.fillStyle=left<1.2&&Math.floor(Date.now()/140)%2?"#fff3c4":"#ffe45e";
-  x.shadowColor="#ffe45e";x.shadowBlur=18;x.font="bold 22px system-ui";x.textAlign="center";
-  x.fillText("★",bonus.x*CELL+12,bonus.y*CELL+19);x.shadowBlur=0}
+  x.save();x.shadowColor="#ffe45e";x.shadowBlur=18;drawStar(x,bonus.x*CELL+12,bonus.y*CELL+12,10,left<1.2&&Math.floor(Date.now()/140)%2?"#fff3c4":"#ffe45e");x.restore()}
+ const skin=SKINS[skinIdx]||SKINS[0];
  for(let i=snake.length-1;i>=0;i--){const p=snake[i];
-  x.fillStyle=i===0?"#37e0a0":"hsl(155,78%,"+Math.max(24,54-i*.8)+"%)";
-  if(i===0){x.shadowColor="#37e0a0";x.shadowBlur=12}
+  x.fillStyle=i===0?skin.head:skin.body(i);if(i===0){x.shadowColor=skin.head;x.shadowBlur=12}
   x.beginPath();x.roundRect(p.x*CELL+2,p.y*CELL+2,CELL-4,CELL-4,7);x.fill();x.shadowBlur=0}
- const h=snake[0];x.fillStyle="#06251a";
- const px=dir.y?5:0,py=dir.x?5:0;
+ const h=snake[0];x.fillStyle="#06251a";const px=dir.y?5:0,py=dir.x?5:0;
  [[h.x*CELL+12+dir.x*4-px,h.y*CELL+12+dir.y*4-py],[h.x*CELL+12+dir.x*4+px,h.y*CELL+12+dir.y*4+py]]
  .forEach(o=>{x.beginPath();x.arc(o[0],o[1],2.4,0,7);x.fill()});
- parts=parts.filter(p=>p.life>0);
- parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.life-=.05;x.globalAlpha=Math.max(0,p.life);
-  x.fillStyle=p.color;x.beginPath();x.arc(p.x,p.y,3,0,7);x.fill();x.globalAlpha=1});
+ if(shield>0){x.strokeStyle="rgba(77,195,255,.8)";x.lineWidth=2;x.beginPath();x.arc(h.x*CELL+12,h.y*CELL+12,CELL*.7,0,7);x.stroke();x.lineWidth=1}
+ parts=parts.filter(p=>p.life>0);parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.life-=.05;x.globalAlpha=Math.max(0,p.life);x.fillStyle=p.color;x.beginPath();x.arc(p.x,p.y,3,0,7);x.fill();x.globalAlpha=1});
  if(crash){const cx=Math.max(0,Math.min(N-1,crash.x))*CELL,cy=Math.max(0,Math.min(N-1,crash.y))*CELL;
-  x.strokeStyle=Math.floor(Date.now()/160)%2?"#ff5470":"#ffffff";x.lineWidth=4;
-  x.strokeRect(cx+2,cy+2,CELL-4,CELL-4);
-  x.beginPath();x.moveTo(cx+5,cy+5);x.lineTo(cx+CELL-5,cy+CELL-5);
-  x.moveTo(cx+CELL-5,cy+5);x.lineTo(cx+5,cy+CELL-5);x.stroke();x.lineWidth=1}
- floats=floats.filter(f=>f.life>0);
- floats.forEach(f=>{f.y-=.9;f.life-=.035;x.globalAlpha=Math.max(0,f.life);
-  x.fillStyle=f.color;x.font="bold 17px system-ui";x.textAlign="center";
-  x.fillText(f.text,f.x,f.y);x.globalAlpha=1});
- if(countdown>0||waitingFirst){x.fillStyle="rgba(5,8,20,.45)";x.fillRect(0,0,480,480);
-  x.fillStyle="#eef2ff";x.textAlign="center";
+  x.strokeStyle=Math.floor(Date.now()/160)%2?"#ff5470":"#ffffff";x.lineWidth=4;x.strokeRect(cx+2,cy+2,CELL-4,CELL-4);
+  x.beginPath();x.moveTo(cx+5,cy+5);x.lineTo(cx+CELL-5,cy+CELL-5);x.moveTo(cx+CELL-5,cy+5);x.lineTo(cx+5,cy+CELL-5);x.stroke();x.lineWidth=1}
+ floats=floats.filter(f=>f.life>0);floats.forEach(f=>{f.y-=.9;f.life-=.035;x.globalAlpha=Math.max(0,f.life);x.fillStyle=f.color;x.font="bold 17px system-ui";x.textAlign="center";x.fillText(f.text,f.x,f.y);x.globalAlpha=1});
+ if(countdown>0||waitingFirst){x.fillStyle="rgba(5,8,20,.45)";x.fillRect(0,0,480,480);x.fillStyle="#eef2ff";x.textAlign="center";
   if(countdown>0){x.font="bold 110px system-ui";x.fillText(countdown,240,270)}
-  else{x.font="bold 30px system-ui";x.fillText("Your move!",240,228);
-   x.font="19px system-ui";x.fillStyle="#aab6d8";
-   x.fillText("Press an arrow key, WASD or swipe to start",240,262)}}
+  else{x.font="bold 30px system-ui";x.fillText("Your move!",240,228);x.font="19px system-ui";x.fillStyle="#aab6d8";x.fillText("Arrow / WASD / swipe to start",240,262)}}
  x.restore();
 }
-function interval(){return Math.max(62,SPEEDS[speedMode]-orbs*2.2-(level-1)*6)}
+function interval(){return Math.max(58,215-orbs*2-(level-1)*4-build.speed*18)}
 function restartTimer(){clearInterval(timer);timer=setInterval(step,interval())}
-function hud(){$("score").textContent=score;$("len").textContent=snake.length;
- $("level").textContent=level;$("combo").textContent="×"+combo}
-function gameOver(){
- playing=false;clearInterval(timer);timer=null;beep(160,.35,"sawtooth",.1);setTimeout(()=>beep(110,.4,"sawtooth",.1),160);
- const best=store.get("snakeBest",0),isBest=score>best;
- if(isBest){store.set("snakeBest",score);$("best").textContent=score;celebrate()}
- $("ovTitle").textContent=isBest?"🏆 New best!":"Game over";
- $("ovText").innerHTML="Score <b>"+score+"</b> · Level "+level+" · Length "+snake.length+
-  "<br>"+(score>=500?"Legendary run!":score>=250?"Great run — the combo is your friend.":score>=100?"Solid! Chase the bonus stars.":"Tip: plan two turns ahead.");
- $("play").textContent="↻ Play again (Space / click)";
- setTimeout(()=>{if(!playing)$("ov").classList.remove("hidden")},750);
+function hud(){$("score").textContent=score;$("len").textContent=snake.length;$("combo").textContent="×"+combo;$("shield").textContent=shield;
+ $("contract").textContent=(contractIdx+1)+"/"+runChain.length;$("streak").textContent=streak;
+ const left=Math.max(0,Math.ceil(contractTicks*interval()/1000));
+ $("timeFill").style.width=(100*contractTicks/ticksTotal)+"%";
+ $("timeTxt").textContent=contract.name+" — "+left+"s · "+contract.goal+" · "+progressTxt();
+ $("contractLine").innerHTML="Contract <b>"+(contractIdx+1)+"/"+runChain.length+"</b>: "+contract.name+" — "+contract.goal+
+  (contractIdx+1<runChain.length?" · Next: <b>"+runChain[contractIdx+1].name+"</b> — "+runChain[contractIdx+1].goal:" · Last contract in chain")+
+  " · Streak "+streak+" ("+(3-(streak%3))+" to +2"+ico("star")+")";
+ $("gearLine").innerHTML="Build: "+(UP_IDS.filter(g=>build[g]>0).map(g=>'<span class="gearTag">'+UPGRADES[g].ic+" "+UPGRADES[g].nm+(build[g]>1?" ×"+build[g]:"")+"</span>").join("")||"none yet — draft after a contract.")}
+function progressTxt(){if(contract.type==="orbs")return contractOrbs+"/"+contract.target;
+ if(contract.type==="length")return snake.length+"/"+contract.target;
+ if(contract.type==="stars")return contractStars+"/"+contract.target;
+ if(contract.type==="duel")return duelWon?"done":"pending";
+ if(contract.type==="survive")return Math.max(0,Math.ceil(contractTicks*interval()/1000))+"s left";return "hold on"}
+function freeCell(p){return !snake.some(s=>s.x===p.x&&s.y===p.y)&&!rival.body.some(s=>s.x===p.x&&s.y===p.y)&&!(food&&food.x===p.x&&food.y===p.y)&&inRing(p)}
+function place(){let p;do{p={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)}}while(!freeCell(p));return p}
+function melt(p){const arr=[snake,rival.body];return arr.some(b=>b.some(s=>s.x===p.x&&s.y===p.y))}
+
+/* ---------- rival AI ---------- */
+function rivalMove(){
+ if(!rival.alive)return;
+ const head=rival.body[0],opts=[{x:1,y:0},{x:-1,y:0},{x:0,y:1},{x:0,y:-1}];
+ const back={x:-rival.dir.x,y:-rival.dir.y};
+ const safe=opts.filter(d=>{
+  if(d.x===back.x&&d.y===back.y)return false;
+  const n={x:head.x+d.x,y:head.y+d.y};
+  if(n.x<0||n.y<0||n.x>=N||n.y>=N||!inRing(n))return false;
+  if(melt(n))return false;
+  if(snake.some(s=>s.x===n.x&&s.y===n.y))return false;
+  return true});
+ if(!safe.length){rival.alive=false;duelWon=true;burst(head.x*CELL+12,head.y*CELL+12,"#ff5470");toast(ico("boom")+" Rival crashed — duel won!");playSfx("crash");hud();return}
+ safe.sort((a,b)=>{
+  const da=Math.abs(head.x+a.x-food.x)+Math.abs(head.y+a.y-food.y);
+  const db=Math.abs(head.x+b.x-food.x)+Math.abs(head.y+b.y-food.y);return da-db});
+ const d=safe[0],n={x:head.x+d.x,y:head.y+d.y};
+ rival.dir=d;rival.body.unshift(n);
+ if(n.x===food.x&&n.y===food.y){food=place()}
+ else rival.body.pop();
+}
+function playerCrash(head){
+ if(shield>0){shield--;shieldUsed=true;toast(ico("shield")+" Shield saved you!");playSfx("shield");hud();return false}
+ crash={x:Math.max(0,Math.min(N-1,head.x)),y:Math.max(0,Math.min(N-1,head.y))};return true;
+}
+function contractDone(){
+ telemetry("contractsDone");
+ streak++;
+ const base=livesSaved()>=2?3:1;
+ let bonus=0;
+ if(streak%3===0){bonus=2;telemetry("streak3")}
+ const prev=store.get("snakeStars",0),nw=prev+base+bonus;
+ store.set("snakeStars",nw);starPicked+=base+bonus;
+ lastUnlock="";SKINS.forEach(s=>{if(s.need>prev&&s.need<=nw&&!lastUnlock)lastUnlock=s.name});
+ contractComplete(base,bonus);
+}
+function livesSaved(){return shieldUsed?1:3}
+function preparePreview(){
+ if(contractIdx+1<runChain.length){nextChain=null;draftPreview={nc:runChain[contractIdx+1],isNew:false,idx:contractIdx+2}}
+ else{nextChain=chainFor(isDaily?dailySeed:Math.floor(Math.random()*1e9));draftPreview={nc:nextChain[0],isNew:true,idx:1}}
+}
+function previewHtml(){
+ if(!draftPreview)return "";
+ const p=draftPreview,nc=p.nc,stars=store.get("snakeStars",0),toNext=3-(streak%3);
+ const nextSkin=SKINS.find(s=>s.need>stars);
+ return '<div class="nextBox">'+
+  '<div><b>Next: Contract '+p.idx+'/'+runChain.length+'</b> — '+nc.name+' · '+nc.goal+' · '+nc.sec+'s'+(p.isNew?' <span class="rw">(new chain, build kept)</span>':'')+'</div>'+
+  '<div class="rw">Reward: up to 3'+ico("star")+' + 1 upgrade draft</div>'+
+  '<div class="stk">Streak '+streak+' · '+toNext+' more clear'+(toNext>1?'s':'')+' for +2'+ico("star")+' bonus'+(nextSkin?' · next skin '+nextSkin.name+' at '+nextSkin.need+ico("star")+' ('+stars+')':'')+'</div>'+
+  (lastUnlock?'<div class="rw">New skin unlocked: '+lastUnlock+'!</div>':'')+
+ '</div>';
+}
+function contractComplete(stars,bonus){
+ state="draft";clearInterval(timer);timer=null;adBreak("contract_completed");
+ celebrate();playSfx("contract");
+ preparePreview();
+ showDraft(stars,bonus||0);
+}
+function recommendUpgrade(){
+ const nc=draftPreview?draftPreview.nc:null;if(!nc)return null;
+ const prefs={orbs:["magnet","growth"],survive:["slowring","shield"],duel:["shield","speed"],length:["growth","magnet"],stars:["bonus","magnet"]}[nc.type]||[];
+ return prefs.find(g=>draftOptions.includes(g))||null;
+}
+function showDraft(stars,bonus){
+ const pool=[...UP_IDS];for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+ draftOptions=pool.slice(0,3);
+ const rec=recommendUpgrade();
+ $("ovTitle").textContent="Contract cleared!";
+ $("ovText").innerHTML=contract.name+" done — +"+stars+ico("star")+(bonus?" + "+bonus+ico("star")+" streak bonus":"")+". Draft one upgrade for the run.";
+ $("ovPreview").innerHTML=previewHtml();
+ $("ovExtra").innerHTML='<div class="draftRow">'+draftOptions.map(g=>{const U=UPGRADES[g],lv=build[g]+1;
+  return '<div class="dcard'+(rec===g?' rec':'')+'" data-up="'+g+'">'+(rec===g?'<div class="recTag">Recommended</div>':'')+'<div class="ic">'+U.ic+'</div><div class="nm">'+U.nm+'</div><div class="ds">'+U.ds+'</div><div class="lv" style="font-size:11px;color:var(--acc2)">→ lv '+lv+'</div></div>'}).join("")+'</div><button id="reroll" style="margin-top:10px;font-size:13px;padding:7px 14px">'+ico("dice")+" Reroll draft (ad)</button>";
+ $("play").classList.add("hidden");adBanner(true,"draft");$("ov").classList.remove("hidden");
+ document.querySelectorAll("[data-up]").forEach(el=>el.onclick=()=>pickUpgrade(el.dataset.up));
+ $("reroll").onclick=()=>{adReward("draft_reroll",()=>{toast(ico("gift")+" Ad reward — draft rerolled");showDraft(stars,bonus)})};
+}
+let draftOptions=[];
+function pickUpgrade(g){
+ UPGRADES[g].apply(build);playSfx("pick");
+ $("play").classList.remove("hidden");
+ nextContract();
+}
+function nextContract(){
+ if(nextChain){runChain=nextChain;nextChain=null;contractIdx=0;toast(ico("flag")+" Chain complete — new chain, build kept!")}
+ else contractIdx++;
+ contract=runChain[contractIdx];
+ $("ovPreview").innerHTML="";
+ ticksTotal=Math.round(contract.sec*1000/interval());contractTicks=ticksTotal;
+ contractOrbs=0;contractStars=0;duelWon=! (contract.type==="duel");shieldUsed=false;
+ shield=build.shield; /* shield upgrade grants one free hit per contract */
+ level++;ringR=9.5;ringStep=0;
+ buildPlayer();buildRival();food=place();bonus=null;
+ state="playing";paused=false;$("ov").classList.add("hidden");$("pause").innerHTML=ico("pause")+" Pause";adBanner(false,"");
+ countdown=3;waitingFirst=true;firstDir=null;draw();playSfx("start",.95);
+ clearInterval(cdTimer);cdTimer=setInterval(()=>{countdown--;
+  if(countdown>0){playSfx("start",.95);draw()}
+  else{clearInterval(cdTimer);cdTimer=null;if(firstDir)beginMove();else{toast("Press a direction to start");draw()}}},620);
+ hud();
+}
+function buildPlayer(){const len=3+build.growth*2;
+ snake=[];for(let i=0;i<len;i++)snake.push({x:9-i,y:10});dir={x:1,y:0};queue=[];crash=null}
+function buildRival(){rival={body:[{x:14,y:6},{x:14,y:5},{x:14,y:4}],dir:{x:0,y:1},alive:true}}
+function contractGap(){
+ if(contract.type==="orbs"){const l=Math.max(0,contract.target-contractOrbs);return{txt:contractOrbs+"/"+contract.target+" orbs",left:l,unit:"orb"}}
+ if(contract.type==="length"){const l=Math.max(0,contract.target-snake.length);return{txt:snake.length+"/"+contract.target+" length",left:l,unit:"length"}}
+ if(contract.type==="stars"){const l=Math.max(0,contract.target-contractStars);return{txt:contractStars+"/"+contract.target+" stars",left:l,unit:"star"}}
+ if(contract.type==="duel")return{txt:duelWon?"duel won":"duel pending",left:duelWon?0:1,unit:"duel"};
+ const l=Math.max(0,Math.ceil(contractTicks*interval()/1000));return{txt:l+"s left",left:l,unit:"sec"};
+}
+function gameOver(reason){
+ state="gameover";streak=0;clearInterval(timer);timer=null;clearInterval(cdTimer);cdTimer=null;
+ adBreak("game_over");telemetry("deaths");
+ const dur=Math.floor((Date.now()-sessionStart)/1000);if(dur>180)telemetry("over3");if(dur>300)telemetry("over5");
+ playSfx("over");
+ const best=store.get("best",0),isBest=score>best;if(isBest){store.set("best",score);$("best").textContent=score;celebrate()}
+ $("ovTitle").innerHTML=isBest?ico("trophy")+" New best!":"Contract failed";
+ const g=contractGap();
+ const closeCall=(contract.type==="orbs"&&g.left<=3)||(contract.type==="length"&&g.left<=2)||(contract.type==="stars"&&g.left<=1)||(contract.type==="survive"&&g.left<=10)||(contract.type==="duel"&&!duelWon);
+ $("ovText").innerHTML="Score <b>"+score+"</b> · Contract "+(contractIdx+1)+"/"+runChain.length+" ("+contract.name+") · Cause: <b>"+reason+"</b>"+
+  "<br>Progress: <b>"+g.txt+"</b>"+(closeCall?" · <b>So close — "+g.left+" "+g.unit+(g.left>1?"s":"")+" short!</b>":"")+
+  "<br>"+(contractIdx>=3?"Deep run — your build is working.":"Tip: draft for the contract ahead, not the one behind.");
+ $("ovPreview").innerHTML=reviveUsed?"":'<div class="nextBox"><div class="stk">Second chance retries Contract '+(contractIdx+1)+'/'+runChain.length+' ('+contract.name+' — '+contract.goal+') from the start · score and build kept</div></div>';
+ lastScoreBase=score;
+ $("ovExtra").innerHTML='<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px">'+
+  '<button id="revive" style="font-size:13px;padding:7px 14px">'+ico("revive")+" Second chance (ad)</button>"+
+  '<button id="dbl" style="font-size:13px;padding:7px 14px">'+ico("gem")+" Double score (ad)</button></div>"+
+  '<div style="font-size:11px;color:var(--mut);margin-top:4px">Rewarded ads are optional — Play again always works.</div>';
+ $("play").innerHTML=ico("refresh")+" Play again";$("play").classList.remove("hidden");
+ const rv=$("revive"),dbl=$("dbl");
+ if(reviveUsed)rv.classList.add("hidden");
+ if(doubleUsed)dbl.classList.add("hidden");
+ rv.onclick=()=>adReward("revive",()=>{if(reviveUsed)return;reviveUsed=true;
+  buildPlayer();buildRival();food=place();bonus=null;contractOrbs=0;contractStars=0;duelWon=!(contract.type==="duel");
+  shield=build.shield;shieldUsed=false;ringR=9.5;ringStep=0;
+  ticksTotal=Math.round(contract.sec*1000/interval());contractTicks=ticksTotal;
+  state="playing";paused=false;$("ov").classList.add("hidden");$("ovPreview").innerHTML="";adBanner(false,"");
+  countdown=3;waitingFirst=true;firstDir=null;hud();draw();toast(ico("revive")+" Second chance — retry contract!");
+  clearInterval(cdTimer);cdTimer=setInterval(()=>{countdown--;if(countdown>0){playSfx("start",.95);draw()}
+   else{clearInterval(cdTimer);cdTimer=null;if(firstDir)beginMove();else{toast("Press a direction to start");draw()}}},620)});
+ dbl.onclick=()=>adReward("double_score",()=>{if(doubleUsed)return;doubleUsed=true;
+  score+=lastScoreBase;lastScoreBase=0;hud();
+  const b=store.get("best",0);if(score>b){store.set("best",score);$("best").textContent=score}
+  $("ovText").innerHTML="Score <b>"+score+"</b> · Contract "+(contractIdx+1)+"/"+runChain.length+" ("+contract.name+") · "+reason+" (doubled!)";
+  toast(ico("gem")+" Score doubled!");dbl.classList.add("hidden")});
+ adBanner(true,"game_over");
+ $("ov").classList.remove("hidden");
 }
 function step(){
- while(queue.length){const d=queue.shift();
-  if(d.x===dir.x&&d.y===dir.y)continue;
-  if(d.x===-dir.x&&d.y===-dir.y)continue; /* never reverse into yourself */
-  dir=d;break}
+ if(state!=="playing"||paused||countdown>0||waitingFirst)return;
+ while(queue.length){const d=queue.shift();if(d.x===dir.x&&d.y===dir.y)continue;if(d.x===-dir.x&&d.y===-dir.y)continue;dir=d;break}
  const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
- if(head.x<0||head.y<0||head.x>=N||head.y>=N||snake.some(p=>p.x===head.x&&p.y===head.y)
-   ||blocks.some(p=>p.x===head.x&&p.y===head.y)){crash=head;shakeUntil=Date.now()+260;panelShake();burst(Math.max(0,Math.min(N-1,head.x))*CELL+12,Math.max(0,Math.min(N-1,head.y))*CELL+12,"#ff5470");draw();gameOver();return}
- snake.unshift(head);
- const now=Date.now();
+ if(head.x<0||head.y<0||head.x>=N||head.y>=N||!inRing(head)||snake.some(p=>p.x===head.x&&p.y===head.y)||rival.alive&&rival.body.some(p=>p.x===head.x&&p.y===head.y)){
+  if(playerCrash(head)){
+   let cause="Out of the ring";
+   if(rival.alive&&rival.body.some(p=>p.x===head.x&&p.y===head.y))cause="Hit the rival snake";
+   else if(snake.some(p=>p.x===head.x&&p.y===head.y))cause="Hit your own tail";
+   draw();gameOver(cause);return}
+  else{countdown=1;waitingFirst=true;draw();return}}
+ snake.unshift(head);const now=Date.now();
  if(bonus&&now>bonus.until)bonus=null;
+ if(build.magnet&&Math.abs(food.x-head.x)+Math.abs(food.y-head.y)<=3+build.magnet){
+  const dx=Math.sign(food.x-head.x),dy=Math.sign(food.y-head.y);
+  if(Math.abs(food.x-head.x)>=Math.abs(food.y-head.y))food.x=Math.max(0,Math.min(N-1,food.x-dx));else food.y=Math.max(0,Math.min(N-1,food.y-dy))}
  if(head.x===food.x&&head.y===food.y){
-  combo=now-lastEat<4000?Math.min(5,combo+1):1;lastEat=now;orbs++;
-  score+=10*combo;beep(520+combo*90,.08);burst(head.x*CELL+12,head.y*CELL+12,"#ffb84d");
-  if(combo>=3)shakeUntil=Date.now()+110;floats.push({x:head.x*CELL+12,y:head.y*CELL-2,life:1,color:"#ffb84d",
-   text:"+"+(10*combo)+(combo>1?"  combo ×"+combo:"")});
-  food=place();
-  const nl=1+Math.floor(orbs/5);
-  if(nl>level){level=nl;toast("⬆ Level "+level+(level===3?" — obstacles appear!":""));
-   beep(880,.14);if(level>=3)for(let i=0;i<3;i++)blocks.push(place())}
-  if(!bonus&&orbs%4===0){bonus=Object.assign(place(),{until:now+6000});toast("★ Bonus star — 50 pts!")}
+  combo=now-lastEat<4000?Math.min(5,combo+1):1;lastEat=now;orbs++;contractOrbs++;
+  score+=10*combo;playSfx("eat",.9+combo*.08);burst(head.x*CELL+12,head.y*CELL+12,"#ffb84d");
+  if(combo>=3)shakeUntil=Date.now()+110;floats.push({x:head.x*CELL+12,y:head.y*CELL-2,life:1,color:"#ffb84d",text:"+"+(10*combo)+(combo>1?"  ×"+combo:"")});
+  food=place();for(let i=0;i<build.growth;i++)snake.push({...snake[snake.length-1]});
+  if(!bonus&&orbs%4===0){bonus=Object.assign(place(),{until:now+6000});toast(ico("star")+" Bonus star — 50 pts!")}
   restartTimer();
  }else if(bonus&&head.x===bonus.x&&head.y===bonus.y){
-  score+=50;bonus=null;beep(1180,.16,"triangle",.14);burst(head.x*CELL+12,head.y*CELL+12,"#ffe45e");
-  floats.push({x:head.x*CELL+12,y:head.y*CELL-2,life:1,color:"#ffe45e",text:"+50 ★"});
-  toast("★ +50 bonus!");
+  score+=50*(1+build.bonus);bonus=null;contractStars++;playSfx("bonus");burst(head.x*CELL+12,head.y*CELL+12,"#ffe45e");
+  floats.push({x:head.x*CELL+12,y:head.y*CELL-2,life:1,color:"#ffe45e",text:"+"+(50*(1+build.bonus))});toast(ico("star")+" +50 bonus!");
  }else snake.pop();
- if(now-lastEat>=4000&&combo>1){combo=1}
- hud();draw();
+ if(now-lastEat>=4000&&combo>1)combo=1;
+ rivalMove();
+ /* head-on duel */
+ if(rival.alive){const rh=rival.body[0];if(rh.x===head.x&&rh.y===head.y){rival.alive=false;duelWon=true;burst(head.x*CELL+12,head.y*CELL+12,"#ff5470");toast(ico("boom")+" Head-on duel won!")}}
+ ringStep++;
+ {const per=build.slowring?18:10,rem=ringStep%per;if(ringR>5.5&&rem===per-2&&ringWarnTick!==ringStep){ringWarnTick=ringStep;playSfx("turn",.8)}}
+ if(ringStep%(build.slowring?18:10)===0&&ringR>5.5){ringR=Math.max(5.5,ringR-.35);if(!inRing(snake[0])){if(playerCrash(snake[0])){draw();gameOver("The ring caught you.");return}}}
+ contractTicks--;hud();draw();
+ const done=contract.type==="orbs"?contractOrbs>=contract.target:contract.type==="length"?snake.length>=contract.target:contract.type==="stars"?contractStars>=contract.target:contract.type==="duel"?duelWon:false;
+ if(done||(contract.type==="survive"&&contractTicks<=0)){contractDone();return}
+ if(contractTicks<=0){gameOver("Time up on "+contract.name+".");return}
 }
-function beginMove(){
- waitingFirst=false;countdown=0;$("ov").classList.add("hidden");
- if(firstDir){queue=[firstDir];firstDir=null}
- restartTimer();beep(880,.09);draw();
+function beginMove(){waitingFirst=false;countdown=0;$("ov").classList.add("hidden");if(firstDir){queue=[firstDir];firstDir=null}restartTimer();playSfx("turn",1.05);draw()}
+function startRun(daily){
+ isDaily=!!daily;const seed=daily?todaySeed():(readySeed!==null?readySeed:Math.floor(Math.random()*1e9));readySeed=null;dailySeed=seed;
+ runChain=chainFor(seed);contractIdx=0;contract=runChain[0];
+ build={speed:0,magnet:0,shield:0,slowring:0,growth:0,bonus:0};shield=0;shieldUsed=false;
+ score=0;orbs=0;combo=1;lastEat=0;level=1;ringR=9.5;ringStep=0;parts=[];floats=[];starPicked=0;
+ streak=0;nextChain=null;draftPreview=null;lastUnlock="";$("ovPreview").innerHTML="";
+ reviveUsed=false;doubleUsed=false;lastScoreBase=0;adBanner(false,"");
+ sessionStart=Date.now();telemetry("sessions");
+ ticksTotal=Math.round(contract.sec*1000/interval());contractTicks=ticksTotal;contractOrbs=0;contractStars=0;duelWon=! (contract.type==="duel");
+ buildPlayer();buildRival();food=place();bonus=null;hud();
+ state="playing";paused=false;$("ov").classList.add("hidden");$("pause").innerHTML=ico("pause")+" Pause";adBanner(false,"");
+ countdown=3;waitingFirst=true;firstDir=null;draw();playSfx("start",.95);
+ clearInterval(cdTimer);cdTimer=setInterval(()=>{countdown--;
+  if(countdown>0){playSfx("start",.95);draw()}
+  else{clearInterval(cdTimer);cdTimer=null;if(firstDir)beginMove();else{toast("Press a direction to start");draw()}}},620);
 }
-function start(){
- snake=[{x:9,y:10},{x:8,y:10},{x:7,y:10}];dir={x:1,y:0};queue=[];
- blocks=[];parts=[];floats=[];crash=null;bonus=null;score=0;orbs=0;combo=1;lastEat=0;level=1;
- paused=false;playing=true;firstDir=null;
- food={x:12,y:10};hud();$("ov").classList.add("hidden");
- $("pause").textContent="⏸ Pause";
- clearInterval(timer);timer=null;clearInterval(cdTimer);
- countdown=3;waitingFirst=true;draw();beep(520,.09);
- cdTimer=setInterval(()=>{countdown--;
-  if(countdown>0){beep(520,.09);draw()}
-  else{clearInterval(cdTimer);cdTimer=null;
-   if(firstDir)beginMove();else{toast("Press a direction to start");draw()}}},620);
+function chainRowsHtml(){
+ return '<div class="chainPrev">'+runChain.map((c,i)=>'<div class="cpRow'+(i===contractIdx?' now':'')+'"><span class="cpN">'+(i+1)+'</span><b>'+c.name+'</b> — '+c.goal+'<span class="cpT">'+c.sec+'s</span></div>').join("")+'</div>';
 }
-$("play").onclick=start;
-function togglePause(){if(!playing||countdown>0||waitingFirst)return;
- if(paused){paused=false;restartTimer();$("pause").textContent="⏸ Pause";$("ov").classList.add("hidden")}
- else{paused=true;clearInterval(timer);timer=null;$("pause").textContent="▶ Resume";
-  $("ovTitle").textContent="Paused";$("ovText").textContent="Take a breath. Your snake is waiting.";
-  $("play").textContent="▶ Resume";$("ov").classList.remove("hidden")}}
+function readySummaryHtml(){
+ const stars=store.get("snakeStars",0),nextSkin=SKINS.find(s=>s.need>stars);
+ return '<div class="nextBox"><div class="rw">Up to 3'+ico("star")+' + 1 upgrade draft per contract · 3-contract streak = +2'+ico("star")+'</div>'+
+  '<div class="stk">'+(nextSkin?'Next skin: '+nextSkin.name+' at '+nextSkin.need+ico("star")+' ('+stars+ico("star")+' now)':'All skins unlocked')+'</div></div>';
+}
+function showReady(keepMore){state="ready";clearInterval(timer);timer=null;clearInterval(cdTimer);cdTimer=null;
+ const c=runChain[0];
+ $("ovTitle").textContent="Ready?";
+ $("ovText").innerHTML="<b>"+c.name+"</b> — "+c.goal+" in "+c.sec+"s. Steer, eat, survive the ring.";
+ $("ovPreview").innerHTML=readySummaryHtml();
+ const u=unlockedSkins();
+ const skinsHtml=u.map(o=>'<button data-skin="'+o.i+'" style="padding:5px 10px;font-size:12px;'+(o.i===skinIdx?'border-color:var(--acc);color:var(--acc)':'')+(o.ok?'':'opacity:.45')+'"><span class="skinDot" style="background:'+o.s.head+'"></span>'+o.s.name+(o.ok?'':' '+ico("lock")+o.s.need+ico("star"))+'</button>').join("");
+ $("ovExtra").innerHTML='<button id="moreToggle" style="font-size:12px;padding:6px 12px">More: chain &amp; skins</button>'+
+  '<div id="readyMore" class="hidden" style="margin-top:6px">'+chainRowsHtml()+'<div style="font-size:12px;color:var(--mut);margin-top:6px">Skins: '+skinsHtml+'</div></div>';
+ $("play").innerHTML=ico("play")+" Play";$("play").classList.remove("hidden");$("ov").classList.remove("hidden");
+ if(keepMore){$("readyMore").classList.remove("hidden");$("moreToggle").textContent="Less: chain & skins"}
+ $("moreToggle").onclick=()=>{const m=$("readyMore"),open=m.classList.toggle("hidden")===false;$("moreToggle").textContent=open?"Less: chain & skins":"More: chain & skins"};
+ document.querySelectorAll("[data-skin]").forEach(el=>el.onclick=()=>{const o=unlockedSkins()[+el.dataset.skin];if(!o.ok){toast("Unlock at "+o.s.need+ico("star"));return}skinIdx=+el.dataset.skin;store.set("snakeSkin",skinIdx);showReady(true);draw()})}
+$("play").onclick=()=>{if(paused&&state==="playing")togglePause();else startRun(isDaily)};
+$("ov").addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;if(state==="ready"||state==="gameover")startRun(isDaily)});
+$("daily").onclick=()=>{toast(ico("cal")+" Daily chain #"+todaySeed());startRun(true)};
+$("skin").onclick=()=>{const u=unlockedSkins();const next=u.find(o=>o.ok&&o.i>skinIdx)||u.find(o=>o.ok);
+ if(next&&next.i!==skinIdx){skinIdx=next.i;store.set("snakeSkin",skinIdx);toast(ico("palette")+" Skin: "+next.s.name);draw()}else toast(ico("star")+" Unlock more skins with stars")};
+function togglePause(){if(state!=="playing")return;
+ if(paused){paused=false;$("pause").innerHTML=ico("pause")+" Pause";$("ov").classList.add("hidden");restartTimer()}
+ else{paused=true;clearInterval(timer);timer=null;$("pause").innerHTML=ico("play")+" Resume";$("ovTitle").textContent="Paused";$("ovText").textContent="The arena is frozen.";$("ovPreview").innerHTML="";$("play").innerHTML=ico("play")+" Resume";$("ov").classList.remove("hidden")}}
 $("pause").onclick=togglePause;
 const DIRS={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}};
-function turn(name){const d=DIRS[name];if(!d||!playing||paused)return;
- if(waitingFirst){if(d.x===-1&&d.y===0)return; /* neck is on the left */
-  firstDir=d;if(countdown<=0)beginMove();return}
+function turn(name){const d=DIRS[name];if(!d||!playing()||paused)return;
+ function playing(){return state==="playing"||state==="ready"}
+ if(waitingFirst){if(d.x===-1&&d.y===0)return;firstDir=d;if(countdown<=0)beginMove();return}
  const last=queue.length?queue[queue.length-1]:dir;
- if(d.x===last.x&&d.y===last.y)return;
- if(d.x===-last.x&&d.y===-last.y)return;
+ if(d.x===last.x&&d.y===last.y)return;if(d.x===-last.x&&d.y===-last.y)return;
  if(queue.length<4)queue.push(d)}
-document.querySelectorAll("[data-dir]").forEach(b=>{
- b.addEventListener("pointerdown",e=>{e.preventDefault();turn(b.dataset.dir)})});
-let ts=null;
-cv.addEventListener("touchstart",e=>{ts=e.touches[0]},{passive:true});
-cv.addEventListener("touchmove",e=>{if(!ts)return;const t=e.touches[0];
- const dx=t.clientX-ts.clientX,dy=t.clientY-ts.clientY;
- if(Math.max(Math.abs(dx),Math.abs(dy))>26){turn(Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up"));ts=t}
- e.preventDefault()},{passive:false});
+document.querySelectorAll("[data-dir]").forEach(b=>b.addEventListener("pointerdown",e=>{e.preventDefault();turn(b.dataset.dir)}));
+let ts=null;cv.addEventListener("touchstart",e=>{ts=e.touches[0]},{passive:true});
+cv.addEventListener("touchmove",e=>{if(!ts)return;const t=e.touches[0],dx=t.clientX-ts.clientX,dy=t.clientY-ts.clientY;
+ if(Math.max(Math.abs(dx),Math.abs(dy))>26){turn(Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up"));ts=t}e.preventDefault()},{passive:false});
 document.addEventListener("keydown",e=>{
  const map={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right",w:"up",s:"down",a:"left",d:"right"};
  if(map[e.key]){turn(map[e.key]);e.preventDefault()}
- else if(e.key===" "||e.key==="p"||e.key==="P"){e.preventDefault();playing?togglePause():start()}
+ else if(e.key===" "||e.key==="p"||e.key==="P"){e.preventDefault();if(e.key===" ")state==="playing"?launchOrPause():startRun(isDaily);else togglePause()}
  else if(e.key==="m"||e.key==="M"){muted=!muted;setMute()}
- else if(e.key==="Enter"&&!playing)start();
-});
-cv.addEventListener("pointerdown",()=>{if(!playing)start()});
-$("ov").addEventListener("pointerdown",e=>{if(!playing)start()});
-document.addEventListener("visibilitychange",()=>{if(document.hidden&&playing&&!paused)togglePause()});
-snake=[{x:9,y:10},{x:8,y:10},{x:7,y:10}];dir={x:1,y:0};queue=[];blocks=[];parts=[];
-score=0;orbs=0;combo=1;level=1;lastEat=0;floats=[];crash=null;food={x:14,y:10};hud();draw();
-setInterval(()=>{if(!playing||paused||countdown>0||waitingFirst||floats.length)draw()},120);
+ else if(e.key==="Enter"&&(state==="ready"||state==="gameover"))startRun(isDaily)});
+function launchOrPause(){if(waitingFirst)beginMove();else togglePause()}
+cv.addEventListener("pointerdown",()=>{if(state==="ready"||state==="gameover")startRun(isDaily)});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="playing"&&!paused)togglePause()});
+/* initial frame */
+readySeed=Math.floor(Math.random()*1e9);runChain=chainFor(readySeed);contractIdx=0;contract=runChain[0];streak=0;level=1;ringR=9.5;ringStep=0;
+build={speed:0,magnet:0,shield:0,slowring:0,growth:0,bonus:0};shield=0;
+score=0;orbs=0;combo=1;lastEat=0;parts=[];floats=[];
+contractTicks=Math.round(contract.sec*1000/interval());ticksTotal=contractTicks;contractOrbs=0;contractStars=0;duelWon=! (contract.type==="duel");
+buildPlayer();buildRival();food=place();bonus=null;hud();draw();showReady();
+/* PLAYGAMA_INJECT */
 </script></body></html>
