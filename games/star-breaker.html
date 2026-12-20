@@ -23,6 +23,8 @@ button:hover{border-color:var(--acc);color:var(--acc)}
 .big:hover{color:#06251a;filter:brightness(1.08)}
 .controls{display:flex;gap:9px;justify-content:center;margin-top:12px;flex-wrap:wrap}
 .toast{text-align:center;color:var(--acc2);min-height:22px;font-weight:700;margin-top:8px}
+.prog{max-width:640px;margin:0 auto 10px;background:#10162b;border:1px solid var(--line);border-radius:999px;height:14px;overflow:hidden;position:relative}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),#4dc3ff);width:0%;transition:width .25s}
 section{color:var(--mut);line-height:1.65;max-width:720px;margin:16px auto}section h2{color:var(--txt)}
 footer{color:var(--mut);font-size:13px;text-align:center;padding:14px}
 </style></head><body><main>
@@ -30,7 +32,9 @@ footer{color:var(--mut);font-size:13px;text-align:center;padding:14px}
 <p class="sub">Bounce the star, smash every brick, catch the power-ups.</p>
 <div class="panel">
 <div class="hud"><span>Score <b id="score">0</b></span><span>Best <b id="best">0</b></span>
-<span>Lives <b id="lives">★★★</b></span><span>Level <b id="level">1</b></span><span>Combo <b id="combo">×1</b></span></div>
+<span>Lives <b id="lives">★★★ (3)</b></span><span>Level <b id="level">1</b></span><span>Combo <b id="combo">×1</b></span>
+<span>Bricks left <b id="bricksLeft">–</b></span></div>
+<div class="prog" aria-label="bricks cleared progress"><i id="progFill"></i></div>
 <div class="wrap"><canvas id="cv" width="640" height="440" aria-label="Star Breaker game"></canvas>
 <div class="overlay" id="ov"><h2 id="ovTitle">Ready?</h2>
 <p id="ovText">Move the paddle with mouse, touch or ← → keys.<br>Click or press Space to launch the star.<br>Catch falling capsules: <b>W</b> wide paddle · <b>S</b> slow star · <b>+</b> extra life.</p>
@@ -39,7 +43,7 @@ footer{color:var(--mut);font-size:13px;text-align:center;padding:14px}
 <div class="controls"><button id="pause">⏸ Pause</button><button id="mute">🔊 Sound</button></div>
 </div>
 <section><h2>How to play</h2>
-<p>Keep the star in play and break every brick to clear the level. Edge hits angle the star sharply — use them to reach corner bricks. Bricks broken without touching the paddle build your combo multiplier. Dark bricks take two hits; grey bricks are unbreakable. Each level is a new hand-built wall and a slightly faster star.</p>
+<p>Keep the star in play and break every brick to clear the level. Edge hits angle the star sharply — use them to reach corner bricks. Bricks broken without touching the paddle build your combo multiplier. Purple bricks with a white frame and a number take two hits; grey bricks with an ✕ are unbreakable. A dashed line predicts where the star will land. Each level is a new hand-built wall and a slightly faster star.</p>
 <p>Free in your browser — no download, no sign-up. Best score is stored locally on your device only. Press <b>P</b> to pause, <b>M</b> to mute.</p></section>
 </main><footer>PlayLoop Daily · Original browser game · Scores stay on your device</footer>
 <script>
@@ -67,18 +71,24 @@ const LEVELS=[
 ["16161616","2D2D2D2D","34343434","4D4D4D4D","56565656"],
 ["111XX111","22222222","33DDDD33","44444444","55X55X55"]];
 let paddle,ball,bricks,drops,parts,score,lives,level,combo,serving,wideUntil,slowUntil;
+let floats=[],shakeUntil=0,totalBricks=0;
 let raf=null,paused=false,playing=false,keys={},lastT=0;
 $("best").textContent=store.get("breakerBest",0);
 function toast(t){$("toast").textContent=t;clearTimeout(toast._t);toast._t=setTimeout(()=>$("toast").textContent="",2400)}
 function hud(){$("score").textContent=score;$("level").textContent=level;
- $("lives").textContent="★".repeat(Math.max(0,lives))||"—";$("combo").textContent="×"+combo}
+ $("lives").textContent=lives>0?"★".repeat(lives)+" ("+lives+")":"0";
+ $("combo").textContent="×"+combo;
+ const left=bricks?bricks.filter(k=>k.hp>0&&k.hp!==Infinity).length:0;
+ $("bricksLeft").textContent=left;
+ $("progFill").style.width=(totalBricks?Math.round(100*(totalBricks-left)/totalBricks):0)+"%"}
 function wall(){
  bricks=[];const map=LEVELS[(level-1)%LEVELS.length],cols=8,w=72,h=22;
  map.forEach((row,r)=>{[...row].forEach((ch,c)=>{
   if(ch===".")return;
-  bricks.push({x:18+c*(w+6),y:44+r*(h+7),w,h,
+  bricks.push({x:18+c*(w+6),y:44+r*(h+7),w,h,kind:ch,
    hp:ch==="X"?Infinity:ch==="D"?2:1,
    color:ch==="X"?"#5a6480":ch==="D"?"#7a4dff":COLORS[(+ch-1)%6]})})});
+ totalBricks=bricks.filter(k=>k.hp!==Infinity).length;
 }
 function resetBall(){
  const sp=4.6+level*.35;
@@ -86,13 +96,24 @@ function resetBall(){
  serving=true;combo=1;
 }
 function draw(){
- x.fillStyle="#070b18";x.fillRect(0,0,W,H);
+ x.save();
+ if(Date.now()<shakeUntil)x.translate((Math.random()-.5)*6,(Math.random()-.5)*5);
+ x.fillStyle="#070b18";x.fillRect(-8,-8,W+16,H+16);
  x.strokeStyle="rgba(70,90,160,.12)";
  for(let i=1;i<8;i++){x.beginPath();x.moveTo(i*80,0);x.lineTo(i*80,H);x.stroke()}
  bricks.forEach(k=>{if(k.hp<=0)return;
-  x.fillStyle=k.color;x.globalAlpha=k.hp===1&&k.color==="#7a4dff"?.55:1;
+  x.fillStyle=k.color;x.globalAlpha=k.kind==="D"&&k.hp===1?.6:1;
   x.beginPath();x.roundRect(k.x,k.y,k.w,k.h,6);x.fill();x.globalAlpha=1;
-  x.fillStyle="rgba(255,255,255,.22)";x.beginPath();x.roundRect(k.x+3,k.y+3,k.w-6,6,3);x.fill()});
+  x.fillStyle="rgba(255,255,255,.22)";x.beginPath();x.roundRect(k.x+3,k.y+3,k.w-6,6,3);x.fill();
+  if(k.kind==="D"){x.strokeStyle="#ffffff";x.lineWidth=2.4;
+   x.beginPath();x.roundRect(k.x+2,k.y+2,k.w-4,k.h-4,5);x.stroke();x.lineWidth=1;
+   x.fillStyle="#fff";x.font="bold 14px system-ui";x.textAlign="center";
+   x.fillText(k.hp,k.x+k.w/2,k.y+k.h/2+5);
+   if(k.hp===1){x.strokeStyle="rgba(10,10,30,.75)";x.lineWidth=1.6;x.beginPath();
+    x.moveTo(k.x+8,k.y+3);x.lineTo(k.x+k.w/2,k.y+k.h-4);x.lineTo(k.x+k.w-12,k.y+5);x.stroke();x.lineWidth=1}}
+  if(k.kind==="X"){x.strokeStyle="#dfe6ff";x.lineWidth=2.4;x.beginPath();
+   x.moveTo(k.x+k.w/2-7,k.y+5);x.lineTo(k.x+k.w/2+7,k.y+k.h-5);
+   x.moveTo(k.x+k.w/2+7,k.y+5);x.lineTo(k.x+k.w/2-7,k.y+k.h-5);x.stroke();x.lineWidth=1}});
  drops.forEach(d=>{x.fillStyle=d.color;x.beginPath();x.roundRect(d.x-13,d.y-10,26,20,9);x.fill();
   x.fillStyle="#10162b";x.font="bold 13px system-ui";x.textAlign="center";x.fillText(d.kind,d.x,d.y+5)});
  const pw=paddle.w;
@@ -103,12 +124,25 @@ function draw(){
  x.fillText("★",ball.x,ball.y+8);x.shadowBlur=0;
  if(serving&&playing){x.fillStyle="#aab6d8";x.font="16px system-ui";
   x.fillText("Click or press Space to launch",W/2,H-14)}
+ if(playing&&!serving&&ball.vy>0){ /* landing prediction, wall reflections folded */
+  const t=(paddle.y-ball.y)/ball.vy;
+  if(t>0){let lx=ball.x+ball.vx*t;const span=W-2*ball.r;
+   lx=((lx-ball.r)%(2*span)+2*span)%(2*span);if(lx>span)lx=2*span-lx;lx+=ball.r;
+   x.strokeStyle="rgba(125,211,252,.55)";x.setLineDash([5,7]);x.lineWidth=2;
+   x.beginPath();x.moveTo(ball.x,ball.y);x.lineTo(lx,paddle.y);x.stroke();x.setLineDash([]);
+   x.strokeStyle="rgba(125,211,252,.9)";x.beginPath();
+   x.arc(lx,paddle.y,8+Math.sin(Date.now()/150)*2,0,7);x.stroke();x.lineWidth=1}}
+ floats=floats.filter(f=>f.life>0);
+ floats.forEach(f=>{f.y-=.8;f.life-=.03;x.globalAlpha=Math.max(0,f.life);
+  x.fillStyle=f.color;x.font="bold 15px system-ui";x.textAlign="center";
+  x.fillText(f.text,f.x,f.y);x.globalAlpha=1});
  parts=parts.filter(p=>p.life>0);
  parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.life-=.04;
   x.globalAlpha=Math.max(0,p.life);x.fillStyle=p.color;
   x.beginPath();x.arc(p.x,p.y,3,0,7);x.fill();x.globalAlpha=1});
+ x.restore();
 }
-function burst(cx,cy,color){for(let i=0;i<12;i++){const a=Math.random()*6.28,v=1+Math.random()*2.4;
+function burst(cx,cy,color){for(let i=0;i<20;i++){const a=Math.random()*6.28,v=1+Math.random()*2.4;
  parts.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1,life:1,color})}}
 function dropPower(kx,ky){
  if(Math.random()>.16)return;
@@ -136,7 +170,7 @@ function step(t){
  const dt=Math.min(32,t-lastT||16)/16.7;lastT=t;
  if(keys.ArrowLeft)paddle.x-=8*dt;
  if(keys.ArrowRight)paddle.x+=8*dt;
- paddle.w=Date.now()<wideUntil?150:100;
+ paddle.w=Date.now()<wideUntil?(level===1?175:150):(level===1?128:100); /* v2: wider level-1 paddle */
  paddle.x=Math.max(0,Math.min(W-paddle.w,paddle.x));
  if(serving){ball.x=paddle.x+paddle.w/2;ball.y=paddle.y-14}
  else{
@@ -162,6 +196,9 @@ function step(t){
      if(overlapX<overlapY)ball.vx*=-1;else ball.vy*=-1;
      if(k.hp!==Infinity){k.hp--;combo=Math.min(8,combo+1);
       if(k.hp<=0){score+=10*combo;burst(k.x+k.w/2,k.y+k.h/2,k.color);
+       shakeUntil=Date.now()+110;
+       floats.push({x:k.x+k.w/2,y:k.y,life:1,color:k.color,
+        text:"+"+(10*combo)+(combo>1?" ×"+combo:"")});
        dropPower(k.x+k.w/2,k.y+k.h/2);beep(560+combo*60,.06)}
       else{score+=5;beep(380,.06,"triangle")}}
      else beep(240,.05,"square",.06);
@@ -176,15 +213,15 @@ function step(t){
     if(d.kind==="+"){lives=Math.min(5,lives+1);toast("★ Extra life!")}
     hud()}});
   if(bricks.every(k=>k.hp<=0||k.hp===Infinity))levelClear();
-  if(ball.y>H+14){lives--;hud();beep(200,.25,"sawtooth",.09);
+  if(ball.y>H+14){lives--;shakeUntil=Date.now()+260;hud();beep(200,.25,"sawtooth",.09);
    if(lives<=0){draw();gameOver();return}
    toast("★ "+lives+(lives===1?" life":" lives")+" left");resetBall()}
  }
  draw();raf=requestAnimationFrame(step);
 }
 function start(){
- score=0;lives=3;level=1;combo=1;drops=[];parts=[];wideUntil=0;slowUntil=0;
- paddle={x:W/2-50,y:414,w:100,h:13};
+ score=0;lives=3;level=1;combo=1;drops=[];parts=[];floats=[];wideUntil=0;slowUntil=0;
+ paddle={x:W/2-64,y:414,w:128,h:13};
  wall();resetBall();hud();draw();
  $("ov").classList.add("hidden");paused=false;playing=true;
  $("pause").textContent="⏸ Pause";lastT=0;
@@ -213,6 +250,6 @@ document.addEventListener("keydown",e=>{
 });
 document.addEventListener("keyup",e=>keys[e.key]=false);
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&playing&&!paused)togglePause()});
-paddle={x:W/2-50,y:414,w:100,h:13};score=0;lives=3;level=1;combo=1;drops=[];parts=[];
+paddle={x:W/2-64,y:414,w:128,h:13};score=0;lives=3;level=1;combo=1;drops=[];parts=[];floats=[];
 wideUntil=0;slowUntil=0;wall();resetBall();hud();draw();
 </script></body></html>
