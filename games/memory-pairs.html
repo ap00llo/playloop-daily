@@ -18,7 +18,8 @@ h1{text-align:center;margin:6px 0 2px;font-size:clamp(28px,6vw,42px)}h1 span{col
  transition:transform .28s,background .28s;transform-style:preserve-3d}
 .mem button .face{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 .mem button .back{font-size:26px;color:var(--acc);font-weight:800}
-.mem button .front{font-size:clamp(26px,7vw,40px);opacity:0;transform:rotateY(90deg);transition:opacity .18s,transform .28s}
+.mem button .front{opacity:0;transform:rotateY(90deg);transition:opacity .18s,transform .28s}
+.mem button .front svg{width:72%;height:72%;display:block}
 .mem button.open,.mem button.done{transform:rotateY(180deg);background:#24356e}
 .mem button.open .front,.mem button.done .front{opacity:1;transform:rotateY(180deg)}
 .mem button.open .back,.mem button.done .back{opacity:0}
@@ -67,9 +68,21 @@ function beep(f,d=.09,type="sine",g=.11){if(muted)return;try{AC=AC||new(window.A
 function setMute(){$("mute").textContent=muted?"🔇 Muted":"🔊 Sound";store.set("muted",muted)}
 $("mute").onclick=()=>{muted=!muted;setMute();beep(660)};setMute();
 
-const ICONS=["🍎","🚀","🐼","🎸","🌵","🦉","🍩","⚽","🎈","🐙","🍓","🔔"];
+const ICONS=[
+{id:"apple",svg:'<svg viewBox="0 0 48 48"><path d="M24 14c-2-4 1-8 6-9 0 5-3 8-6 9z" fill="#37e0a0"/><path d="M24 16c-6-5-16-1-16 8 0 10 8 18 12 18 2 0 2-1 4-1s2 1 4 1c4 0 12-8 12-18 0-9-10-13-16-8z" fill="#ff5470"/></svg>'},
+{id:"rocket",svg:'<svg viewBox="0 0 48 48"><path d="M24 3c7 6 10 14 9 24l-9 6-9-6C14 17 17 9 24 3z" fill="#eef2ff"/><circle cx="24" cy="18" r="5" fill="#4dc3ff"/><path d="M15 27l-6 9 8-2M33 27l6 9-8-2" fill="#ff7d9c"/><path d="M20 36h8l-4 9z" fill="#ffb84d"/></svg>'},
+{id:"panda",svg:'<svg viewBox="0 0 48 48"><circle cx="13" cy="12" r="7" fill="#222"/><circle cx="35" cy="12" r="7" fill="#222"/><ellipse cx="24" cy="27" rx="16" ry="15" fill="#fff"/><ellipse cx="17" cy="25" rx="4" ry="6" fill="#222" transform="rotate(-20 17 25)"/><ellipse cx="31" cy="25" rx="4" ry="6" fill="#222" transform="rotate(20 31 25)"/><circle cx="17" cy="24" r="1.8" fill="#fff"/><circle cx="31" cy="24" r="1.8" fill="#fff"/><ellipse cx="24" cy="33" rx="3" ry="2" fill="#222"/></svg>'},
+{id:"guitar",svg:'<svg viewBox="0 0 48 48"><rect x="29" y="3" width="6" height="22" rx="2" fill="#8a5a2b" transform="rotate(35 32 14)"/><circle cx="19" cy="33" r="12" fill="#ffb84d"/><circle cx="25" cy="26" r="8" fill="#ff9f43"/><circle cx="21" cy="31" r="5" fill="#5b3a17"/></svg>'},
+{id:"cactus",svg:'<svg viewBox="0 0 48 48"><rect x="20" y="8" width="9" height="32" rx="4.5" fill="#2fbf71"/><path d="M20 20H13a4 4 0 0 1-4-4v-3h6v4h5zM29 26h5v-5h6v6a5 5 0 0 1-5 5h-6z" fill="#37e0a0"/><path d="M14 42h21l-3 4H17z" fill="#ff7d9c"/></svg>'},
+{id:"owl",svg:'<svg viewBox="0 0 48 48"><ellipse cx="24" cy="26" rx="15" ry="18" fill="#b78cff"/><circle cx="17" cy="20" r="6" fill="#fff"/><circle cx="31" cy="20" r="6" fill="#fff"/><circle cx="17" cy="20" r="3" fill="#222"/><circle cx="31" cy="20" r="3" fill="#222"/><path d="M21 28h6l-3 4z" fill="#ffb84d"/><ellipse cx="24" cy="37" rx="8" ry="6" fill="#e6dcff"/></svg>'},
+{id:"donut",svg:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18" fill="#f2b879"/><path d="M8 22c3-9 10-14 16-14s14 6 16 13c-4 2-6-2-10-1s-4 4-8 3-5-4-9-2-4 2-5 1z" fill="#ff7d9c"/><circle cx="24" cy="24" r="6" fill="#24356e"/><g stroke-width="2.4" stroke-linecap="round"><path d="M15 15l3 2" stroke="#37e0a0"/><path d="M30 13l3 2" stroke="#4dc3ff"/><path d="M34 30l3-1" stroke="#ffe45e"/><path d="M13 31l3 1" stroke="#fff"/></g></svg>'},
+{id:"ball",svg:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18" fill="#fff"/><path d="M24 15l7 5-3 8h-8l-3-8z" fill="#222"/><path d="M24 6v9M38 14l-7 6M42 30l-14-2M33 41l-5-13M15 41l5-13M6 30l11-2M10 14l7 6" stroke="#222" stroke-width="2" fill="none"/></svg>'},
+{id:"balloon",svg:'<svg viewBox="0 0 48 48"><ellipse cx="24" cy="18" rx="14" ry="16" fill="#ff5470"/><path d="M21 33h6l-3 5z" fill="#c9184a"/><path d="M24 38c-4 3 4 4 0 8" stroke="#aab6d8" stroke-width="2" fill="none"/><ellipse cx="18" cy="12" rx="4" ry="7" fill="#ffb3c1" opacity=".8"/></svg>'},
+{id:"octopus",svg:'<svg viewBox="0 0 48 48"><path d="M10 26c0-12 6-19 14-19s14 7 14 19l-4 3-4-3-3 3-3-3-4 3-4-3-3 3z" fill="#ff9f43"/><circle cx="18" cy="21" r="3" fill="#222"/><circle cx="30" cy="21" r="3" fill="#222"/><path d="M13 34c0 5 6 5 6 0M23 36c0 5 6 5 6 0M33 34c0 5 6 5 6 0" stroke="#ff9f43" stroke-width="4" fill="none" stroke-linecap="round"/></svg>'},
+{id:"berry",svg:'<svg viewBox="0 0 48 48"><path d="M24 44C14 36 9 27 11 19c1-5 7-7 13-7s12 2 13 7c2 8-3 17-13 25z" fill="#ff3355"/><path d="M24 13c-1-5-6-7-11-6 2 4 6 6 9 6-4-2-9 0-12 3 5 2 10 1 14-1 4 2 9 3 14 1-3-3-8-5-12-3 3 0 7-2 9-6-5-1-10 1-11 6z" fill="#2fbf71"/><g fill="#ffe45e"><circle cx="18" cy="24" r="1.6"/><circle cx="27" cy="22" r="1.6"/><circle cx="22" cy="31" r="1.6"/><circle cx="31" cy="30" r="1.6"/></g></svg>'},
+{id:"bell",svg:'<svg viewBox="0 0 48 48"><path d="M24 5a4 4 0 0 1 4 4c6 2 9 7 9 15l3 9H8l3-9c0-8 3-13 9-15a4 4 0 0 1 4-4z" fill="#ffe45e"/><rect x="7" y="33" width="34" height="5" rx="2.5" fill="#ffb84d"/><circle cx="24" cy="43" r="4" fill="#ff9f43"/></svg>'}];
 const SIZES={easy:{cols:4,pairs:6},classic:{cols:4,pairs:8},hard:{cols:6,pairs:12}};
-let size="classic",open=[],moves=0,pairs=0,lock=false,peekUsed=false,isDaily=false;
+let size="classic",open=[],moves=0,pairs=0,lock=false,peekUsed=false,isDaily=false,matchCombo=0;
 let startAt=null,timerInt=null,elapsed=0;
 function fmt(s){return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
 function tick(){if(startAt)$("time").textContent=fmt(Math.floor((Date.now()-startAt)/1000))}
@@ -78,7 +91,7 @@ function showBest(){const b=store.get(bestKey(),null);$("best").textContent=b===
 function showStreak(){$("streak").textContent=store.get("memoryStreak",0)}
 function seededShuffle(arr,seed){let s=seed>>>0;const rnd=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};
  for(let i=arr.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
-function stars(m,p){return m<=p*1.6?"⭐⭐⭐":m<=p*2.3?"⭐⭐":"⭐"}
+function stars(m,p){return m<=p*1.6?"★★★":m<=p*2.3?"★★":"★"}
 function newGame(daily){
  isDaily=!!daily;if(daily){size="classic";
   document.querySelectorAll("[data-size]").forEach(o=>o.classList.toggle("on",o.dataset.size==="classic"))}
@@ -87,7 +100,7 @@ function newGame(daily){
                  :Math.floor(Math.random()*1e9);
  const icons=ICONS.slice(0,cfg.pairs);
  const deck=seededShuffle([...icons,...icons],seed);
- open=[];moves=0;pairs=0;lock=false;peekUsed=false;startAt=null;elapsed=0;
+ open=[];moves=0;pairs=0;lock=false;peekUsed=false;matchCombo=0;startAt=null;elapsed=0;
  clearInterval(timerInt);$("time").textContent="0:00";
  $("moves").textContent=0;$("pairs").textContent="0/"+cfg.pairs;
  $("banner").textContent=daily?"📅 Daily challenge — same board for everyone today!":"";
@@ -95,9 +108,9 @@ function newGame(daily){
  const grid=$("grid");grid.innerHTML="";
  grid.style.gridTemplateColumns="repeat("+cfg.cols+",1fr)";
  deck.forEach(icon=>{
-  const b=document.createElement("button");b.dataset.icon=icon;
-  b.setAttribute("aria-label","memory card");
-  b.innerHTML='<span class="face back">?</span><span class="face front">'+icon+"</span>";
+  const b=document.createElement("button");b.dataset.icon=icon.id;
+  b.setAttribute("aria-label","memory card "+icon.id);
+  b.innerHTML='<span class="face back">?</span><span class="face front">'+icon.svg+"</span>";
   b.onclick=()=>{
    if(lock||b.classList.contains("open")||b.classList.contains("done"))return;
    if(!startAt){startAt=Date.now();timerInt=setInterval(tick,500)}
@@ -106,12 +119,14 @@ function newGame(daily){
     const[a,c]=open;
     if(a.dataset.icon===c.dataset.icon){
      setTimeout(()=>{a.classList.add("done");c.classList.add("done")},180);
-     open=[];pairs++;$("pairs").textContent=pairs+"/"+cfg.pairs;
+     open=[];pairs++;matchCombo++;$("pairs").textContent=pairs+"/"+cfg.pairs;
      beep(740,.09);setTimeout(()=>beep(990,.1),80);
+     if(matchCombo>=2&&pairs<cfg.pairs)
+      $("banner").textContent="🔥 Combo ×"+matchCombo+" — "+matchCombo+" pairs in a row!";
      if(pairs===cfg.pairs)win(cfg);
-    }else{lock=true;a.classList.add("shake");c.classList.add("shake");beep(220,.1,"triangle",.07);
+    }else{lock=true;matchCombo=0;a.classList.add("shake");c.classList.add("shake");beep(220,.1,"triangle",.07);
      setTimeout(()=>{a.classList.remove("open","shake");c.classList.remove("open","shake");
-      open=[];lock=false},780)}}};
+      open=[];lock=false},1180)}}};
   grid.appendChild(b)});
 }
 function win(cfg){
@@ -130,7 +145,10 @@ function win(cfg){
    store.set("memoryStreak",streak);store.set("memoryDailyLast",key);showStreak();
    extra=" 🔥 "+streak+"-day streak!";}
  }
- $("banner").textContent="🎉 "+stars(moves,cfg.pairs)+" Finished in "+moves+" moves · "+fmt(elapsed)
+ const optimal=cfg.pairs,over=moves-optimal;
+ $("banner").textContent="🎉 "+stars(moves,cfg.pairs)+" "+moves+" moves (optimal "+optimal
+  +(over>0?", +"+over:" — perfect!")+") · "+fmt(elapsed)
+  +" · 🔥 streak "+store.get("memoryStreak",0)
   +(isBest?" · New best!":"")+extra;
 }
 document.querySelectorAll("[data-size]").forEach(b=>b.onclick=()=>{
