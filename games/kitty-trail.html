@@ -172,7 +172,7 @@ body.desktop-ui .touchOnly{display:none!important}
       '<button data-dir="down" aria-label="Down">&#9660;</button>',
       '<button data-dir="right" aria-label="Right">&#9654;</button>',
     '</div></div>',
-    '<p class="footNote">Kitty Trail v13 · original procedural art &amp; audio · part of the playloopdaily game set</p>'
+    '<p class="footNote">Kitty Trail v14 · original procedural art &amp; audio · part of the playloopdaily game set</p>'
   ].join("");
   document.body.appendChild(main);
 })();
@@ -318,7 +318,6 @@ const PAL = {
   head:"#ff8c42", headDark:"#c8551a", earIn:"#ff9fb2",
   cream:"#fff0d6", paw:"#ffd2a0",
   bodyNear:"#ff9a4d", bodyFar:"#ffc27a", bodyEdge:"#c8551a", furLight:"#ffe2bd",
-  tail:"#ffa45c", tailEdge:"#c8551a",
   fish:"#ffd9a8", fishDark:"#7a4a2a", fishStripe:"#7a4f33",
   gold:"#ffd23f", goldGlow:"#fff3a8",
   tangle:"#b07ac4", tangleLine:"#4a2350",
@@ -814,7 +813,7 @@ const vis = {
   mood: "curious", moodT: 0, forcePose: null,
   tense: 0, tilt: 0, tiltTarget: 0, earTwitch: 0,
   shake: 0, gazeX: 0, gazeY: 0,
-  tailSway: 0, earFlat: 0,
+  earFlat: 0,
   bumps: [], pops: []
 };
 
@@ -1215,62 +1214,6 @@ function drawKitten(i, n, cx, cy, bulge, hopSeg, fx, fy){
   c.restore();
 }
 
-/* ---------- tail: independent sway, cream tuft ---------- */
-function taperedPath(pts, w0, w1, col){
-  c.fillStyle = col;
-  for(let i=0;i<pts.length-1;i++){
-    for(let s=0;s<4;s++){
-      const u = (i + s/4)/(pts.length-1);
-      const x = pts[i].x + (pts[i+1].x-pts[i].x)*(s/4);
-      const y = pts[i].y + (pts[i+1].y-pts[i].y)*(s/4);
-      const r = (w0 + (w1-w0)*u)/2;
-      c.beginPath(); c.arc(x, y, r, 0, 6.283); c.fill();
-    }
-  }
-}
-function drawTail(){
-  const n = snake.length; if(n < 2) return;
-  const last = snake[n-1], prev = snake[n-2];
-  const ang = Math.atan2(last.y-prev.y, last.x-prev.x);
-  const bx = last.x*CELL + CELL/2 + Math.cos(ang)*4.5;
-  const by = last.y*CELL + CELL/2 + Math.sin(ang)*4.5;
-  const mood = currentMood();
-  let sway, curl = 1;
-  if(mood === "dizzy"){ sway = Math.sin(vis.t*1.1)*0.12 - 0.15; }
-  else if(mood === "shake"){ sway = Math.sin(vis.t*42)*0.55; }
-  else if(mood === "tense"){ sway = Math.sin(vis.t*2.1)*0.2; curl = 1.55; }
-  else if(mood === "happy" || mood === "joy"){ sway = Math.sin(vis.t*7.5)*0.55; curl = 1.1; }
-  else { sway = Math.sin(vis.t*3.3 + 1.1)*0.6 + Math.sin(vis.t*5.7)*0.15; }
-  vis.tailSway = sway;
-  const a1 = ang + sway*0.5;
-  const a2 = ang + sway*1.25*curl;
-  const a3 = ang + sway*1.9*curl;
-  const L1 = 7, L2 = 7, L3 = 5.5;   // tail capped ~1.4 segments
-  const p1x = bx + Math.cos(a1)*L1, p1y = by + Math.sin(a1)*L1;
-  const p2x = p1x + Math.cos(a2)*L2, p2y = p1y + Math.sin(a2)*L2;
-  const p3x = p2x + Math.cos(a3)*L3, p3y = p2y + Math.sin(a3)*L3;
-  const pts = [];
-  for(let k=0;k<=14;k++){
-    const u = k/14, v = 1-u;
-    pts.push({
-      x: v*v*v*bx + 3*v*v*u*p1x + 3*v*u*u*p2x + u*u*u*p3x,
-      y: v*v*v*by + 3*v*v*u*p1y + 3*v*u*u*p2y + u*u*u*p3y
-    });
-  }
-  taperedPath(pts, 12.0, 6.4, PAL.tailEdge);
-  taperedPath(pts, 9.6, 4.6, PAL.tail);
-  // fluffy cream tuft at the tip
-  c.save();
-  c.strokeStyle = PAL.cream; c.lineWidth = 2.2; c.lineCap = "round";
-  for(let k=-1;k<=1;k++){
-    const a = a3 + k*0.46;
-    c.beginPath(); c.moveTo(p3x, p3y); c.lineTo(p3x + Math.cos(a)*5.6, p3y + Math.sin(a)*5.6); c.stroke();
-  }
-  c.strokeStyle = "rgba(255,255,255,0.5)"; c.lineWidth = 1.2;
-  c.beginPath(); c.moveTo(p3x, p3y); c.lineTo(p3x + Math.cos(a3)*4.6, p3y + Math.sin(a3)*4.6); c.stroke();
-  c.restore();
-}
-
 /* ---------- cat head: the star ---------- */
 function drawCatHead(cx, cy, dx, dy){
   const mood = currentMood();
@@ -1516,7 +1459,6 @@ function draw(){
   drawBoard();
   obstacles.forEach(drawTangle);
   if(fish) drawFish(fish);
-  drawTail();
   const n = snake.length;
   const d = DIRS[dir] || DIRS.right;
   const perpX = -d.y, perpY = d.x;
@@ -1744,8 +1686,8 @@ window.__kt = {
   get blink(){ return vis.blink; },
   get tense(){ return vis.tense; },
   get gaze(){ return {x: vis.gazeX, y: vis.gazeY}; },
-  get cat(){ return { headR: HEAD_R, bodyR: BODY_R, tail: snake.length > 1, ears: true, paws: true, whiskers: true }; },
-  get visInfo(){ return { t: vis.t, shake: vis.shake, squash: vis.squash, bumps: vis.bumps.length, pops: vis.pops.length, tilt: vis.tilt, hop: vis.hopPhase, tailSway: vis.tailSway, earFlat: vis.earFlat, gazeX: vis.gazeX, gazeY: vis.gazeY, hopY: vis.hopPhase }; },
+  get cat(){ return { headR: HEAD_R, bodyR: BODY_R, tail: false, kittens: Math.max(0, snake.length-1), ears: true, paws: true, whiskers: true }; },
+  get visInfo(){ return { t: vis.t, shake: vis.shake, squash: vis.squash, bumps: vis.bumps.length, pops: vis.pops.length, tilt: vis.tilt, hop: vis.hopPhase, earFlat: vis.earFlat, gazeX: vis.gazeX, gazeY: vis.gazeY, hopY: vis.hopPhase }; },
   freezeVisual(b){ vis.frozen = !!b; return vis.frozen; },
   poseVisual(name){ vis.forcePose = name || null; draw(); return currentMood(); },
   saveDump(){ return SAVE_KEYS.reduce((o,k)=>(o[k]=window.__KTAdapter.saveGet(k), o), {}); }
