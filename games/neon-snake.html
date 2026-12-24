@@ -38,7 +38,8 @@ h1 .yarnDot{display:inline-block;width:.7em;height:.7em;border-radius:50%;backgr
 #stage{position:relative;width:100%;touch-action:none}
 canvas{display:block;width:100%;height:auto;border-radius:14px;border:2px solid #7a3a52;box-shadow:0 14px 34px rgba(0,0,0,.42);touch-action:none}
 .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
- background:rgba(43,16,30,.62);border-radius:14px;text-align:center;padding:12px;z-index:20;overflow-y:auto;justify-content:safe center;touch-action:none}
+ background:rgba(43,16,30,.55);border-radius:14px;text-align:center;padding:12px;z-index:20;overflow-y:auto;justify-content:safe center;touch-action:none}
+#ovTitle{background:rgba(43,16,30,.36);justify-content:flex-start;padding-top:34px}
 .overlay h2{margin:0;font-size:24px;color:#ffd23f}
 .overlay p{color:var(--dim);margin:0;line-height:1.4;max-width:360px;font-size:13px}
 .hidden{display:none!important}
@@ -171,7 +172,7 @@ body.desktop-ui .touchOnly{display:none!important}
       '<button data-dir="down" aria-label="Down">&#9660;</button>',
       '<button data-dir="right" aria-label="Right">&#9654;</button>',
     '</div></div>',
-    '<p class="footNote">Kitty Trail v10 · original procedural art &amp; audio · part of the playloopdaily game set</p>'
+    '<p class="footNote">Kitty Trail v12 · original procedural art &amp; audio · part of the playloopdaily game set</p>'
   ].join("");
   document.body.appendChild(main);
 })();
@@ -312,14 +313,16 @@ function setMute(v){
 /* ---------- palette (warm, saturated, small-size readable) ---------- */
 const PAL = {
   bgTop:"#4a1d33", bgBot:"#2b0f1e",
-  tileA:"#ffe9c8", tileB:"#ffdfb4",
-  boardLine:"#e2a96e",
-  head:"#ff8c42", headDark:"#e0701f",
-  earIn:"#ff9fb2",
-  yarn:["#ff5d8f","#3ec6c0","#ffd23f","#a06cd5","#ff8c42"],
-  fish:"#c99b76", fishDark:"#8a5f43", fishStripe:"#7a4f33",
-  gold:"#ffd700", goldGlow:"#ffec8b",
-  tangle:"#6b4a63", tangleLine:"#3d2338",
+  tileA:"#1e5f6b", tileB:"#164954",          // v11 deep teal checker (青梅底)
+  portal:"#7ff0e0", wallLethal:"#ff7a66",
+  head:"#ff8c42", headDark:"#c8551a", earIn:"#ff9fb2",
+  cream:"#fff0d6", paw:"#ffd2a0",
+  bodyNear:"#ff9a4d", bodyFar:"#ffc27a", bodyEdge:"#c8551a", furLight:"#ffe2bd",
+  tail:"#ffa45c", tailEdge:"#c8551a",
+  fish:"#ffd9a8", fishDark:"#7a4a2a", fishStripe:"#7a4f33",
+  gold:"#ffd23f", goldGlow:"#fff3a8",
+  tangle:"#b07ac4", tangleLine:"#4a2350",
+  confetti:["#ff5d8f","#3ec6c0","#ffd23f","#a06cd5","#ff8c42","#7ff0e0"],
   txt:"#fff1e0", txtDim:"#f3c9a5", accent:"#ff6d3f", accentGood:"#3ec6c0"
 };
 
@@ -419,6 +422,7 @@ function applyRoundConfig(){
 }
 function startRound(r, keepProgress){
   round = r; dirQueue.length = 0; floaters = []; confetti = [];
+  resetVis();
   if(!keepProgress) fishCount = 0;
   snake = [];
   const cy = (ROWS/2)|0, cx = 3;
@@ -502,7 +506,13 @@ function tick(){
     }
   }
 
+  const prevDir = dir;
   if(dirQueue.length) dir = dirQueue.shift();
+  if(dir !== prevDir){
+    const pd = DIRS[prevDir], nd = DIRS[dir];
+    vis.tiltTarget = (pd.x*nd.y - pd.y*nd.x) * 0.3;   // lean into the turn
+    vis.earTwitch = 0.8;
+  }
   nextDir = dir;
   const d = DIRS[dir];
   const h = { x: snake[0].x + d.x, y: snake[0].y + d.y };
@@ -537,6 +547,7 @@ function tick(){
     score += fish.gold ? 50 : 10;
     floaters.push({x:h.x, y:h.y, text:"+"+counted, gold:!!fish.gold, born:performance.now()});
     growth += fish.gold ? 3 : 1;
+    eatFx(h, fish.gold);
     playSfx("eat", 0.5, fish.gold ? 1.2 : 1);
     spawnFish();
     dismissSteerHint();
@@ -557,6 +568,7 @@ function die(cause){
              : "Crashed into a yarn tangle",
     fish: fishCount, goal: fishGoal, round
   };
+  deathFx();
   playSfx("death", 0.6);
   stopMusic();
   showDead();
@@ -583,7 +595,16 @@ function revive(){   // rewarded-ad path only; never reachable by keyboard
     return len;
   }
   const cands = Object.keys(DIRS).filter(k=>k!==backDir).sort((a,b)=>runLen(b)-runLen(a));
-  const bestDir = cands[0] || dir;
+  if(!cands.length || runLen(cands[0]) === 0){
+    // boxed in on every side: respawn at the safe start lane, keeping progress/perks,
+    // so a rewarded revive can never re-die on the next tick
+    snake = []; for(let i=0;i<4;i++) snake.push({x:3-i, y:7});
+    dir = "right"; nextDir = "right"; dirQueue.length = 0; growth = 0;
+    obstacles = obstacles.filter(o=>!(o.y===7 && o.x<=8));
+    state = "playing"; reviveFx(); startMusic(); showScreen(null); restartTimer(); updateHud(); draw();
+    return;
+  }
+  const bestDir = cands[0];
   const clearCells = new Set();
   for(let i=1;i<=3;i++){
     let x = h.x + DIRS[bestDir].x*i, y = h.y + DIRS[bestDir].y*i;
@@ -593,6 +614,7 @@ function revive(){   // rewarded-ad path only; never reachable by keyboard
   obstacles = obstacles.filter(o=>!clearCells.has(o.x+","+o.y));
   dir = bestDir; nextDir = bestDir; dirQueue.length = 0; growth = 0;
   state = "playing";
+  reviveFx();
   startMusic();
   showScreen(null);
   restartTimer();
@@ -694,11 +716,12 @@ function fitLayout(){
 }
 function showTitle(){
   state = "title";
+  resetVis();
   // attract scene so the cat is visible before Play (title overlay is translucent)
-  snake = [{x:11,y:12},{x:10,y:12},{x:9,y:12},{x:8,y:12},{x:7,y:13},{x:6,y:13}];
+  snake = [{x:9,y:11},{x:8,y:11},{x:7,y:11},{x:6,y:11},{x:5,y:12},{x:4,y:12}];
   dir = "right"; nextDir = "right";
-  obstacles = [{x:12,y:4},{x:3,y:11}];
-  fish = {x:14, y:12, gold:true, bob:0};
+  obstacles = [{x:13,y:4},{x:3,y:11}];
+  fish = {x:13, y:11, gold:true, bob:0};
   $("titleRound").textContent = bestRound>1 ? ("Best round: "+bestRound+"   ·   Best score: "+bestScore) : "";
   showScreen("ovTitle");
   draw();
@@ -767,7 +790,6 @@ function updateHud(){
   if(shieldCharges > 0) parts.push('<span class="pTag shieldOn">Shield armed</span>');
   box.innerHTML = parts.join("");
   const gf = $("goalFill"); if(gf) gf.style.width = Math.min(100, (fishCount / Math.max(1, fishGoal)) * 100) + "%";
-  if(typeof fitLayout === "function" && document.querySelector("main")) fitLayout();
 }
 function updateWrapBtn(){
   const b = $("wrapBtn"); if(!b) return;
@@ -775,24 +797,281 @@ function updateWrapBtn(){
   $("topSub").textContent = wrapWalls ? "Chase fish, draft perks — edges wrap you around." : "Chase fish, draft perks — classic solid walls!";
 }
 
-/* ---------- drawing ---------- */
+/* ---------- drawing (v11: living cat) ---------- */
 const cv = $("cv"), c = cv.getContext("2d");
-function drawBoard(){
-  for(let x=0;x<COLS;x++) for(let y=0;y<ROWS;y++){
-    c.fillStyle = (x+y)%2 ? PAL.tileA : PAL.tileB;
-    c.fillRect(x*CELL, y*CELL, CELL, CELL);
+const REDUCED_MOTION = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+(function setupDpr(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  if(dpr > 1){ cv.width = W * dpr; cv.height = H * dpr; c.scale(dpr, dpr); }
+})();
+const BODY_R = 9.4, HEAD_R = 15.8;
+
+/* v12 visual state: everything here is pure presentation, gameplay state stays in tick() */
+const vis = {
+  t: 0, dt: 0, frozen: false,
+  hopPhase: 0, moveAnim: 0, squash: 0,
+  blink: 0, blinkStart: -9, nextBlink: 1.6,
+  mood: "curious", moodT: 0, forcePose: null,
+  tense: 0, tilt: 0, tiltTarget: 0, earTwitch: 0,
+  shake: 0, gazeX: 0, gazeY: 0,
+  tailSway: 0, earFlat: 0,
+  bumps: [], pops: []
+};
+
+function mixHex(a, b, t){
+  const pa = [parseInt(a.slice(1,3),16), parseInt(a.slice(3,5),16), parseInt(a.slice(5,7),16)];
+  const pb = [parseInt(b.slice(1,3),16), parseInt(b.slice(3,5),16), parseInt(b.slice(5,7),16)];
+  const m = pa.map((v,i)=>Math.round(v + (pb[i]-v)*clamp(t,0,1)));
+  return "rgb("+m[0]+","+m[1]+","+m[2]+")";
+}
+function currentMood(){
+  if(vis.forcePose) return vis.forcePose;
+  if(state === "dead") return "dizzy";
+  if(vis.shake > 0) return "shake";
+  if(vis.moodT > 0) return vis.mood;
+  if(vis.tense > 0.55) return "tense";
+  return "curious";
+}
+
+/* how close is trouble? classic walls or own body / tangle right ahead */
+function computeTense(){
+  if(state !== "playing" || !snake.length) return 0;
+  const h = snake[0], d = DIRS[dir] || DIRS.right;
+  let t = 0;
+  if(!wrapWalls){
+    if(h.x <= 0 || h.y <= 0 || h.x >= COLS-1 || h.y >= ROWS-1) t = Math.max(t, 0.9);
+    else if(h.x <= 1 || h.y <= 1 || h.x >= COLS-2 || h.y >= ROWS-2) t = Math.max(t, 0.4);
   }
+  for(let k=1;k<=2;k++){
+    let x = h.x + d.x*k, y = h.y + d.y*k;
+    if(wrapWalls){ x = (x+COLS)%COLS; y = (y+ROWS)%ROWS; }
+    else if(x<0||y<0||x>=COLS||y>=ROWS) break;
+    let bodyHit = false;
+    for(let i=2;i<snake.length-1;i++) if(snake[i].x===x&&snake[i].y===y){ bodyHit = true; break; }
+    const obsHit = obstacles.some(o=>o.x===x&&o.y===y);
+    if(bodyHit || obsHit){ t = Math.max(t, k===1 ? 0.95 : 0.6); break; }
+  }
+  // own body right beside the head (neck + tail tip excluded so normal coiling is not "tense")
+  for(let i=2;i<snake.length-1;i++) if(Math.abs(snake[i].x-h.x)+Math.abs(snake[i].y-h.y) === 1){ t = Math.max(t, 0.6); break; }
+  return t;
+}
+
+/* ---------- animation loop: gameplay stays on tick(), visuals run at rAF ---------- */
+let rafId = 0, lastFrame = 0;
+function startRenderLoop(){
+  if(rafId) return;
+  lastFrame = performance.now();
+  rafId = requestAnimationFrame(frame);
+}
+let lastDrawAt = 0;
+function frame(now){
+  rafId = requestAnimationFrame(frame);
+  // idle states (title/pause/dead/draft) redraw at ~20fps: breathing/blinking
+  // stay alive without full-rate battery burn; gameplay keeps full rAF
+  if(state !== "playing" && now - lastDrawAt < 50) return;
+  lastDrawAt = now;
+  const dt = Math.min(0.05, Math.max(0.001, (now - lastFrame) / 1000));
+  lastFrame = now;
+  if(!vis.frozen) updateVis(dt);
+  draw();
+}
+function updateVis(dt){
+  vis.t += dt;
+  // periodic blink (not while dizzy / shaking)
+  if(vis.t >= vis.nextBlink && state !== "dead" && vis.shake <= 0){
+    vis.blinkStart = vis.t;
+    vis.nextBlink = vis.t + 2.3 + Math.random()*2.4;
+  }
+  const bu = (vis.t - vis.blinkStart) / 0.18;
+  vis.blink = (bu >= 0 && bu <= 1) ? Math.sin(bu * Math.PI) : 0;
+
+  if(vis.moodT > 0){ vis.moodT -= dt; if(vis.moodT <= 0) vis.moodT = 0; }
+  if(vis.shake > 0) vis.shake = Math.max(0, vis.shake - dt);
+  vis.squash = Math.max(0, vis.squash - dt * 3.6);
+
+  const tt = computeTense();
+  vis.tense += (tt - vis.tense) * Math.min(1, dt * 10);
+
+  // gaze: nearest fish if close, otherwise travel direction
+  let gx = 0, gy = 0;
+  if(snake.length){
+    const h = snake[0], d = DIRS[dir] || DIRS.right;
+    gx = d.x; gy = d.y;
+    if(fish){
+      const fx = fish.x - h.x, fy = fish.y - h.y;
+      const md = Math.abs(fx) + Math.abs(fy);
+      if(md <= 7 && md > 0){ const l = Math.hypot(fx, fy) || 1; gx = fx/l; gy = fy/l; }
+    }
+  }
+  vis.gazeX += (gx - vis.gazeX) * Math.min(1, dt * 9);
+  vis.gazeY += (gy - vis.gazeY) * Math.min(1, dt * 9);
+
+  vis.tiltTarget *= Math.exp(-dt * 5.5);
+  vis.tilt += (vis.tiltTarget - vis.tilt) * Math.min(1, dt * 12);
+  vis.earTwitch *= Math.exp(-dt * 6);
+
+  const moving = state === "playing";
+  const targetAnim = moving ? 1 : (state === "title" ? 0.55 : 0.15);
+  vis.moveAnim += (targetAnim - vis.moveAnim) * Math.min(1, dt * 6);
+  if(moving || state === "title"){
+    const ms = Math.max(0.06, tickIntervalMs() / 1000);
+    vis.hopPhase += dt / (state === "title" ? 1.15 : ms);
+  }
+  vis.bumps = vis.bumps.filter(b => vis.t - b.t0 < 1.6);
+
+  if(confetti.length){
+    for(const p of confetti){ p.x += p.vx*dt*60; p.y += p.vy*dt*60; p.vy += 0.22*dt*60; p.rot += p.vr*dt*60; }
+    const now = performance.now();
+    confetti = confetti.filter(p => now - (p.t0 || 0) < 1100);
+  }
+}
+
+/* ---------- fx triggers (called from gameplay) ---------- */
+function bulgeAt(i){
+  let b = 0;
+  for(const bump of vis.bumps){
+    const u = vis.t - bump.t0 - i*0.05;
+    if(u < -0.06 || u > 0.55) continue;
+    b = Math.max(b, Math.exp(-(u*u)/0.012));
+  }
+  return b;
+}
+function capPops(){ while(vis.pops.length > 60) vis.pops.shift(); }
+function eatFx(cell, gold){
+  vis.mood = gold ? "joy" : "happy";
+  vis.moodT = gold ? 1.05 : 0.62;
+  vis.squash = 1;
+  vis.bumps.push({t0: vis.t, gold: !!gold});
+  if(vis.bumps.length > 6) vis.bumps.shift();
+  const cx = cell.x*CELL + CELL/2, cy = cell.y*CELL + CELL/2;
+  if(gold){
+    for(let k=0;k<5;k++){
+      const a = k/5*6.283 - 1.2;
+      vis.pops.push({kind:"star", x:cx+Math.cos(a)*19, y:cy-2+Math.sin(a)*15, vx:Math.cos(a)*0.6, vy:Math.sin(a)*0.5-0.6,
+        rot:a, vr:2.4, size:5.6, life:1.0, t0:vis.t, col:"#ffd23f", outline:"#a8730a"});
+    }
+    for(let k=0;k<3;k++) vis.pops.push({kind:"heart", x:cx+(k-1)*13, y:cy-21, vx:(k-1)*0.4, vy:-0.85,
+      rot:(k-1)*0.18, vr:0, size:5.0, life:1.15, t0:vis.t, col:"#ff5d8f"});
+  } else {
+    for(let k=0;k<4;k++) vis.pops.push({kind:"spark", x:cx, y:cy-5, vx:Math.cos(k*1.57+0.4)*0.75, vy:Math.sin(k*1.57+0.4)*0.55-0.4,
+      rot:0, vr:1.6, size:2.6, life:0.45, t0:vis.t, col:"#fff0d6"});
+  }
+  capPops();
+}
+function reviveFx(){
+  vis.shake = 0.72;
+  vis.moodT = 0;
+  vis.bumps.push({t0: vis.t, gold: false});
+  const h = snake[0];
+  if(h){
+    for(let k=0;k<(REDUCED_MOTION?3:9);k++){
+      const a = k/9*6.283;
+      vis.pops.push({kind:"puff", x:h.x*CELL+CELL/2+Math.cos(a)*10, y:h.y*CELL+CELL/2+Math.sin(a)*10,
+        vx:Math.cos(a)*0.55, vy:Math.sin(a)*0.55, rot:0, vr:0, size:2.6, life:0.6, t0:vis.t, col:"#fff0d6"});
+    }
+  }
+}
+function deathFx(){
+  vis.shake = 0; vis.moodT = 0;
+  const h = snake[0];
+  if(h){
+    for(let k=0;k<3;k++) vis.pops.push({kind:"star", x:h.x*CELL+CELL/2, y:h.y*CELL+CELL/2-8, vx:Math.cos(k*2.1)*0.7, vy:-0.5,
+      rot:0.4*k, vr:1.4, size:3.6, life:0.8, t0:vis.t, col:"#ffd23f", outline:"#a8730a"});
+  }
+}
+function resetVis(){
+  vis.frozen = false; vis.forcePose = null;   // QA pose helpers never leak across screens
+  vis.mood = "curious"; vis.moodT = 0; vis.shake = 0; vis.squash = 0;
+  vis.bumps = []; vis.pops = []; vis.tilt = 0; vis.tiltTarget = 0;
+  vis.earTwitch = 0; vis.hopPhase = 0; vis.blinkStart = -9; vis.nextBlink = vis.t + 1.6;
+}
+
+/* ---------- shapes ---------- */
+function drawStar(x, y, r, col, outline){
+  c.beginPath();
+  for(let k=0;k<10;k++){
+    const a = -Math.PI/2 + k*Math.PI/5, rr = k%2 ? r*0.46 : r;
+    const px = x + Math.cos(a)*rr, py = y + Math.sin(a)*rr;
+    k ? c.lineTo(px, py) : c.moveTo(px, py);
+  }
+  c.closePath();
+  c.fillStyle = col; c.fill();
+  if(outline){ c.strokeStyle = outline; c.lineWidth = 1.2; c.stroke(); }
+}
+function drawHeart(x, y, s, col){
+  c.beginPath();
+  c.moveTo(x, y + s*0.95);
+  c.bezierCurveTo(x - s*1.5, y - s*0.2, x - s*0.65, y - s*1.25, x, y - s*0.4);
+  c.bezierCurveTo(x + s*0.65, y - s*1.25, x + s*1.5, y - s*0.2, x, y + s*0.95);
+  c.closePath();
+  c.fillStyle = col; c.fill();
+  c.strokeStyle = "rgba(120,20,60,.55)"; c.lineWidth = 1; c.stroke();
+}
+function drawSpark(x, y, s, col){
+  c.beginPath();
+  c.moveTo(x, y - s); c.quadraticCurveTo(x, y, x + s, y); c.quadraticCurveTo(x, y, x, y + s);
+  c.quadraticCurveTo(x, y, x - s, y); c.quadraticCurveTo(x, y, x, y - s);
+  c.closePath(); c.fillStyle = col; c.fill();
+}
+function drawPops(){
+  if(!vis.pops.length) return;
+  vis.pops = vis.pops.filter(p => vis.t - p.t0 < p.life);
+  for(const p of vis.pops){
+    const u = (vis.t - p.t0) / p.life;
+    const x = p.x + p.vx * u * 42, y = p.y + p.vy * u * 42 - 12*u*u;
+    c.save();
+    c.globalAlpha = Math.max(0, 1 - u*u);
+    c.translate(x, y); c.rotate(p.rot + u*p.vr);
+    const s = p.size * (0.55 + 0.65*Math.min(1, u*3));
+    if(p.kind === "star") drawStar(0, 0, s, p.col, p.outline);
+    else if(p.kind === "heart") drawHeart(0, 0, s, p.col);
+    else if(p.kind === "spark") drawSpark(0, 0, s, p.col);
+    else { c.fillStyle = p.col; c.beginPath(); c.arc(0, 0, s*(0.6 + u*0.9), 0, 6.283); c.fill(); }
+    c.restore();
+  }
+}
+
+/* ---------- board ---------- */
+let boardCache = null, boardCacheWrap = null;
+function drawBoard(){
+  if(!boardCache || boardCacheWrap !== wrapWalls){
+    boardCacheWrap = wrapWalls;
+    boardCache = document.createElement("canvas");
+    boardCache.width = W; boardCache.height = H;
+    const b = boardCache.getContext("2d");
+    for(let x=0;x<COLS;x++) for(let y=0;y<ROWS;y++){
+      b.fillStyle = (x+y)%2 ? PAL.tileA : PAL.tileB;
+      b.fillRect(x*CELL, y*CELL, CELL, CELL);
+    }
+    // faint paw-print pattern so the empty field has texture (low contrast)
+    b.fillStyle = "rgba(255,240,214,0.05)";
+    for(const [px,py] of [[3,3],[12,2],[7,6],[14,9],[2,10],[9,12]]){
+      const cx = px*CELL+14, cy = py*CELL+15;
+      b.beginPath(); b.ellipse(cx, cy+3, 5.5, 4.2, 0, 0, 6.283); b.fill();
+      for(const [ox,oy] of [[-6,-3],[-2,-5.5],[2,-5.5],[6,-3]]){
+        b.beginPath(); b.ellipse(cx+ox, cy+oy, 2, 2.6, 0, 0, 6.283); b.fill();
+      }
+    }
+    const g = b.createRadialGradient(W/2, H/2, H*0.24, W/2, H/2, W*0.7);
+    g.addColorStop(0, "rgba(43,16,30,0)");
+    g.addColorStop(1, "rgba(43,16,30,0.5)");
+    b.fillStyle = g; b.fillRect(0, 0, W, H);
+    const g2 = b.createLinearGradient(0, 0, 0, H*0.55);
+    g2.addColorStop(0, "rgba(120,225,235,0.10)");
+    g2.addColorStop(1, "rgba(120,225,235,0)");
+    b.fillStyle = g2; b.fillRect(0, 0, W, H*0.55);
+  }
+  c.drawImage(boardCache, 0, 0);
   c.save();
   if(wrapWalls){
-    // dashed teal portal frame + inward chevrons: signals pass-through edges
-    c.strokeStyle = PAL.accentGood; c.lineWidth = 3; c.setLineDash([8, 7]);
-    c.strokeRect(2, 2, W-4, H-4);
+    c.strokeStyle = PAL.portal; c.lineWidth = 3; c.setLineDash([9, 7]);
+    c.strokeRect(2.5, 2.5, W-5, H-5);
     c.setLineDash([]);
-    c.fillStyle = PAL.accentGood; c.globalAlpha = 0.8;
-    for(const [px,py] of [[W/2,13],[W/2,H-13],[13,H/2],[W-13,H/2]]) drawPortalArrow(px, py);
+    c.fillStyle = PAL.portal; c.globalAlpha = 0.92;
+    for(const [px,py] of [[W/2,14],[W/2,H-14],[14,H/2],[W-14,H/2]]) drawPortalArrow(px, py);
   } else {
-    c.strokeStyle = "#d95d4f"; c.lineWidth = 3;
-    c.strokeRect(1.5, 1.5, W-3, H-3);
+    c.strokeStyle = PAL.wallLethal; c.lineWidth = 4;
+    c.strokeRect(2, 2, W-4, H-4);
   }
   c.restore();
 }
@@ -805,111 +1084,449 @@ function drawPortalArrow(x, y){
   c.closePath(); c.fill();
 }
 function drawTangle(o){
-  const cx=o.x*CELL+CELL/2, cy=o.y*CELL+CELL/2, r=10;
+  const cx = o.x*CELL+CELL/2, cy = o.y*CELL+CELL/2, r = 10.5;
   c.save();
-  c.strokeStyle = PAL.tangleLine; c.lineWidth = 2.4;
   c.fillStyle = PAL.tangle;
-  c.beginPath(); c.arc(cx, cy, r, 0, 6.29); c.fill();
-  c.beginPath();
-  c.arc(cx, cy, r*0.72, 0.4, 3.4);
-  c.stroke();
-  c.beginPath();
-  c.arc(cx, cy, r*0.45, 3.0, 6.0);
-  c.stroke();
-  c.beginPath();
-  c.arc(cx-2, cy+1, r*0.9, 4.2, 5.6);
-  c.stroke();
+  c.strokeStyle = PAL.tangleLine; c.lineWidth = 2.4; c.lineJoin = "round";
+  c.beginPath(); c.arc(cx, cy, r, 0, 6.29); c.fill(); c.stroke();
+  c.strokeStyle = PAL.tangleLine; c.lineWidth = 1.8;
+  c.beginPath(); c.arc(cx, cy, r*0.7, 0.4, 3.4); c.stroke();
+  c.beginPath(); c.arc(cx, cy, r*0.42, 3.0, 6.0); c.stroke();
+  c.beginPath(); c.arc(cx-2, cy+1, r*0.86, 4.2, 5.6); c.stroke();
+  c.strokeStyle = "rgba(255,225,245,0.55)"; c.lineWidth = 1.4;
+  c.beginPath(); c.arc(cx, cy, r*0.78, 4.6, 5.7); c.stroke();
   c.restore();
 }
 function drawFish(f){
-  const bob = Math.sin(bobPhase + (f.bob||0)) * 2;
+  const bob = Math.sin(vis.t*2.4 + (f.bob||0)) * 2;
   const cx = f.x*CELL + CELL/2, cy = f.y*CELL + CELL/2 + bob;
   const body = f.gold ? PAL.gold : PAL.fish;
-  const dark = f.gold ? "#c9a400" : PAL.fishDark;
+  const dark = f.gold ? "#b8860b" : PAL.fishDark;
   if(f.gold){
+    const pulse = 13 + Math.sin(vis.t*4)*1.5;
     c.save();
-    c.fillStyle = PAL.goldGlow; c.globalAlpha = 0.45;
-    c.beginPath(); c.arc(cx, cy, 13, 0, 6.29); c.fill();
+    c.fillStyle = PAL.goldGlow; c.globalAlpha = 0.32 + 0.12*Math.sin(vis.t*4);
+    c.beginPath(); c.arc(cx, cy, pulse, 0, 6.29); c.fill();
     c.restore();
   }
-  // dried-fish body + tail
+  if(!f.gold){
+    // breathing halo so the core food target is findable in 1s on the dark board
+    c.save();
+    c.fillStyle = "#ffe9c8"; c.globalAlpha = 0.16 + 0.07*Math.sin(vis.t*3.2);
+    c.beginPath(); c.arc(cx, cy, 13.5, 0, 6.29); c.fill();
+    c.restore();
+  }
+  // tail fin
   c.fillStyle = body;
-  c.beginPath(); c.ellipse(cx-1, cy, 8, 5, 0, 0, 6.29); c.fill();
-  c.beginPath(); c.moveTo(cx+7, cy); c.lineTo(cx+12, cy-4); c.lineTo(cx+12, cy+4); c.closePath(); c.fill();
+  c.beginPath(); c.moveTo(cx+6, cy); c.lineTo(cx+12, cy-4.5); c.lineTo(cx+12, cy+4.5); c.closePath(); c.fill();
+  // body
+  c.beginPath(); c.ellipse(cx-1, cy, 9.2, 6, 0, 0, 6.29); c.fill();
   c.strokeStyle = dark; c.lineWidth = 1.2;
-  for(let i=-2;i<=2;i++){ c.beginPath(); c.moveTo(cx-4+i*2.5, cy-3.5); c.lineTo(cx-4+i*2.5, cy+3.5); c.stroke(); }
+  c.strokeStyle = dark; c.lineWidth = 1.8;
+  c.beginPath(); c.ellipse(cx-1, cy, 9.2, 6, 0, 0, 6.29); c.stroke();
+  for(let i=-2;i<=2;i++){ c.beginPath(); c.moveTo(cx-4+i*2.5, cy-3.6); c.lineTo(cx-4+i*2.5, cy+3.6); c.stroke(); }
   c.fillStyle = dark;
-  c.beginPath(); c.arc(cx-5, cy-1.5, 1.3, 0, 6.29); c.fill();
-}
-function drawYarn(i, cx, cy){
-  const col = PAL.yarn[i % PAL.yarn.length];
-  c.fillStyle = col;
-  c.beginPath(); c.arc(cx, cy, 10, 0, 6.29); c.fill();
-  c.strokeStyle = "rgba(0,0,0,0.28)"; c.lineWidth = 1.6;
-  c.beginPath(); c.arc(cx, cy, 6.5, 0.6, 3.2); c.stroke();
-  c.beginPath(); c.arc(cx, cy, 4, 3.4, 5.8); c.stroke();
-  c.beginPath(); c.moveTo(cx-9, cy+2); c.quadraticCurveTo(cx, cy-8, cx+9, cy+3); c.stroke();
-}
-function drawCatHead(cx, cy, dx, dy){
-  c.save();
-  c.translate(cx, cy);
-  // ears
-  c.fillStyle = PAL.head;
-  c.beginPath(); c.moveTo(-11,-7); c.lineTo(-6,-16); c.lineTo(-1,-9); c.closePath(); c.fill();
-  c.beginPath(); c.moveTo(11,-7); c.lineTo(6,-16); c.lineTo(1,-9); c.closePath(); c.fill();
-  c.fillStyle = PAL.earIn;
-  c.beginPath(); c.moveTo(-9,-8); c.lineTo(-6,-13); c.lineTo(-4,-9); c.closePath(); c.fill();
-  c.beginPath(); c.moveTo(9,-8); c.lineTo(6,-13); c.lineTo(4,-9); c.closePath(); c.fill();
-  // head
-  c.fillStyle = PAL.head;
-  c.beginPath(); c.arc(0, 0, 12.5, 0, 6.29); c.fill();
-  c.strokeStyle = PAL.headDark; c.lineWidth = 1.6;
-  c.beginPath(); c.arc(0, 0, 12.5, 0, 6.29); c.stroke();
-  // stripes
-  c.strokeStyle = PAL.headDark;
-  c.beginPath(); c.moveTo(-4,-11); c.lineTo(-4,-6); c.moveTo(0,-12); c.lineTo(0,-6); c.moveTo(4,-11); c.lineTo(4,-6); c.stroke();
-  // eyes look into the moving direction
-  const ex = dx*2, ey = dy*2;
-  c.fillStyle = "#2b1a12";
-  c.beginPath(); c.arc(-4.5+ex, -1+ey, 2.1, 0, 6.29); c.fill();
-  c.beginPath(); c.arc(4.5+ex, -1+ey, 2.1, 0, 6.29); c.fill();
+  c.beginPath(); c.arc(cx-5.4, cy-1.5, 1.4, 0, 6.29); c.fill();
   c.fillStyle = "#fff";
-  c.beginPath(); c.arc(-4.5+ex+0.7, -1.8+ey, 0.7, 0, 6.29); c.fill();
-  c.beginPath(); c.arc(4.5+ex+0.7, -1.8+ey, 0.7, 0, 6.29); c.fill();
-  // nose + mouth
-  c.fillStyle = PAL.earIn;
-  c.beginPath(); c.moveTo(0, 3.4); c.lineTo(-2, 1.6); c.lineTo(2, 1.6); c.closePath(); c.fill();
-  c.strokeStyle = PAL.headDark; c.lineWidth = 1;
-  c.beginPath(); c.arc(-2, 5.4, 1.8, 3.5, 6.0); c.stroke();
-  c.beginPath(); c.arc(2, 5.4, 1.8, 3.3, 5.9); c.stroke();
-  // whiskers
+  c.beginPath(); c.arc(cx-5.8, cy-2, 0.55, 0, 6.29); c.fill();
+}
+
+/* ---------- body (yarn balls in the cat's own orange family) ---------- */
+const YARN_COLORS = Array.from({length:25}, (_,k)=>mixHex(PAL.bodyNear, PAL.bodyFar, k/24));
+function yarnColor(i, n){
+  const t = n > 1 ? i/(n-1) : 0;
+  return YARN_COLORS[Math.round(clamp(t,0,1)*24)];
+}
+function drawLooseThread(i, cx, cy, seed){
+  const a = seed*1.7 + Math.sin(vis.t*2.7 + seed)*0.55;
+  const bx = cx + Math.cos(a)*(BODY_R*0.92), by = cy + Math.sin(a)*(BODY_R*0.92);
+  const s1 = Math.sin(vis.t*4.2 + seed*1.3)*2.6;
+  c.save();
+  c.strokeStyle = PAL.furLight; c.lineWidth = 1.25; c.lineCap = "round"; c.globalAlpha = 0.8;
   c.beginPath();
-  c.moveTo(-11, 2); c.lineTo(-17, 0); c.moveTo(-11, 4); c.lineTo(-17, 4.5);
-  c.moveTo(11, 2); c.lineTo(17, 0); c.moveTo(11, 4); c.lineTo(17, 4.5);
+  c.moveTo(bx, by);
+  c.bezierCurveTo(bx + Math.cos(a)*3 - Math.sin(a)*s1, by + Math.sin(a)*3 + Math.cos(a)*s1,
+                  bx + Math.cos(a)*6 + Math.sin(a)*s1*0.8, by + Math.sin(a)*6 - Math.cos(a)*s1*0.8,
+                  bx + Math.cos(a)*4.6 + Math.sin(a)*(s1*0.5+2), by + Math.sin(a)*4.6 - Math.cos(a)*(s1*0.5+2));
   c.stroke();
   c.restore();
 }
+function drawYarn(i, n, cx, cy, bulge, hopSeg){
+  const col = yarnColor(i, n);
+  const R = BODY_R * (1 + 0.34*bulge);
+  const stretch = Math.sin(vis.hopPhase*6.283 + i*0.55) * 0.07 * vis.moveAnim;
+  const rx = R*(1 + stretch), ry = R*(1 - stretch);
+  cy += hopSeg;
+  // wool fuzz halo: short fur strokes that breathe
+  c.save();
+  c.strokeStyle = PAL.furLight; c.lineWidth = 1.25; c.lineCap = "round"; c.globalAlpha = 0.8;
+  const fz = 11;
+  c.beginPath();
+  for(let k=0;k<fz;k++){
+    const a = k/fz*6.283 + i*0.9 + Math.sin(vis.t*1.8 + i + k)*0.1;
+    const r0 = 0.93, r1 = 1.13 + 0.07*Math.sin(vis.t*3.1 + k*1.7 + i);
+    c.moveTo(cx + Math.cos(a)*rx*r0, cy + Math.sin(a)*ry*r0);
+    c.lineTo(cx + Math.cos(a)*rx*r1, cy + Math.sin(a)*ry*r1);
+  }
+  c.stroke();
+  c.restore();
+  // ball
+  c.fillStyle = col;
+  c.beginPath(); c.ellipse(cx, cy, rx, ry, 0, 0, 6.283); c.fill();
+  c.strokeStyle = PAL.bodyEdge; c.lineWidth = 1.5;
+  c.beginPath(); c.ellipse(cx, cy, rx, ry, 0, 0, 6.283); c.stroke();
+  // yarn strands clipped inside the ball
+  c.save();
+  c.beginPath(); c.ellipse(cx, cy, rx, ry, 0, 0, 6.283); c.clip();
+  const spin = vis.t*0.5 + i*1.1;
+  c.strokeStyle = "rgba(150,58,8,0.30)"; c.lineWidth = 1.6;
+  c.beginPath(); c.ellipse(cx, cy, rx*0.78, ry*0.96, spin, 0.3, 2.7); c.stroke();
+  c.beginPath(); c.ellipse(cx, cy, rx*0.52, ry*0.86, -spin*0.8, 2.9, 5.5); c.stroke();
+  c.strokeStyle = "rgba(255,236,205,0.34)"; c.lineWidth = 1.3;
+  c.beginPath(); c.ellipse(cx, cy, rx*0.9, ry*0.9, 0.8, 3.5, 4.8); c.stroke();
+  c.restore();
+  // glossy highlight
+  c.fillStyle = "rgba(255,255,255,0.26)";
+  c.beginPath(); c.ellipse(cx - rx*0.34, cy - ry*0.4, rx*0.27, ry*0.19, -0.5, 0, 6.283); c.fill();
+}
+
+/* ---------- tail: independent sway, cream tuft ---------- */
+function taperedPath(pts, w0, w1, col){
+  c.fillStyle = col;
+  for(let i=0;i<pts.length-1;i++){
+    for(let s=0;s<4;s++){
+      const u = (i + s/4)/(pts.length-1);
+      const x = pts[i].x + (pts[i+1].x-pts[i].x)*(s/4);
+      const y = pts[i].y + (pts[i+1].y-pts[i].y)*(s/4);
+      const r = (w0 + (w1-w0)*u)/2;
+      c.beginPath(); c.arc(x, y, r, 0, 6.283); c.fill();
+    }
+  }
+}
+function drawTail(){
+  const n = snake.length; if(n < 2) return;
+  const last = snake[n-1], prev = snake[n-2];
+  const ang = Math.atan2(last.y-prev.y, last.x-prev.x);
+  const bx = last.x*CELL + CELL/2 + Math.cos(ang)*4.5;
+  const by = last.y*CELL + CELL/2 + Math.sin(ang)*4.5;
+  const mood = currentMood();
+  let sway, curl = 1;
+  if(mood === "dizzy"){ sway = Math.sin(vis.t*1.1)*0.12 - 0.15; }
+  else if(mood === "shake"){ sway = Math.sin(vis.t*42)*0.55; }
+  else if(mood === "tense"){ sway = Math.sin(vis.t*2.1)*0.2; curl = 1.55; }
+  else if(mood === "happy" || mood === "joy"){ sway = Math.sin(vis.t*7.5)*0.55; curl = 1.1; }
+  else { sway = Math.sin(vis.t*3.3 + 1.1)*0.6 + Math.sin(vis.t*5.7)*0.15; }
+  vis.tailSway = sway;
+  const a1 = ang + sway*0.5;
+  const a2 = ang + sway*1.25*curl;
+  const a3 = ang + sway*1.9*curl;
+  const L1 = 7, L2 = 7, L3 = 5.5;   // tail capped ~1.4 segments
+  const p1x = bx + Math.cos(a1)*L1, p1y = by + Math.sin(a1)*L1;
+  const p2x = p1x + Math.cos(a2)*L2, p2y = p1y + Math.sin(a2)*L2;
+  const p3x = p2x + Math.cos(a3)*L3, p3y = p2y + Math.sin(a3)*L3;
+  const pts = [];
+  for(let k=0;k<=14;k++){
+    const u = k/14, v = 1-u;
+    pts.push({
+      x: v*v*v*bx + 3*v*v*u*p1x + 3*v*u*u*p2x + u*u*u*p3x,
+      y: v*v*v*by + 3*v*v*u*p1y + 3*v*u*u*p2y + u*u*u*p3y
+    });
+  }
+  taperedPath(pts, 12.0, 6.4, PAL.tailEdge);
+  taperedPath(pts, 9.6, 4.6, PAL.tail);
+  // fluffy cream tuft at the tip
+  c.save();
+  c.strokeStyle = PAL.cream; c.lineWidth = 2.2; c.lineCap = "round";
+  for(let k=-1;k<=1;k++){
+    const a = a3 + k*0.46;
+    c.beginPath(); c.moveTo(p3x, p3y); c.lineTo(p3x + Math.cos(a)*5.6, p3y + Math.sin(a)*5.6); c.stroke();
+  }
+  c.strokeStyle = "rgba(255,255,255,0.5)"; c.lineWidth = 1.2;
+  c.beginPath(); c.moveTo(p3x, p3y); c.lineTo(p3x + Math.cos(a3)*4.6, p3y + Math.sin(a3)*4.6); c.stroke();
+  c.restore();
+}
+
+/* ---------- cat head: the star ---------- */
+function drawCatHead(cx, cy, dx, dy){
+  const mood = currentMood();
+  const t = vis.t;
+  const dead = mood === "dizzy", joy = mood === "joy", happy = mood === "happy";
+  const tense = mood === "tense", shake = mood === "shake";
+
+  const hop = (state === "playing" ? -Math.abs(Math.sin(vis.hopPhase*Math.PI))*2.6*vis.moveAnim : 0);
+  const squash = vis.squash;
+  const breathe = 1 + Math.sin(t*2.1)*0.018;
+  const pop = (joy ? 0.05 : 0) + squash*0.16;
+  const sx = (1 + pop + 0.02*(happy?1:0))*breathe;
+  const sy = (1 - pop*0.75 + 0.02*(happy?1:0))*breathe;
+  const jx = shake ? Math.sin(t*46)*1.9 : 0;
+  const jy = shake ? Math.cos(t*39)*1.6 : 0;
+  const tilt = vis.tilt + (dead ? 0.3*Math.sin(t*1.5) : 0) + (shake ? Math.sin(t*30)*0.09 : 0);
+
+  c.save();
+  c.translate(cx + dx*2.0 + jx, cy + dy*2.0 + hop + jy);
+  c.rotate(tilt);
+  c.scale(sx, sy);
+
+  // ---- ears (independent: flatten on tension, sweep back at speed, twitch on turns)
+  const speedK = state === "playing" ? clamp((200 - tickIntervalMs())/88, 0, 1) : 0;
+  const flat = 0.1 + (tense ? 0.74 : 0) + (dead ? 0.7 : 0) + speedK*0.26 + vis.earTwitch*0.32 + (shake ? 0.45 : 0);
+  vis.earFlat = flat;
+  function ear(side){
+    c.save();
+    c.translate(side*7.6, -9.6);
+    c.rotate(side * flat);
+    c.fillStyle = PAL.head;
+    c.strokeStyle = PAL.headDark; c.lineWidth = 1.8; c.lineJoin = "round";
+    c.beginPath();
+    c.moveTo(-side*4.4, -1.6); c.lineTo(side*5.6, -15.4); c.lineTo(side*5.0, 3.2);
+    c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = PAL.earIn;
+    c.beginPath();
+    c.moveTo(-side*1.6, -0.6); c.lineTo(side*3.4, -10.4); c.lineTo(side*3.0, 1.2);
+    c.closePath(); c.fill();
+    c.restore();
+  }
+  ear(-1); ear(1);
+
+  // ---- cheek fluff
+  c.strokeStyle = PAL.head; c.lineWidth = 2.6; c.lineCap = "round";
+  for(const s of [-1, 1]){
+    for(let k=0;k<3;k++){
+      const y0 = 1.5 + k*2.6;
+      c.beginPath(); c.moveTo(s*12.2, y0); c.lineTo(s*15.6, y0 + (k-1)*1.2 + Math.sin(t*3 + k)*0.4); c.stroke();
+    }
+  }
+
+  // ---- head base
+  c.fillStyle = PAL.head;
+  c.beginPath(); c.ellipse(0, 0, HEAD_R*1.07, HEAD_R*0.99, 0, 0, 6.283); c.fill();
+  c.strokeStyle = PAL.headDark; c.lineWidth = 1.9;
+  c.beginPath(); c.ellipse(0, 0, HEAD_R*1.07, HEAD_R*0.99, 0, 0, 6.283); c.stroke();
+  // soft top-light on the head
+  const hg = c.createLinearGradient(0, -HEAD_R, 0, HEAD_R*0.4);
+  hg.addColorStop(0, "rgba(255,214,150,0.38)");
+  hg.addColorStop(1, "rgba(255,214,150,0)");
+  c.fillStyle = hg;
+  c.beginPath(); c.ellipse(0, -1, HEAD_R*0.96, HEAD_R*0.88, 0, 0, 6.283); c.fill();
+
+  // ---- forehead stripes
+  c.strokeStyle = PAL.headDark; c.lineWidth = 2.2; c.lineCap = "round";
+  for(const sxp of [-4.6, 0, 4.6]){
+    c.beginPath();
+    c.moveTo(sxp, -HEAD_R*0.82);
+    c.lineTo(sxp*0.82, -HEAD_R*0.46);
+    c.stroke();
+  }
+
+  // ---- muzzle
+  c.fillStyle = PAL.cream;
+  c.beginPath(); c.ellipse(0, 4.6, 8.2, 6.3, 0, 0, 6.283); c.fill();
+
+  // ---- blush
+  c.save();
+  c.globalAlpha = (happy || joy) ? 0.55 : (tense ? 0.15 : 0.3);
+  c.fillStyle = "#ff6f91";
+  for(const s of [-1, 1]){
+    c.beginPath(); c.ellipse(s*10.4, 4.2, 2.9, 1.9, 0, 0, 6.283); c.fill();
+  }
+  c.restore();
+
+  // ---- eyes
+  const eyeX = 6.5, eyeY = -2.2;
+  if(dead){
+    // spiral dizzy eyes, spinning opposite directions
+    for(const s of [-1, 1]){
+      const ex = s*eyeX, ey = eyeY;
+      c.strokeStyle = "#2b1a12"; c.lineWidth = 1.9; c.lineCap = "round";
+      c.beginPath();
+      const a0 = t*6.5*s;
+      for(let k=0;k<=24;k++){
+        const u = k/24, ang = a0 + u*7.6, r = 0.5 + u*4.1;
+        const x = ex + Math.cos(ang)*r, y = ey + Math.sin(ang)*r*0.95;
+        k ? c.lineTo(x, y) : c.moveTo(x, y);
+      }
+      c.stroke();
+    }
+  } else if(shake){
+    // > < squeezed shut while shaking off the fall
+    for(const s of [-1, 1]){
+      const ex = s*eyeX, ey = eyeY;
+      c.strokeStyle = "#2b1a12"; c.lineWidth = 2.4; c.lineCap = "round"; c.lineJoin = "round";
+      c.beginPath();
+      c.moveTo(ex - s*3.3, ey - 2.5); c.lineTo(ex + s*2.3, ey); c.lineTo(ex - s*3.3, ey + 2.5);
+      c.stroke();
+    }
+  } else if(vis.blink > 0.55){
+    // blink: relaxed closed lids (downward '‿', unlike the happy '∩' squint)
+    for(const s of [-1, 1]){
+      const ex = s*eyeX, ey = eyeY;
+      c.strokeStyle = "#2b1a12"; c.lineWidth = 2.4; c.lineCap = "round";
+      c.beginPath(); c.arc(ex, ey - 2.4, 4.0, Math.PI*0.16, Math.PI*0.84); c.stroke();
+    }
+  } else if(happy || joy){
+    // happy squint arcs
+    for(const s of [-1, 1]){
+      const ex = s*eyeX, ey = eyeY;
+      c.strokeStyle = "#2b1a12"; c.lineWidth = 2.5; c.lineCap = "round";
+      c.beginPath(); c.arc(ex, ey + 1.8, 3.5, Math.PI*1.1, Math.PI*1.9); c.stroke();
+    }
+  } else {
+    // open eyes: big sclera + iris + twin highlights, pupils track fish / direction
+    const wide = tense ? 1.15 : 1;
+    for(const s of [-1, 1]){
+      const ex = s*eyeX, ey = eyeY;
+      const ry = 5.4*wide*(1 - vis.blink*0.85);
+      c.fillStyle = "#fffaf0";
+      c.beginPath(); c.ellipse(ex, ey, 4.8*wide, Math.max(0.6, ry), 0, 0, 6.283); c.fill();
+      c.strokeStyle = "rgba(120,55,20,0.5)"; c.lineWidth = 1;
+      c.beginPath(); c.ellipse(ex, ey, 4.8*wide, Math.max(0.6, ry), 0, 0, 6.283); c.stroke();
+      c.save();
+      c.beginPath(); c.ellipse(ex, ey, 4.8*wide, Math.max(0.6, ry), 0, 0, 6.283); c.clip();
+      const gx = ex + vis.gazeX*1.8, gy = ey + vis.gazeY*1.7 + 0.25;
+      c.fillStyle = "#4a2a1c";
+      c.beginPath(); c.arc(gx, gy, tense ? 2.5 : 3.1, 0, 6.283); c.fill();
+      c.fillStyle = "#1c0f0a";
+      c.beginPath(); c.arc(gx, gy, tense ? 1.45 : 1.8, 0, 6.283); c.fill();
+      c.fillStyle = "#ffffff";
+      c.beginPath(); c.arc(gx - 1.05, gy - 1.2, 1.15, 0, 6.283); c.fill();
+      c.beginPath(); c.arc(gx + 0.9, gy + 0.95, 0.55, 0, 6.283); c.fill();
+      c.restore();
+    }
+  }
+
+  // ---- nose
+  c.fillStyle = "#ff7f9c";
+  c.strokeStyle = "#d1546f"; c.lineWidth = 1; c.lineJoin = "round";
+  c.beginPath();
+  c.moveTo(-2.3, 2.5); c.lineTo(2.3, 2.5); c.lineTo(0, 4.7);
+  c.closePath(); c.fill(); c.stroke();
+
+  // ---- mouth
+  c.strokeStyle = "#5a2c1a"; c.lineWidth = 1.5; c.lineCap = "round";
+  if(happy || joy){
+    const mr = joy ? 4.3 : 3.5;
+    c.fillStyle = "#7a2530";
+    c.beginPath();
+    c.moveTo(-mr, 5.2);
+    c.quadraticCurveTo(0, 5.0, mr, 5.2);
+    c.quadraticCurveTo(mr*0.9, 5.2 + mr*1.15, 0, 5.2 + mr*1.25);
+    c.quadraticCurveTo(-mr*0.9, 5.2 + mr*1.15, -mr, 5.2);
+    c.closePath(); c.fill();
+    c.fillStyle = "#ff8fa3";
+    c.beginPath(); c.ellipse(0, 5.2 + mr*0.92, mr*0.55, mr*0.36, 0, 0, 6.283); c.fill();
+  } else if(dead){
+    // wavy mouth + tongue out
+    c.beginPath();
+    c.moveTo(-3.4, 6.2); c.quadraticCurveTo(-1.7, 4.8, 0, 6.2); c.quadraticCurveTo(1.7, 7.6, 3.4, 6.2);
+    c.stroke();
+    c.fillStyle = "#ff8fa3";
+    c.beginPath(); c.ellipse(2.6, 8.6, 2.3, 3.2, 0.25, 0, 6.283); c.fill();
+    c.strokeStyle = "#d1546f"; c.lineWidth = 1;
+    c.beginPath(); c.moveTo(2.4, 7.2); c.lineTo(3.2, 10.2); c.stroke();
+  } else if(tense){
+    // small surprised 'o'
+    c.fillStyle = "#7a2530";
+    c.beginPath(); c.ellipse(0, 6.6, 2.0, 2.4, 0, 0, 6.283); c.fill();
+  } else {
+    // curious 'w'
+    c.beginPath(); c.arc(-2.1, 5.4, 1.9, 3.45, 6.05); c.stroke();
+    c.beginPath(); c.arc(2.1, 5.4, 1.9, 3.35, 5.95); c.stroke();
+  }
+
+  // ---- whiskers: sway with speed, pull back when tense
+  const wSway = Math.sin(t*(3.4 + 7*speedK)) * (0.06 + 0.14*speedK)
+              + (tense ? -0.22 : 0) + (happy || joy ? 0.1 : 0);
+  c.strokeStyle = PAL.cream; c.lineWidth = 1.2; c.lineCap = "round";
+  for(const s of [-1, 1]){
+    for(let k=0;k<3;k++){
+      const y0 = 2.6 + k*2.1;
+      const ang = (s > 0 ? 0 : Math.PI) + s*((k-1)*0.24 + wSway);
+      const x0 = s*8.0, len = 10.0 - Math.abs(k-1)*1.4;
+      c.beginPath();
+      c.moveTo(x0, y0);
+      c.quadraticCurveTo(x0 + Math.cos(ang)*len*0.55, y0 + Math.sin(ang)*len*0.55,
+                         x0 + Math.cos(ang)*len, y0 + Math.sin(ang)*len + (k-1)*0.9);
+      c.stroke();
+    }
+  }
+
+  // ---- paws: little front paws paddling as the cat runs
+  const pad = Math.sin(vis.hopPhase*6.283) * 2.3 * vis.moveAnim;
+  for(const s of [-1, 1]){
+    let py = 14.4 + s*pad;
+    if(happy || joy) py -= 3.6;          // paws up when delighted
+    if(dead) py += 1.2;
+    const px = s*8.2;
+    c.fillStyle = PAL.paw;
+    c.strokeStyle = PAL.headDark; c.lineWidth = 1.4;
+    c.beginPath(); c.ellipse(px, py, 3.9, 3.1, s*0.12, 0, 6.283); c.fill(); c.stroke();
+    c.strokeStyle = "rgba(190,95,30,0.75)"; c.lineWidth = 1;
+    c.beginPath(); c.moveTo(px - 1.3, py + 1.0); c.lineTo(px - 1.3, py + 2.4); c.stroke();
+    c.beginPath(); c.moveTo(px + 1.3, py + 1.0); c.lineTo(px + 1.3, py + 2.4); c.stroke();
+  }
+  c.restore();
+}
+
+function drawShieldRing(cx, cy){
+  c.save();
+  c.strokeStyle = PAL.portal; c.lineWidth = 2.6; c.globalAlpha = 0.85;
+  c.setLineDash([6, 5]); c.lineDashOffset = -vis.t*14;
+  c.beginPath(); c.arc(cx, cy, 22.5 + Math.sin(vis.t*4)*1.2, 0, 6.283); c.stroke();
+  c.restore();
+}
+function drawDizzyStars(cx, cy){
+  // three stars orbiting the knocked-out cat
+  for(let k=0;k<3;k++){
+    const a = vis.t*2.6 + k*2.094;
+    const x = cx + Math.cos(a)*19, y = cy - 9 + Math.sin(a)*5.5;
+    c.save();
+    c.globalAlpha = 0.55 + 0.45*Math.sin(a + 1.2);
+    drawStar(x, y, 4.2, PAL.gold, "#a8730a");
+    c.restore();
+  }
+}
+
 function draw(){
   drawBoard();
   obstacles.forEach(drawTangle);
   if(fish) drawFish(fish);
-  // yarn-ball trail (body) then the big-head cat
-  for(let i = snake.length-1; i >= 1; i--){
-    const s = snake[i];
-    const wob = Math.sin(bobPhase*0.6 + i*0.7) * 1.2;
-    drawYarn(i, s.x*CELL+CELL/2, s.y*CELL+CELL/2 + wob);
-  }
-  if(snake.length){
-    const h = snake[0], d = DIRS[dir] || DIRS.right;
-    const hh = h.x*CELL+CELL/2, hy = h.y*CELL+CELL/2;
-    if(shieldCharges > 0){
-      c.save();
-      c.strokeStyle = PAL.accentGood; c.lineWidth = 2.5; c.globalAlpha = 0.85;
-      c.beginPath(); c.arc(hh, hy, 16 + Math.sin(bobPhase)*1.5, 0, 6.29); c.stroke();
-      c.restore();
+  drawTail();
+  const n = snake.length;
+  const d = DIRS[dir] || DIRS.right;
+  const perpX = -d.y, perpY = d.x;
+  // connector tube so segments read as one continuous body, not separate balls
+  if(n > 1){
+    c.save();
+    c.strokeStyle = PAL.bodyNear; c.lineWidth = BODY_R*1.55; c.lineCap = "round"; c.lineJoin = "round";
+    c.beginPath();
+    for(let i=n-1; i>=0; i--){
+      const s = snake[i];
+      const px = s.x*CELL+CELL/2, py = s.y*CELL+CELL/2;
+      // skip wrap-around jumps so the tube never streaks across the board
+      if(i === n-1 || Math.abs(s.x-snake[i+1].x)+Math.abs(s.y-snake[i+1].y) > 1) c.moveTo(px, py);
+      else c.lineTo(px, py);
     }
-    drawCatHead(hh, hy, d.x, d.y);
+    c.stroke(); c.restore();
   }
+  for(let i=n-1; i>=1; i--){
+    const s = snake[i];
+    const wav = Math.sin(vis.t*3.1 + i*0.8)*0.9*vis.moveAnim;
+    const hopSeg = state === "playing" ? -Math.abs(Math.sin(vis.hopPhase*Math.PI - i*0.35))*1.5*vis.moveAnim : 0;
+    const bx = s.x*CELL+CELL/2 + perpX*wav;
+    const by = s.y*CELL+CELL/2 + perpY*wav;
+    drawYarn(i, n, bx, by, bulgeAt(i), hopSeg);
+    if(i % 3 === 1) drawLooseThread(i, bx, by, i);
+  }
+  if(n){
+    const h = snake[0];
+    const hx = clamp(h.x*CELL+CELL/2, HEAD_R*1.05, W-HEAD_R*1.05);
+    const hy = clamp(h.y*CELL+CELL/2, HEAD_R*1.28, H-HEAD_R*0.95);
+    if(shieldCharges > 0) drawShieldRing(hx, hy);
+    drawCatHead(hx, hy, d.x, d.y);
+    if(state === "dead") drawDizzyStars(hx, hy);
+  }
+  drawPops();
   if(floaters.length){
     const now = performance.now();
     floaters = floaters.filter(f=> now - f.born < 650);
@@ -917,7 +1534,7 @@ function draw(){
       c.save();
       c.globalAlpha = Math.max(0, 1 - (now - f.born)/650);
       c.fillStyle = f.gold ? "#ffd700" : "#ffffff";
-      c.strokeStyle = "rgba(43,15,30,.85)"; c.lineWidth = 3;
+      c.strokeStyle = "rgba(20,45,52,.9)"; c.lineWidth = 3;
       c.font = "bold 15px system-ui, sans-serif"; c.textAlign = "center";
       const fy = f.y*CELL - 3 - (now - f.born)*0.025;
       c.strokeText(f.text, f.x*CELL+CELL/2, fy);
@@ -933,18 +1550,11 @@ function draw(){
   }
 }
 function startCelebration(){
-  const cols = PAL.yarn.concat([PAL.gold]);
+  const cols = PAL.confetti;
   confetti = [];
-  for(let i=0;i<48;i++) confetti.push({x:W/2+(Math.random()-0.5)*90, y:H*0.35, vx:(Math.random()-0.5)*7, vy:-2-Math.random()*5, col:cols[i%cols.length], rot:Math.random()*6, vr:(Math.random()-0.5)*0.3});
-  if(fxTimer) cancelAnimationFrame(fxTimer);
   const t0 = performance.now();
-  function step(){
-    for(const p of confetti){ p.x+=p.vx; p.y+=p.vy; p.vy+=0.22; p.rot+=p.vr; }
-    draw();
-    if(performance.now() - t0 < 1100 && state === "draft") fxTimer = requestAnimationFrame(step);
-    else { confetti = []; fxTimer = null; draw(); }
-  }
-  step();
+  for(let i=0;i<48;i++) confetti.push({x:W/2+(Math.random()-0.5)*90, y:H*0.35, vx:(Math.random()-0.5)*7, vy:-2-Math.random()*5,
+    col:cols[i%cols.length], rot:Math.random()*6, vr:(Math.random()-0.5)*0.3, t0});
 }
 
 /* ---------- input ---------- */
@@ -957,7 +1567,10 @@ function steer(nd){
   const cur = DIRS[last], n = DIRS[nd];
   if(!n || nd === last) return;
   if(n.x === -cur.x && n.y === -cur.y) return;   // no instant U-turn vs last queued
-  if(dirQueue.length < 2) dirQueue.push(nd);
+  if(dirQueue.length >= 2) return;   // queue full: no phantom tilt for a dropped turn
+  dirQueue.push(nd);
+  vis.tiltTarget = (cur.x*n.y - cur.y*n.x) * 0.28;
+  vis.earTwitch = 0.6;
   nextDir = dirQueue[dirQueue.length-1];
 }
 document.addEventListener("keydown", (e)=>{
@@ -1045,6 +1658,7 @@ $("dpad").addEventListener("pointerdown", (e)=>{
 /* ---------- buttons ---------- */
 function startGame(){
   if(state !== "title") return;
+  resetVis();
   round = 1; fishCount = 0; score = 0;
   perks = { shield:0, magnet:0, slow:0, double:0 };
   reviveUsedRound = -1;
@@ -1112,6 +1726,15 @@ window.__kt = {
   get wrapWalls(){ return wrapWalls; },
   get obstacles(){ return obstacles.map(o=>({x:o.x,y:o.y})); },
   get hintDraft(){ return draftHint ? {visible: draftHint.offsetParent!==null} : null; },
+  // cat-life telemetry (read-only) + QA pose helpers (cleared by resetVis on every screen change)
+  get mood(){ return currentMood(); },
+  get blink(){ return vis.blink; },
+  get tense(){ return vis.tense; },
+  get gaze(){ return {x: vis.gazeX, y: vis.gazeY}; },
+  get cat(){ return { headR: HEAD_R, bodyR: BODY_R, tail: snake.length > 1, ears: true, paws: true, whiskers: true }; },
+  get visInfo(){ return { t: vis.t, shake: vis.shake, squash: vis.squash, bumps: vis.bumps.length, pops: vis.pops.length, tilt: vis.tilt, hop: vis.hopPhase, tailSway: vis.tailSway, earFlat: vis.earFlat, gazeX: vis.gazeX, gazeY: vis.gazeY, hopY: vis.hopPhase }; },
+  freezeVisual(b){ vis.frozen = !!b; return vis.frozen; },
+  poseVisual(name){ vis.forcePose = name || null; draw(); return currentMood(); },
   saveDump(){ return SAVE_KEYS.reduce((o,k)=>(o[k]=window.__KTAdapter.saveGet(k), o), {}); }
 };
 
@@ -1128,6 +1751,7 @@ async function boot(){
   fitLayout();
   draw();
   showTitle();
+  startRenderLoop();
   window.__KTAdapter.markBooted();
 }
 window.__KTBridgeReady.then(boot);
