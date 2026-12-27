@@ -20,12 +20,14 @@ html,body{margin:0;padding:0;overscroll-behavior:none}
 body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;min-height:100dvh;
  background:radial-gradient(900px 520px at 80% -10%,#1c3f63,#0b1728);color:var(--txt);
  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-main{max-width:540px;margin:0 auto;padding:8px 8px 14px}
-h1{text-align:center;margin:2px 0 1px;font-size:clamp(24px,5.4vw,34px);line-height:1.12;letter-spacing:.6px;color:#ffd23f;
+main{width:100%;max-width:none;height:100vh;height:100dvh;margin:0 auto;padding:4px 6px 6px;display:flex;flex-direction:column}
+.topRow{display:flex;align-items:baseline;justify-content:center;gap:10px;flex-wrap:nowrap;min-height:0}
+.topRow h1{flex:0 0 auto}.topRow .sub{min-width:0;flex:0 1 auto}
+h1{text-align:center;margin:0;font-size:clamp(20px,3.4vw,32px);line-height:1.1;letter-spacing:.6px;color:#ffd23f;white-space:nowrap;
  text-shadow:0 2px 0 #b2471a,0 4px 14px rgba(0,0,0,.45)}
 h1 .dot{display:inline-block;width:.42em;height:.42em;border-radius:50%;background:var(--acc);vertical-align:middle;margin:0 6px 4px;box-shadow:0 0 10px rgba(255,138,61,.7)}
-.sub{text-align:center;color:var(--dim);margin:0 0 5px;font-size:12.5px}
-.hud{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center;margin:2px 0 5px;font-size:13px;color:var(--dim)}
+.sub{text-align:center;color:var(--dim);margin:0;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center;margin:3px 0 4px;font-size:13px;color:var(--dim)}
 .hud b{color:#fff}
 .chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 9px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
 .chip b{color:var(--gold)}
@@ -33,11 +35,11 @@ h1 .dot{display:inline-block;width:.42em;height:.42em;border-radius:50%;backgrou
 .fuelWrap{display:inline-flex;align-items:center;gap:5px}
 .fuelBar{display:inline-block;width:74px;height:7px;border-radius:5px;background:#0c1a2c;border:1px solid var(--line);overflow:hidden}
 .fuelBar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#37c7c0,#ffd23f)}
-.goalBar{height:4px;border-radius:4px;background:var(--card);margin:0 auto 6px;max-width:476px;overflow:hidden}
+.goalBar{height:4px;border-radius:4px;background:var(--card);margin:0 auto 4px;width:100%;max-width:900px;overflow:hidden;flex:0 0 auto}
 .goalBar > i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#37c7c0,#ffd23f);transition:width .25s ease}
-.stageWrap{position:relative;width:100%;max-width:476px;margin:0 auto}
-#stage{position:relative;width:100%;touch-action:none}
-canvas{display:block;width:100%;height:auto;border-radius:14px;border:2px solid var(--line);box-shadow:0 14px 34px rgba(0,0,0,.45);touch-action:none}
+.stageWrap{position:relative;width:100%;max-width:none;margin:0 auto;flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+#stage{position:relative;width:100%;flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;touch-action:none}
+canvas{display:block;width:auto;height:auto;max-width:100%;max-height:100%;border-radius:14px;border:2px solid var(--line);box-shadow:0 14px 34px rgba(0,0,0,.45);touch-action:none}
 .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
  background:rgba(8,20,36,.72);border-radius:14px;text-align:center;padding:12px;z-index:20;overflow-y:auto;justify-content:safe center;touch-action:none}
 .overlay h2{margin:0;font-size:23px;color:#ffd23f}
@@ -57,8 +59,8 @@ button:disabled{opacity:.42;cursor:default}
 #toast{position:absolute;left:50%;transform:translateX(-50%);top:44px;z-index:22;max-width:92%;
  background:rgba(255,138,61,.96);color:#1a0d05;font-weight:700;font-size:12.5px;padding:7px 12px;border-radius:12px;line-height:1.3;pointer-events:none;opacity:0;transition:opacity .18s}
 #toast.on{opacity:1}
-#buildBar{margin-top:8px}
-.pal{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+#buildBar{margin:6px auto 0;width:100%;max-width:860px;flex:0 0 auto}
+.pal{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;max-width:700px;margin:0 auto}
 .pbtn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 1px 3px;
  border-radius:11px;border:2px solid var(--line);background:var(--card);font-size:10px;line-height:1.1;min-height:52px;color:var(--txt)}
 .pbtn svg{display:block;width:24px;height:24px}
@@ -74,7 +76,7 @@ button:disabled{opacity:.42;cursor:default}
 #launchBtn{min-width:170px}
 #fuelAdBtn{font-size:12.5px;padding:8px 12px}
 #fuelAdBtn.on{border-color:var(--good);color:var(--good)}
-#flightBar{margin-top:8px}
+#flightBar{margin:6px auto 0;width:100%;max-width:860px;flex:0 0 auto}
 .throttleRow{display:flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:7px 11px}
 .throttleRow label{font-size:12px;color:var(--dim);white-space:nowrap}
 .throttleRow input[type=range]{flex:1;height:34px;accent-color:#ff8a3d;touch-action:none}
@@ -128,10 +130,9 @@ body.desktop-ui .touchOnly{display:none!important}
   .hud{margin:1px 0 3px;font-size:12px}
   .goalBar{margin-bottom:4px}
   .footNote{display:none}
-  .stageWrap.land{max-width:100%;display:flex;align-items:flex-start;justify-content:center;gap:14px}
-  .stageWrap.land #stage{width:auto;flex:0 0 auto}
-  .stageWrap.land #stage canvas{width:auto;max-height:64vh;max-width:56vw}
-  .stageWrap.land #buildBar,.stageWrap.land #flightBar{margin-top:0;flex:1 1 300px;max-width:330px}
+  .stageWrap.land{max-width:100%;flex-direction:row;align-items:stretch;justify-content:center;gap:10px}
+  .stageWrap.land #stage{width:auto;flex:1 1 auto;min-width:0}
+  .stageWrap.land #buildBar,.stageWrap.land #flightBar{margin-top:0;flex:0 1 350px;max-width:350px;overflow-y:auto;align-self:stretch}
   .pal{grid-template-columns:repeat(5,1fr);gap:4px}
   .pbtn{min-height:44px;font-size:9px}
   .pbtn svg{width:19px;height:19px}
@@ -142,7 +143,7 @@ body.desktop-ui .touchOnly{display:none!important}
   .flyBtns button{padding:9px 4px;font-size:13px}
 }
 
-#tutBar{pointer-events:none;position:absolute;left:8px;right:56px;top:8px;z-index:23;display:flex;gap:8px;align-items:center;
+#tutBar{pointer-events:none;position:absolute;left:8px;right:108px;top:8px;z-index:23;display:flex;gap:8px;align-items:center;
  background:rgba(10,24,42,.94);border:1.5px solid var(--gold);border-radius:14px;padding:8px 10px;font-size:13px;line-height:1.3}
 #tutBar .tutTxt{flex:1}
 #tutBar .tutStep{color:var(--gold);font-weight:800;white-space:nowrap}
@@ -150,7 +151,7 @@ body.desktop-ui .touchOnly{display:none!important}
 #tutSkip{pointer-events:auto;padding:6px 12px;font-size:12.5px;flex:0 0 auto}
 @keyframes tutPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,210,63,.0)}50%{box-shadow:0 0 0 5px rgba(255,210,63,.55)}}
 .tutPulse{animation:tutPulse 1s ease-in-out infinite;border-color:var(--gold)!important}
-#shelfPtr{display:none;margin:0 auto 6px;max-width:476px;text-align:center;background:rgba(55,199,192,.16);
+#shelfPtr{display:none;margin:0 auto 6px;max-width:860px;text-align:center;background:rgba(55,199,192,.16);
  border:1.5px dashed var(--good);color:#bff3ef;border-radius:12px;padding:6px 10px;font-size:13px;font-weight:700}
 #shelfPtr.on{display:block}
 .pbtn.shelfNew{border-color:var(--good);animation:tutPulse 1s ease-in-out infinite}
@@ -219,8 +220,40 @@ body.lab-on .labbtn svg{width:17px;height:17px}
   .labbtn{min-height:40px;padding:2px 7px;font-size:9.5px}
   .labbtn svg{width:19px;height:19px}
 }
+
+/* ---------- v6: full-viewport stage, fullscreen, chute/stage warnings, compact HUD ---------- */
+#fsBtn{position:absolute;top:8px;right:52px;z-index:25;padding:5px 8px;border-radius:12px;background:rgba(20,38,61,.92);font-size:14px;line-height:1}
+#fsBtn svg{display:block}
+.flyBtns button small{display:block;font-size:10px;font-weight:700;line-height:1.15;opacity:.92;margin-top:1px}
+#chuteBtn.tooFast{border-color:#ff5a3c;color:#ffb59d;background:#4a241c;animation:chuteWarn .55s ease-in-out infinite}
+#chuteBtn.safeNow{border-color:var(--good);color:#bff3ef}
+#stageBtn.urgent{border-color:var(--gold);color:var(--gold);animation:chuteWarn .55s ease-in-out infinite}
+#stageBtn:disabled{opacity:.38}
+@keyframes chuteWarn{0%,100%{box-shadow:0 0 0 0 rgba(255,90,60,0)}50%{box-shadow:0 0 0 5px rgba(255,90,60,.55)}}
+.chip.warn{border-color:#ff5a3c;color:#ffb59d}
+.chip.warn b{color:#ffb59d}
+.chip.safe{border-color:var(--good);color:var(--good)}
+#ffBtn{min-width:74px}
+@media (max-width:640px){
+  .topRow{gap:7px}
+  h1{font-size:19px}
+  .topRow .sub{font-size:11px;text-align:left}
+  .hud{flex-wrap:nowrap;overflow:hidden;font-size:11.5px;gap:4px;margin:2px 0 3px}
+  .chip{padding:2px 6px}
+  .optChip{display:none!important}
+  #dailyChip{flex:1 1 auto;min-width:0}
+  #dailyTxt{overflow:hidden;text-overflow:ellipsis}
+  .fuelBar{width:42px}
+  .goalBar{margin-bottom:3px}
+  #buildBar,#flightBar{margin-top:4px}
+}
+@media (max-height:620px){
+  .topRow .sub{display:none}
+  h1{font-size:18px}
+  .hud{margin:1px 0 2px}
+}
 @media (prefers-reduced-motion: reduce){
-  .tutPulse,.pbtn.shelfNew{animation:none}
+  .tutPulse,.pbtn.shelfNew,#chuteBtn.tooFast,#stageBtn.urgent{animation:none}
   .confetti{display:none}
   *{transition:none!important}
 }
@@ -246,27 +279,30 @@ body.lab-on .labbtn svg{width:17px;height:17px}
 
   const main = el("main");
   main.innerHTML = [
-    '<h1>Rocket <span class="dot"></span>Yard</h1>',
-    '<p class="sub" id="topSub">Snap parts together, light the engine, chase the sky.</p>',
+    '<div class="topRow"><h1>Rocket <span class="dot"></span>Yard</h1>',
+    '<p class="sub" id="topSub">Snap parts together, light the engine, chase the sky.</p></div>',
     '<div class="hud" id="hudBuild">',
       '<span class="chip">Step <b id="hudStep">1/5</b></span>',
       '<span class="chip">Best <b id="hudBest">0 m</b></span>',
-      '<span class="chip">Flights <b id="hudFlights">0</b></span>',
+      '<span class="chip optChip">Flights <b id="hudFlights">0</b></span>',
       '<span class="chip" id="dailyChip">Daily: <b id="dailyTxt">—</b></span>',
-      '<span class="chip hidden" id="streakChip">Streak <b id="hudStreak">0</b></span>',
+      '<span class="chip optChip hidden" id="streakChip">Streak <b id="hudStreak">0</b></span>',
       '<span class="chip" id="creditsChip" title="Flight credits — tap to open the R&D lab"><b id="hudCredits">0</b> cr</span>',
     '</div>',
     '<div class="hud hidden" id="hudFlight">',
       '<span class="chip">Alt <b id="hudAlt">0 m</b></span>',
-      '<span class="chip">Speed <b id="hudSpd">0 m/s</b></span>',
+      '<span class="chip" id="spdChip">Speed <b id="hudSpd">0 m/s</b></span>',
+      '<span class="chip" id="hudChute">Chute safe <b>&le;180 m/s</b></span>',
+      '<span class="chip optChip" id="hudWind">Wind <b>0</b></span>',
       '<span class="chip fuelWrap">Fuel <span class="fuelBar"><i id="hudFuel"></i></span> <b id="hudFuelPct">100%</b></span>',
-      '<span class="chip" id="hudStage">Stage <b>1/1</b></span>',
+      '<span class="chip optChip" id="hudStage">Stage <b>1/1</b></span>',
     '</div>',
     '<div class="goalBar"><i id="goalFill"></i></div>',
     '<div class="stageWrap" id="stageWrap">',
       '<div id="stage">',
         '<canvas id="cv" width="476" height="500" aria-label="Rocket Yard workshop and launch view"></canvas>',
         '<button id="muteBtn" title="Sound">' + '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5c1.6 1.8 1.6 5.2 0 7M19 6c3 3.2 3 8.8 0 12" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>' + '</button>',
+        '<button id="fsBtn" title="Fullscreen" aria-label="Toggle fullscreen">' + '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>' + '</button>',
         '<button id="pauseBtn" class="hidden" title="Pause">II</button>',
         '<div id="toast"></div>',
         '<div id="tutBar" class="hidden"><span class="tutStep" id="tutStep">1/3</span><span class="tutTxt" id="tutTxt"></span><button id="tutSkip">Skip</button></div>',
@@ -372,17 +408,17 @@ body.lab-on .labbtn svg{width:17px;height:17px}
           '<label for="throttle">Throttle</label>',
           '<input id="throttle" type="range" min="0" max="100" value="100" step="1">',
           '<b id="throttleVal">100%</b>',
-          '<button id="ffBtn" aria-label="Fast-forward flight">1x</button>',
+          '<button id="ffBtn" aria-label="Flight speed: auto or manual" title="Tap to take over speed: AUTO, 1x, 2x, 4x">AUTO</button>',
         '</div>',
         '<div class="flyBtns">',
           '<button id="leftBtn" aria-label="Nudge left">&#9664;</button>',
-          '<button id="stageBtn">STAGE</button>',
-          '<button id="chuteBtn">CHUTE</button>',
+          '<button id="stageBtn">STAGE<small>single stage</small></button>',
+          '<button id="chuteBtn">CHUTE<small>safe &le;180 m/s</small></button>',
           '<button id="rightBtn" aria-label="Nudge right">&#9654;</button>',
         '</div>',
       '</div>',
     '</div>',
-    '<p class="footNote">Rocket Yard v5 · original procedural art &amp; audio · part of the playloopdaily game set</p>'
+    '<p class="footNote">Rocket Yard v6 · original procedural art &amp; audio · part of the playloopdaily game set</p>'
   ].join("");
   document.body.appendChild(main);
 
@@ -477,8 +513,10 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
 
 </script>
 <script>
-/* Rocket Yard v5 — build bay, flight physics, canvas art, UI wiring.
-   v5: pre-launch readiness (central CFG, single share-link backfill); v4 flight credits + optional R&D tech tree + 2 research prototype parts; base physics and 5-tier ladder untouched.
+/* Rocket Yard v6 — build bay, flight physics, canvas art, UI wiring.
+   v6: chute-speed warning, coast auto fast-forward, per-build shareUrl, single-stage STAGE greyed,
+   predicted-landing marker + wind readout + one-time first-landing grace, compact small-screen HUD,
+   full-viewport responsive stage + fullscreen button. v5 central CFG; base physics/ladder untouched.
    Original code & procedural art. No external assets, no bitmaps, no emoji. */
 "use strict";
 (function(){
@@ -494,7 +532,7 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
   const CFG = {
     shareUrl: "ap00llo.github.io/playloop-daily/games/rocket-yard.html",  // BACKFILL after launch (single source)
     physics: { gravity: 9.8, fuelDensity: 0.01, dragK: 0.00002, dragH: 8000,
-               chuteTerminal: -9, safeV: 7, safeVx: 5, padHalf: 30,
+               chuteTerminal: -6, safeV: 7, safeVx: 5, padHalf: 60,
                wind: 0.55, rcs: 4, orbitAlt: 100000, extraFuel: 1.3 },
     ads: { unlockPart: "unlock_part", extraFuel: "extra_fuel", revive: "revive",
            missionComplete: "mission_complete", menuBanner: "menu" },
@@ -633,7 +671,7 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
   let S = {slots:[null,null,null], step:0, earlyUnlocks:[], muted:false, bestAlt:0, flights:0, tutSeen:false, daily:{date:"",done:false}, titles:[], streak:{count:0,last:"",freezeWeek:""}, mini:{}};
   /* v4 economy lives in the existing early_unlocks save key as $-prefixed tokens,
      so the Bridge preload list stays at 12 keys and every V3 save/QA check is untouched. */
-  let S_eco = {credits:0, tech:0, earned:0, spent:0};
+  let S_eco = {credits:0, tech:0, earned:0, spent:0, graceUsed:false};
 
   const cv = $("cv"), c = cv.getContext("2d");
 
@@ -724,13 +762,37 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
   function cloneParts(pl){ return pl.map(p=>({id:p.id, x:p.x, y:p.y, rot:p.rot, li:!!p.li})); }
   /* ---------- v4: economy + tech helpers ---------- */
   function techOn(id){ return !!(S_eco.tech & (TECH_MASK[id] || 0)); }
+  /* v6: single source for the chute deployment limit (R1 research raises it) */
+  function chuteSafeV(){ return techOn("r1") ? 220 : 180; }
+  /* v6: current wind acceleration (same formula physics uses; 0 under canopy) */
+  function windNow(){
+    if(!F || F.chute || F.reviving) return 0;
+    const st = flightStats(F.parts);
+    const hasGyro = F.parts.some(p=>p.id === "gyro");
+    const wMul = (techOn("r3") ? 0.85 : 1) * (hasGyro ? 0.90 : 1);
+    return Math.sin(F.t * 0.31 + 1.3) * WIND_A * (1.25 - st.stab) * wMul;
+  }
+  /* v6: predicted touchdown point if nothing changes (ballistic / canopy descent) */
+  function predictedLanding(){
+    if(!F) return null;
+    const alt = Math.max(0, F.alt);
+    let t;
+    if(F.chute || F.reviving) t = alt / 9;
+    else t = (F.v + Math.sqrt(F.v * F.v + 2 * G * alt)) / G;
+    let x;
+    if(F.chute || F.reviving) x = F.x + F.vx * Math.min(t, 1.1);   // canopy kills sideways speed fast
+    else x = F.x + F.vx * t * 0.82 + windNow() * Math.min(t * t * 0.5, 260);
+    return {x, t};
+  }
   function ecoTokens(){
-    return ["$c" + Math.max(0, Math.round(S_eco.credits)),
+    const out = ["$c" + Math.max(0, Math.round(S_eco.credits)),
             "$t" + (S_eco.tech >>> 0).toString(36),
             "$e" + Math.max(0, Math.round(S_eco.earned))];
+    if(S_eco.graceUsed) out.push("$g1");   // one-time first-landing grace already spent
+    return out;
   }
   function ecoParse(arr){
-    S_eco = {credits:0, tech:0, earned:0, spent:0};
+    S_eco = {credits:0, tech:0, earned:0, spent:0, graceUsed:false};
     for(const raw of arr){
       const t = String(raw || "");
       if(t.charAt(0) !== "$") continue;
@@ -738,6 +800,7 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
       if(t.charAt(1) === "c") S_eco.credits = Math.max(0, Math.min(999999, Math.round(+v) || 0));
       else if(t.charAt(1) === "t") S_eco.tech = (parseInt(v, 36) || 0) & ((1 << TECH.length) - 1);
       else if(t.charAt(1) === "e") S_eco.earned = Math.max(0, Math.min(999999, Math.round(+v) || 0));
+      else if(t.charAt(1) === "g") S_eco.graceUsed = true;
     }
     S_eco.spent = TECH.reduce((sum, n)=>sum + (techOn(n.id) ? n.cost : 0), 0);
   }
@@ -982,22 +1045,50 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
     document.body.classList.toggle("touch-ui", touch);
     document.body.classList.toggle("desktop-ui", !touch);
   }
+  /* v6: the game fills the viewport. main is 100dvh flex; #stage flexes to whatever
+     height the header/HUD/control bars leave, and the canvas is scaled (aspect kept)
+     to the largest size that fits that box — big on desktop, full-width on phones. */
+  let fitKey = "";
   function fitLayout(){
-    const wrap = $("stageWrap");
-    const wide = window.innerWidth >= window.innerHeight * 0.85 && window.innerHeight < 680;
+    const wrap = $("stageWrap"), stage = $("stage");
+    if(!wrap || !stage) return;
+    const wide = window.innerWidth >= window.innerHeight * 0.9 && window.innerHeight < 720;
     wrap.classList.toggle("land", wide);
     bayDirty = true;
-    if(wide){ wrap.style.maxWidth = ""; return; }
-    wrap.style.maxWidth = Math.min(476, window.innerWidth - 12) + "px";
-    // shrink the canvas until the page fits the viewport without scrolling
-    for(let i = 0; i < 6; i++){
-      const over = document.body.scrollHeight - window.innerHeight;
-      if(over <= 1) break;
-      const cur = wrap.getBoundingClientRect().width;
-      const next = Math.max(190, Math.floor(cur - over * W / H - 2));
-      if(next >= cur) break;
-      wrap.style.maxWidth = next + "px";
-    }
+    const aw = stage.clientWidth, ah = stage.clientHeight;
+    if(aw < 60 || ah < 60) return;
+    const key = aw + "x" + ah + (wide ? "L" : "P");
+    if(key === fitKey) return;
+    fitKey = key;
+    const scale = Math.min(aw / W, ah / H);
+    cv.style.width = Math.max(160, Math.floor(W * scale)) + "px";
+    cv.style.height = Math.max(168, Math.floor(H * scale)) + "px";
+  }
+  /* v6: fullscreen toggle — graceful when the host/iframe refuses */
+  function isFullscreen(){ return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function syncFsBtn(){
+    const b = $("fsBtn"); if(!b) return;
+    b.title = isFullscreen() ? "Exit fullscreen" : "Fullscreen";
+    b.setAttribute("aria-label", b.title);
+    b.classList.toggle("on", isFullscreen());
+    fitKey = ""; fitLayout();
+    setTimeout(()=>{ fitKey = ""; fitLayout(); }, 120);
+  }
+  function toggleFullscreen(){
+    try{
+      if(isFullscreen()){
+        const ex = document.exitFullscreen || document.webkitExitFullscreen;
+        if(ex){ const r = ex.call(document); if(r && r.catch) r.catch(()=>{}); }
+        return;
+      }
+      const root = document.documentElement;
+      const req = root.requestFullscreen || root.webkitRequestFullscreen;
+      if(!req){ toast("Fullscreen is not available here — the game already fills the window"); return; }
+      let r;
+      try{ r = req.call(root, {navigationUI: "hide"}); }
+      catch(e){ r = req.call(root); }
+      if(r && r.catch) r.catch(()=>toast("Fullscreen was blocked here — the game already fills the window"));
+    }catch(e){ toast("Fullscreen is not available here — the game already fills the window"); }
   }
 
   function disarm(){
@@ -1073,11 +1164,51 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
       const pct = F.fuelCap0 > 0 ? clamp(fuelOf(F.parts) / F.fuelCap0, 0, 1) : 0;
       $("hudFuel").style.width = Math.round(pct * 100) + "%";
       $("hudFuelPct").textContent = Math.round(pct * 100) + "%";
-      const stages = stageInfo(F.parts).lowers.length + 1;
-      $("hudStage").innerHTML = "Stages <b>" + stages + "</b>";
+      const lowers = stageInfo(F.parts).lowers.length;
+      $("hudStage").innerHTML = "Stages <b>" + (lowers + 1) + "</b>";
+      /* v6 item 4: single-stage STAGE greyed out; dry tank + stage waiting = urgent */
+      const sb = $("stageBtn");
+      const actNow = activeStage(F.parts, F.chute);
+      const stageWaiting = lowers > 0 && !!actNow && actNow.fuel <= 0 &&
+        stageComps(F.parts, F.chute).some(c=>c !== actNow && c.thrust > 0 && c.fuel > 0);
+      sb.disabled = lowers === 0;
+      sb.classList.toggle("urgent", stageWaiting);
+      sb.innerHTML = stageWaiting ? "STAGE!<small>tank dry — drop it</small>"
+        : lowers === 0 ? "STAGE<small>single stage</small>"
+        : "STAGE<small>drop lower stage</small>";
+      sb.title = lowers === 0 ? "Single stage — add a decoupler to stage" : "Drop the lower stage";
+      /* v6 item 1: chute safe speed always visible; flashing warning when too fast */
+      const safeV = chuteSafeV(), spd = Math.abs(F.v);
+      const hasChutePart = flightStats(F.parts).hasChute;
+      const tooFast = hasChutePart && !F.chute && !F.chuteRipped && spd > safeV;
       const cb = $("chuteBtn");
       cb.classList.toggle("on", !!F.chute);
-      cb.textContent = F.chuteRipped ? "RIPPED" : "CHUTE";
+      cb.classList.toggle("tooFast", tooFast);
+      cb.classList.toggle("safeNow", hasChutePart && !F.chute && !F.chuteRipped && !tooFast && F.v < 0);
+      cb.innerHTML = F.chuteRipped ? "RIPPED<small>too fast — gone</small>"
+        : F.chute ? "CHUTE<small>open</small>"
+        : !hasChutePart ? "CHUTE<small>none fitted</small>"
+        : tooFast ? "CHUTE<small>TOO FAST " + Math.round(spd) + " &gt; " + safeV + "</small>"
+        : "CHUTE<small>safe &le;" + safeV + " m/s</small>";
+      cb.title = "Open the parachute below " + safeV + " m/s or it rips";
+      const hc = $("hudChute");
+      hc.classList.toggle("warn", tooFast);
+      hc.classList.toggle("safe", hasChutePart && !F.chute && !F.chuteRipped && !tooFast && F.v < 0);
+      hc.innerHTML = F.chute ? "Chute <b>open</b>"
+        : F.chuteRipped ? "Chute <b>ripped</b>"
+        : tooFast ? "Chute <b>wait &le;" + safeV + "</b>"
+        : "Chute safe <b>&le;" + safeV + " m/s</b>";
+      $("spdChip").classList.toggle("warn", tooFast);
+      const wNow = windNow();
+      $("hudWind").innerHTML = "Wind <b>" + (Math.abs(wNow) < 0.05 ? "calm" : (wNow > 0 ? "&gt;&gt; " : "&lt;&lt; ") + Math.abs(wNow).toFixed(1)) + "</b>";
+      /* v6 item 2: speed button shows AUTO factor until the player takes over */
+      const fb = $("ffBtn");
+      if(F.ffManual){ fb.textContent = F.ff + "x"; fb.classList.toggle("on", F.ff > 1); }
+      else {
+        const aw = autoWarp();
+        fb.textContent = aw > 1.05 ? "AUTO " + (Math.round(aw * 10) / 10) + "x" : "AUTO";
+        fb.classList.toggle("on", aw > 1.05);
+      }
       $("throttleVal").textContent = Math.round(F.throttle * 100) + "%";
     }
   }
@@ -1110,7 +1241,7 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
     document.querySelectorAll(".tutPulse").forEach(e=>e.classList.remove("tutPulse"));
     if(!step){ bar.classList.add("hidden"); return; }
     const msgs = {1:"Tap Launch and see how high it goes.",
-                  2:"Watch it fly — STAGE and CHUTE are yours.",
+                  2:"Watch it fly — open CHUTE only below " + chuteSafeV() + " m/s.",
                   3:"Add one more fuel tank, then launch.",
                   4:"Tank added — tap Launch."};
     $("tutStep").textContent = Math.min(step,3) + "/3";
@@ -1229,7 +1360,7 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
     lastShareText = "Rocket Yard " + utcKey() + " (UTC) — I flew " + fmtM(alt) + " with " + nParts +
       " parts (" + currentTitle() + ")" + (S.streak.count ? ", daily streak " + S.streak.count : "") +
       ", R&D " + techList().length + "/" + TECH.length +
-      ". Beat my design: " + code + " · " + CFG.shareUrl + " [link placeholder]";
+      ". Beat my design: " + code + " · " + CFG.shareUrl;
     $("shareTxt").textContent = lastShareText;
   }
   function openLab(){
@@ -1300,7 +1431,7 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
       throttle: 1, rcs: 0, chute: false, chuteRipped: false, maxAlt: 0, maxV: 0,
       status: "flying", reviveUsed: false, reviving: false, newly: [], launchParts: fp.length, failType: null, dailyWon: false,
       drops: [], debris: [], smoke: [], sparks: [], flash: 0, crashV: 0, crashX: 0, endT: 0, stageHinted: false,
-      traj: [], trajAcc: 0, ff: 1, nearMiss: false, freezeUsed: false, miniWon: []
+      traj: [], trajAcc: 0, ff: 1, ffManual: false, autoHinted: false, chuteWarned: false, stageHintKey: "", grace: false, nearMiss: false, freezeUsed: false, miniWon: []
     };
     extraFuel = false; updateFuelAdBtn();
     S.flights++; persistAll();
@@ -1310,7 +1441,7 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
     $("buildBar").classList.add("hidden"); $("flightBar").classList.remove("hidden");
     $("pauseBtn").classList.remove("hidden");
     $("throttle").value = 100;
-    $("ffBtn").textContent = "1x"; $("ffBtn").classList.remove("on");
+    $("ffBtn").textContent = "AUTO"; $("ffBtn").classList.remove("on");
     if(adapter) adapter.banner(false);
     sfx("sfx_launch", 0.8);
     soundRefresh(); updateHud(); fitLayout();
@@ -1331,18 +1462,42 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
   }
 
   /* ---------- flight logic ---------- */
-  // descent / coast time-lapse so long flights stay snappy (mirrors sim_ladder.py warp_for)
-  function timeWarp(){
+  /* v6 item 2: automatic coast fast-forward. Fuel out -> time accelerates, then
+     eases back to 1x at the moments that need hands: apex, the chute window
+     (speed entering the safe band), a dry tank waiting on STAGE, and final approach.
+     Tapping the speed button takes manual control (AUTO -> 1x -> 2x -> 4x -> AUTO). */
+  function autoWarp(){
     if(!F || F.reviving || F.status !== "flying") return 1;
-    const st = flightStats(F.parts);
     const act = activeStage(F.parts, F.chute);
-    const burning = F.throttle > 0.05 && !!act && act.fuel > 0;
-    if(F.chute && F.v < 0) return F.alt > 60 ? clamp(F.alt / 4, 2, 80) : 1;
-    if(!burning && F.alt > 1500) return clamp(F.alt / 500, 1, 10);
+    const burning = F.throttle > 0.05 && !!act && act.fuel > 0 && !F.chute;
+    if(burning) return 1;
+    // dry firing stage with a fueled stage above: wait for the player to press STAGE
+    if(act && act.fuel <= 0 && stageComps(F.parts, F.chute).some(c=>c !== act && c.thrust > 0 && c.fuel > 0)) return 1;
+    const safeV = chuteSafeV(), spd = Math.abs(F.v);
+    const hasChutePart = flightStats(F.parts).hasChute;
+    if(F.chute && F.v < 0) return F.alt > 90 ? clamp(F.alt / 5, 2, 60) : 1;   // canopy descent, 1x for touchdown
+    if(F.v < 0 && F.alt < 300) return 1;                                       // final approach / deploy-or-crash
+    if(F.v < 0 && hasChutePart && !F.chuteRipped && spd >= safeV * 0.62 && spd <= safeV * 1.18) return 1; // chute window
+    if(Math.abs(F.v) < 30 && F.alt > 500 && !F.chute) return 1;                // apex moment
+    if(F.alt > 400) return clamp(F.alt / 420, 2, 9);                           // the long coast
+    if(F.v < 0 && F.alt > 150) return 2;
     return 1;
   }
+  function timeWarp(){
+    if(!F || F.reviving || F.status !== "flying") return 1;
+    if(F.ffManual){
+      // manual takeover keeps the old behaviour: base descent/coast warp x player factor
+      const act = activeStage(F.parts, F.chute);
+      const burning = F.throttle > 0.05 && !!act && act.fuel > 0;
+      let base = 1;
+      if(F.chute && F.v < 0) base = F.alt > 60 ? clamp(F.alt / 4, 2, 80) : 1;
+      else if(!burning && F.alt > 1500) base = clamp(F.alt / 500, 1, 10);
+      return base * (F.ff || 1);
+    }
+    return autoWarp();
+  }
   function stepFlight(dt){
-    const w = timeWarp() * (F.ff || 1);   // player fast-forward skips the waiting, not the physics
+    const w = timeWarp();   // auto coast warp, or manual factor when the player took over
     const n = Math.min(36, Math.max(1, Math.ceil(w * 2)));
     const sub = dt * w / n;
     for(let i = 0; i < n; i++){
@@ -1367,9 +1522,24 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
     let a = -G;
     const act = activeStage(F.parts, F.chute);
     if(act && act.fuel <= 0 && !F.reviving){
-      // dry firing stage with another stage waiting above -> nudge once per flight
+      /* v6 item 4: prompt STAGE once per dry stage (not just once per flight) */
       const above = stageComps(F.parts, F.chute).some(c=>c !== act && c.thrust > 0 && c.fuel > 0);
-      if(above && !F.stageHinted && F.t > 0.8){ F.stageHinted = true; toast("Tank dry — press STAGE to light the next engine"); }
+      const hintKey = above ? ("stage" + stageInfo(F.parts).lowers.length) : "";
+      if(above && F.stageHintKey !== hintKey && F.t > 0.8){
+        F.stageHintKey = hintKey;
+        toast("Tank dry — press STAGE to light the next engine");
+      }
+      /* v6 item 2: announce auto fast-forward once when the burn ends */
+      if(!above && !F.autoHinted && !F.ffManual && F.t > 0.8 && fuelOf(F.parts) <= 0){
+        F.autoHinted = true;
+        toast("Fuel out — auto fast-forward to the next moment (tap AUTO to take over)");
+      }
+    }
+    /* v6 item 1: warn once while falling too fast to open the chute */
+    if(!F.chuteWarned && !F.chute && !F.chuteRipped && F.v < 0 && Math.abs(F.v) > chuteSafeV() &&
+       flightStats(F.parts).hasChute){
+      F.chuteWarned = true;
+      toast("Too fast for the chute — wait until " + chuteSafeV() + " m/s or slower");
     }
     if(F.throttle > 0 && act && act.fuel > 0 && !F.reviving){
       const Fn = act.thrust * F.throttle;
@@ -1387,16 +1557,15 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
     }
     const rho = F.alt >= 0 ? Math.exp(-F.alt / DRAG_H) : 1;
     a -= DRAG_K * F.v * Math.abs(F.v) * rho;
-    if(F.chute && F.v < CHUTE_TERMINAL) a += (CHUTE_TERMINAL - F.v) * 1.8;
+    if(F.chute && F.v < CHUTE_TERMINAL) a += G + (CHUTE_TERMINAL - F.v) * 1.8; // terminal is true equilibrium (-6 < SAFE_V 7): chute-only recovery is safe
     if(F.reviving){
       F.v += (-5.5 - F.v) * Math.min(1, 3 * dt);
       F.vx += (0 - F.vx) * Math.min(1, 3 * dt);
       F.x += (0 - F.x) * Math.min(1, 2 * dt);
     } else {
       const hasGyro = F.parts.some(p=>p.id === "gyro");
-      const wMul = (techOn("r3") ? 0.85 : 1) * (hasGyro ? 0.90 : 1);
       const rMul = (techOn("r3") ? 1.35 : 1) * (hasGyro ? 1.25 : 1);
-      const wind = F.chute ? 0 : Math.sin(F.t * 0.31 + 1.3) * WIND_A * (1.25 - st.stab) * wMul;
+      const wind = windNow();
       F.vx += (wind + F.rcs * RCS_A * rMul) * dt;
       F.vx *= (1 - 0.35 * dt);
       if(F.chute) F.vx += (0 - F.vx) * 0.8 * dt;
@@ -1411,7 +1580,12 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
       F.alt = 0;
       if(F.reviving){ endFlight("landed"); return; }
       const safeV = techOn("r2") ? 8.5 : SAFE_V, safeVx = techOn("r2") ? 6.5 : SAFE_VX;
-      const safe = Math.abs(F.v) <= safeV && Math.abs(F.vx) <= safeVx && Math.abs(F.x) <= PAD_HALF;
+      let safe = Math.abs(F.v) <= safeV && Math.abs(F.vx) <= safeVx && Math.abs(F.x) <= PAD_HALF;
+      /* v6 item 5 (chosen grace): a first near-miss touchdown is caught once —
+         slightly fast / sideways / off-pad still counts, then the grace is spent. */
+      if(!safe && !S_eco.graceUsed && Math.abs(F.v) <= safeV + 4 && Math.abs(F.vx) <= safeVx + 3 && Math.abs(F.x) <= PAD_HALF + 15){
+        safe = true; F.grace = true; S_eco.graceUsed = true;
+      }
       endFlight(safe ? "landed" : "crashed");
     }
   }
@@ -1485,7 +1659,7 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
       const ico = window.__RYIcon && window.__RYIcon[id] ? window.__RYIcon[id] : "";
       return '<div class="unlockCard">' + ico + '<span><b>New part: ' + d.name + '</b><i>' + d.desc + '</i></span></div>';
     }).join("");
-    $("doneStats").textContent = "Top altitude " + fmtM(F.maxAlt) + " · top speed " + Math.round(F.maxV) + " m/s · " + F.t.toFixed(1) + " s";
+    $("doneStats").textContent = "Top altitude " + fmtM(F.maxAlt) + " · top speed " + Math.round(F.maxV) + " m/s · " + F.t.toFixed(1) + " s" + (F.grace ? " · first-landing grace: the ground crew caught you (one time)" : "");
     $("doneGap").textContent = gapText();
     $("doneDaily").textContent = F.dailyWon
       ? ("Daily task complete — title earned: " + dailyTask().title + " · streak " + S.streak.count +
@@ -1515,7 +1689,7 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
     }
     $("endTitle").textContent = crashed ? "Crashed!" : (status === "orbit" ? "Orbit!" : "Touched down");
     $("endQuote").textContent = q;
-    $("endStats").textContent = "Top altitude " + fmtM(F.maxAlt) + " · top speed " + Math.round(F.maxV) + " m/s · " + F.t.toFixed(1) + " s";
+    $("endStats").textContent = "Top altitude " + fmtM(F.maxAlt) + " · top speed " + Math.round(F.maxV) + " m/s · " + F.t.toFixed(1) + " s" + (F.grace ? " · first-landing grace: the ground crew caught you (one time)" : "");
     $("endGap").textContent = gapText();
     $("endDaily").textContent = F.dailyWon
       ? ("Daily task complete — title earned: " + dailyTask().title + " · streak " + S.streak.count +
@@ -1528,7 +1702,7 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
     $("copyFailBtn").classList.toggle("hidden", !crashed);
     lastFailText = crashed
       ? ("Rocket Yard fail: " + q + " Top altitude " + fmtM(F.maxAlt) + " with " + F.launchParts +
-         " parts. " + gapText() + " Design: " + encodeDesign(parts) + " · " + CFG.shareUrl + " [link placeholder]")
+         " parts. " + gapText() + " Design: " + encodeDesign(parts) + " · " + CFG.shareUrl)
       : "";
     const rb = $("reviveBtn");
     const canRevive = crashed && !F.reviveUsed;
@@ -1572,7 +1746,7 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
     if(F.chute || F.chuteRipped) return;
     const st = flightStats(F.parts);
     if(!st.hasChute){ toast("This rocket has no parachute"); return; }
-    const ripV = techOn("r1") ? 220 : 180;
+    const ripV = chuteSafeV();
     if(Math.abs(F.v) > ripV){
       F.chuteRipped = true;
       toast("Chute ripped! Deploy below " + ripV + " m/s");
@@ -2003,6 +2177,18 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
       }
     }
     const T = rocketTransform();
+    /* v6 item 5: wind made visible — streaks drift with the actual wind push */
+    const wNow = windNow();
+    if(Math.abs(wNow) > 0.04 && alt < 7000 && F.status === "flying"){
+      c.strokeStyle = "rgba(255,255,255," + clamp(Math.abs(wNow) * 0.55, 0.08, 0.4).toFixed(2) + ")";
+      c.lineWidth = 2; c.lineCap = "round";
+      const dir = wNow > 0 ? 1 : -1, sp = 26 + Math.abs(wNow) * 90;
+      for(let i = 0; i < 6; i++){
+        const yy = 70 + i * 68 + (i % 2) * 17;
+        const xx = ((i * 173 + tAmb * sp * dir) % (W + 90) + W + 90) % (W + 90) - 45;
+        c.beginPath(); c.moveTo(xx, yy); c.lineTo(xx + dir * (16 + Math.abs(wNow) * 26), yy); c.stroke();
+      }
+    }
     // ground
     if(T.groundY < H + 40){
       const gy = T.groundY;
@@ -2139,16 +2325,53 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
       c.fillStyle = "rgba(255,240,210," + (F.flash * (REDUCED ? 0.15 : 0.55)).toFixed(3) + ")";
       c.fillRect(0, 0, W, H);
     }
-    // drift indicator (top center)
+    /* v6 item 5: predicted touchdown marker (diamond) + dashed aim line */
+    const pred = (F.status === "flying" && F.v < 0) ? predictedLanding() : null;
+    if(pred){
+      const padScreenX2 = W/2 - F.x * 0.9;
+      const mxp = clamp(padScreenX2 + pred.x * 0.9, 18, W - 18);
+      const groundVisible = T.groundY < H + 40;
+      const myp = groundVisible ? T.groundY + 2 : H - 26;
+      const onPad = Math.abs(pred.x) <= PAD_HALF;
+      c.save();
+      c.strokeStyle = onPad ? "rgba(55,199,192,.75)" : "rgba(255,138,61,.8)";
+      c.lineWidth = 1.8; c.setLineDash([5, 5]);
+      c.beginPath(); c.moveTo(T.baseX, T.baseY); c.lineTo(mxp, myp); c.stroke();
+      c.setLineDash([]);
+      c.fillStyle = onPad ? "#37c7c0" : CFG.colors.accent;
+      c.beginPath();
+      c.moveTo(mxp, myp - 10); c.lineTo(mxp + 8, myp); c.lineTo(mxp, myp + 10); c.lineTo(mxp - 8, myp);
+      c.closePath(); c.fill();
+      c.strokeStyle = "rgba(8,20,36,.8)"; c.lineWidth = 1.4; c.stroke();
+      c.font = "800 10px system-ui,sans-serif"; c.textAlign = "center";
+      const lab = onPad ? "LAND ON PAD" : "LAND " + Math.round(Math.abs(pred.x)) + " m " + (pred.x > 0 ? "right" : "left");
+      const lw = c.measureText(lab).width + 12;
+      c.fillStyle = "rgba(8,20,36,.72)"; rr(c, clamp(mxp - lw/2, 4, W - lw - 4), myp - 34, lw, 17, 8); c.fill();
+      c.fillStyle = onPad ? "#7de8e2" : "#ffc59d";
+      c.fillText(lab, clamp(mxp, lw/2 + 4, W - lw/2 - 4), myp - 22);
+      c.restore();
+    }
+    // drift + wind + predicted-landing indicator (top center)
     if(F.status === "flying" || F.status === "paused"){
-      const bw = 110, bx = W/2 - bw/2, by = 58;
-      c.fillStyle = "rgba(8,20,36,.5)"; rr(c, bx-4, by-8, bw+8, 22, 9); c.fill();
-      c.fillStyle = "rgba(234,243,255,.45)"; c.font = "9px system-ui,sans-serif"; c.textAlign = "center";
-      c.fillText("DRIFT " + Math.round(F.x) + " m", W/2, by + 5);
-      const mx = W/2 + clamp(F.x, -PAD_HALF, PAD_HALF) / PAD_HALF * (bw/2 - 6);
+      const bw = 168, bx = W/2 - bw/2, by = 58;
+      c.fillStyle = "rgba(8,20,36,.55)"; rr(c, bx-4, by-8, bw+8, 30, 9); c.fill();
+      c.fillStyle = "rgba(234,243,255,.75)"; c.font = "800 9.5px system-ui,sans-serif"; c.textAlign = "center";
+      const wTxt = Math.abs(wNow) < 0.05 ? "WIND calm" : "WIND " + (wNow > 0 ? ">> " : "<< ") + Math.abs(wNow).toFixed(1);
+      c.fillText("DRIFT " + Math.round(F.x) + " m · " + wTxt, W/2, by + 4);
+      // pad band
+      c.fillStyle = "rgba(55,199,192,.35)";
+      c.fillRect(W/2 - (bw/2 - 6), by + 10, bw - 12, 4);
+      const mx = W/2 + clamp(F.x, -PAD_HALF * 2.4, PAD_HALF * 2.4) / (PAD_HALF * 2.4) * (bw/2 - 6);
       const ok = Math.abs(F.x) <= PAD_HALF;
       c.fillStyle = ok ? "#37c7c0" : CFG.colors.accent;
-      c.beginPath(); c.moveTo(mx, by + 14); c.lineTo(mx-4, by + 20); c.lineTo(mx+4, by + 20); c.closePath(); c.fill();
+      c.beginPath(); c.moveTo(mx, by + 8); c.lineTo(mx-4, by + 16); c.lineTo(mx+4, by + 16); c.closePath(); c.fill();
+      if(pred){
+        const px2 = W/2 + clamp(pred.x, -PAD_HALF * 2.4, PAD_HALF * 2.4) / (PAD_HALF * 2.4) * (bw/2 - 6);
+        c.fillStyle = Math.abs(pred.x) <= PAD_HALF ? "#37c7c0" : "#ffd23f";
+        c.beginPath();
+        c.moveTo(px2, by + 9); c.lineTo(px2 + 4.5, by + 14); c.lineTo(px2, by + 19); c.lineTo(px2 - 4.5, by + 14);
+        c.closePath(); c.fill();
+      }
     }
     // replay banner + progress
     if(replay){
@@ -2560,11 +2783,16 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
   });
   $("ffBtn").addEventListener("click", ()=>{
     if(!F) return;
-    F.ff = F.ff >= 4 ? 1 : F.ff * 2;
-    $("ffBtn").textContent = F.ff + "x";
-    $("ffBtn").classList.toggle("on", F.ff > 1);
+    /* v6: tap to take over from AUTO; cycle manual 1x/2x/4x, then back to AUTO */
+    if(!F.ffManual){ F.ffManual = true; F.ff = 1; toast("Manual speed 1x — tap again for 2x / 4x / AUTO"); }
+    else if(F.ff < 4){ F.ff *= 2; }
+    else { F.ffManual = false; F.ff = 1; toast("Auto fast-forward on"); }
+    updateHud();
     sfx("sfx_click", 0.35);
   });
+  $("fsBtn").addEventListener("click", ()=>{ toggleFullscreen(); sfx("sfx_click", 0.35); });
+  document.addEventListener("fullscreenchange", syncFsBtn);
+  document.addEventListener("webkitfullscreenchange", syncFsBtn);
   $("saveShareBtn").addEventListener("click", ()=>{
     let ok = false;
     try{
@@ -2593,6 +2821,7 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
     if(k === " " && F && state === "flying"){ doStage(); e.preventDefault(); return; }
     if((k === "c" || k === "C") && F && state === "flying"){ deployChute(); return; }
     if(k === "p" || k === "P"){ if(state === "flying" || state === "paused") togglePause(); return; }
+    if(k === "f" || k === "F"){ toggleFullscreen(); return; }
     if(k === "Enter"){
       if(state === "title") startBuild();
       else if(state === "build") launch();
@@ -2607,8 +2836,12 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
     if(e.key === "ArrowRight" && F && F.rcs === 1) F.rcs = 0;
   });
 
-  window.addEventListener("resize", ()=>{ setupCanvas(); fitLayout(); });
-  window.addEventListener("orientationchange", ()=>setTimeout(fitLayout, 80));
+  window.addEventListener("resize", ()=>{ fitKey = ""; setupCanvas(); fitLayout(); });
+  window.addEventListener("orientationchange", ()=>setTimeout(()=>{ fitKey = ""; fitLayout(); }, 80));
+  if(window.visualViewport) window.visualViewport.addEventListener("resize", ()=>{ fitKey = ""; fitLayout(); });
+  if(window.ResizeObserver){
+    try{ new ResizeObserver(()=>fitLayout()).observe($("stageWrap")); }catch(e){}
+  }
 
   /* ---------- boot & QA hooks ---------- */
   function boot(){
@@ -2646,7 +2879,7 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
         chute:F.chute, chuteRipped:F.chuteRipped, reviving:F.reviving, reviveUsed:F.reviveUsed,
         maxAlt:F.maxAlt, maxV:F.maxV, status:F.status, newly:(F.newly||[]).slice(), parts:F.parts.map(p=>p.id),
         drops:F.drops.length, debris:F.debris.length, sparks:F.sparks.length, smoke:F.smoke.length,
-        failType:F.failType, launchParts:F.launchParts, dailyWon:F.dailyWon, nearMiss:!!F.nearMiss, freezeUsed:!!F.freezeUsed, miniWon:(F.miniWon||[]).slice(), ff:F.ff||1, traj:F.traj?F.traj.length:0};
+        failType:F.failType, launchParts:F.launchParts, dailyWon:F.dailyWon, nearMiss:!!F.nearMiss, freezeUsed:!!F.freezeUsed, miniWon:(F.miniWon||[]).slice(), ff:F.ff||1, ffManual:!!F.ffManual, autoWarp:autoWarp(), chuteSafeV:chuteSafeV(), wind:windNow(), predX:(predictedLanding()||{}).x, grace:!!F.grace, traj:F.traj?F.traj.length:0};
     },
     get validate(){ return validate(); },
     get tut(){ return tut; },
@@ -2664,7 +2897,8 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
     dailyFor(offset){ const k = utcKeyOffset(offset|0), t = dailyTaskFor(k); return {id:t.id, date:k}; },
     get streak(){ return Object.assign({}, S.streak); },
     get mini(){ return Object.assign({}, S.mini); },
-    get eco(){ return {credits:S_eco.credits, tech:techList(), earned:S_eco.earned, spent:S_eco.spent}; },
+    get eco(){ return {credits:S_eco.credits, tech:techList(), earned:S_eco.earned, spent:S_eco.spent, graceUsed:!!S_eco.graceUsed}; },
+    get fullscreen(){ return isFullscreen(); }, toggleFullscreen,
     get techInfo(){ return TECH.map(n=>Object.assign({}, n, {done:techOn(n.id), can:canResearch(n.id)})); },
     openLab, doResearch, flightPay, techOn,
     qaGrantCredits(n){ S_eco.credits += Math.max(0, Math.round(n)||0); persistAll(); updateHud(); if(state === "build" && !$("ovLab").classList.contains("hidden")) openLab(); },
