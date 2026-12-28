@@ -32,7 +32,7 @@
   };
   window.__PT_ICON = ICON;
 
-  var HOTBAR = ["dirt", "cobble", "planks", "log", "sand", "torch", "door", "ladder"];
+  var HOTBAR = ["dirt", "cobble", "planks", "log", "sand", "torch", "door", "ladder", "bench", "furnace"];
 
   var html = [
     '<header id="topbar">',
@@ -47,8 +47,9 @@
     '  </div>',
     '</header>',
     '<div id="questBar"><span id="questTxt">Quest</span><span id="questProg"></span></div>',
-    '<main id="stageWrap"><canvas id="game"></canvas></main>',
+    '<main id="stageWrap"><canvas id="game"></canvas><div id="tutorHint" class="tutor hidden"></div></main>',
     '<footer id="bottombar">',
+    '  <div id="slotLabel" class="slotlabel">Dirt</div>',
     '  <div id="hotbar">' + HOTBAR.map(function (b) {
       return '<button class="slot" data-block="' + b + '"><i></i><b></b><em></em></button>';
     }).join("") + '</div>',
@@ -69,8 +70,10 @@
     '  <div class="card titlecard">',
     '    <h1>Pocket Terra</h1>',
     '    <p class="tag">A little island in your pocket.</p>',
+    '    <p id="titleSave" class="savebadge hidden"></p>',
     '    <button id="playBtn" class="primary">' + ICON.play + '<span>Play</span></button>',
     '    <p class="hint" id="titleHint">Dig, build, craft — survive your first night.</p>',
+    '    <p class="controls" id="titleControls">Move: A/D or the arrows · Mine: hold or tap a block · Jump: W / Space</p>',
     '  </div>',
     '</div>',
 
@@ -93,8 +96,10 @@
     '      <button id="goalsBtn">Island goals</button>',
     '      <button id="guideBtn">Field guide</button>',
     '      <button id="shareBtn">Share card</button>',
+    '      <button id="moreBtn" class="ghost hidden">More games ↗</button>',
     '      <button id="muteBtn">Sound: on</button>',
-    '      <button id="newWorldBtn">New island</button>',
+    '      <button id="newWorldBtn">New island (reset progress)</button>',
+    '      <p id="stubNote" class="stubnote hidden">Local build — ad buttons are simulated, no real ads.</p>',
     '    </div>',
     '    <div id="bannerSlot" class="bannerslot"></div>',
     '  </div>',
@@ -105,9 +110,10 @@
     '    <h2 id="rewardTitle">Chapter complete</h2>',
     '    <p id="rewardBody" class="stats"></p>',
     '    <div class="btnrow">',
-    '      <button id="doubleBtn" class="primary">Double reward <small>watch ad</small></button>',
-    '      <button id="rewardContinue">Continue</button>',
+    '      <button id="rewardContinue" class="primary">Continue</button>',
+    '      <button id="doubleBtn" class="secondary">Watch ad · double reward</button>',
     '    </div>',
+    '    <button id="rewardShare" class="linkbtn">Share card</button>',
     '  </div>',
     '</div>',
 
@@ -192,6 +198,21 @@ html,body{margin:0;padding:0;height:100%;background:#0b1020;color:#eef3ff;font-f
 .titlecard{text-align:center}
 .titlecard h1{margin:6px 0 2px;font-size:30px;color:#ffd27a;letter-spacing:1px}
 .tag{margin:0 0 14px;color:#a9c0ea}
+.savebadge{margin:0 0 10px;font-size:12px;color:#ffd27a;background:#101c36;border:1px solid #2f4570;border-radius:8px;padding:6px 10px;display:inline-block}
+.savebadge.hidden{display:none}
+.controls{margin:10px 0 0;font-size:11px;color:#8fa6d4;line-height:1.5}
+.slotlabel{text-align:center;font-size:11px;color:#ffd27a;letter-spacing:.2px;height:14px;line-height:14px}
+.slotlabel:empty{display:none}
+.slot.warn{border-color:#e0663f;box-shadow:0 0 0 1px #e0663f inset}
+.tutor{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);max-width:88%;padding:6px 12px;border-radius:10px;background:rgba(12,20,40,.92);border:1px solid #4a6ba8;color:#eaf1ff;font-size:12px;line-height:1.4;text-align:center;pointer-events:none;z-index:20}
+.tutor.hidden{display:none}
+.tutor b{color:#ffd27a}
+button.ghost{background:transparent;border-color:#2f4570;color:#9fb6e6}
+button.ghost.hidden{display:none}
+button.secondary{background:#1b2743;border-color:#3a4f7c;color:#dbe7ff;font-weight:600}
+.stubnote{margin:2px 0 0;font-size:10px;color:#7f93bb;line-height:1.4}
+.stubnote.hidden{display:none}
+.toast.action{cursor:pointer;pointer-events:auto;border-color:#5b86c9;background:rgba(22,38,70,.96)}
 .primary{background:#2f6fde;border-color:#5b8ff0;color:#fff;font-weight:700}
 button{font:inherit;color:inherit;background:#1d2b48;border:1px solid #33446b;border-radius:9px;padding:9px 14px;cursor:pointer}
 button small{opacity:.75;font-weight:400;font-size:11px}
@@ -246,7 +267,8 @@ button small{opacity:.75;font-weight:400;font-size:11px}
   #brand{display:none}
   #topbar{font-size:12px;gap:6px;padding:3px 6px;height:34px}
   #questBar{font-size:11px;padding:1px 8px}
-  .slot{width:30px;height:30px}
+  .slot{width:28px;height:30px}
+  #hotbar{gap:3px}
   .ctl{height:36px;min-width:38px;padding:0 6px}
   .ctl.wide span{display:none}
   #hudDepth{display:none}
@@ -335,7 +357,7 @@ button small{opacity:.75;font-weight:400;font-size:11px}
 
   /* ------------------------------------------------------------------ CFG */
   var CFG = {
-    version: "pt-v2",
+    version: "pt-v2.1",
     world: { w: 320, h: 112, tile: 16, bedrockY: 110 },
     time: { daySec: 300, nightSec: 120 },
     physics: { gravity: 26, move: 5.4, jump: 9.8, reach: 4, waterSlow: 0.7 },
@@ -351,7 +373,8 @@ button small{opacity:.75;font-weight:400;font-size:11px}
     },
     saveKeys: ["pt_version", "pt_seed", "pt_edits", "pt_inv", "pt_quests", "pt_daily", "pt_settings", "pt_stats"],
     shareUrl: "ap00llo.github.io/playloop-daily/games/pocket-terra.html",
-    hotbar: ["dirt", "cobble", "planks", "log", "sand", "torch", "door", "ladder"],
+    hubUrl: "https://ap00llo.github.io/playloop-daily/",
+    hotbar: ["dirt", "cobble", "planks", "log", "sand", "torch", "door", "ladder", "bench", "furnace"],
     startKit: { wood_axe: 1, wood_sword: 1 }
   };
   window.__PT_CFG = CFG;
@@ -424,20 +447,20 @@ button small{opacity:.75;font-weight:400;font-size:11px}
     { id: "planks", out: "planks", n: 4, in: { log: 1 } },
     { id: "stick", out: "stick", n: 4, in: { planks: 2 } },
     { id: "bench", out: "bench", n: 1, in: { planks: 4 } },
-    { id: "furnace", out: "furnace", n: 1, in: { cobble: 8 } },
-    { id: "torch", out: "torch", n: 4, in: { stick: 1, coal: 1 } },
-    { id: "ladder", out: "ladder", n: 3, in: { stick: 7 } },
-    { id: "door", out: "door", n: 1, in: { planks: 6 } },
-    { id: "wood_pick", out: "wood_pick", n: 1, in: { planks: 3, stick: 2 } },
-    { id: "wood_axe", out: "wood_axe", n: 1, in: { planks: 3, stick: 2 } },
-    { id: "wood_sword", out: "wood_sword", n: 1, in: { planks: 2, stick: 1 } },
-    { id: "stone_pick", out: "stone_pick", n: 1, in: { cobble: 3, stick: 2 } },
-    { id: "stone_axe", out: "stone_axe", n: 1, in: { cobble: 3, stick: 2 } },
-    { id: "stone_sword", out: "stone_sword", n: 1, in: { cobble: 2, stick: 1 } },
-    { id: "iron_pick", out: "iron_pick", n: 1, in: { iron_ingot: 3, stick: 2 } },
-    { id: "iron_axe", out: "iron_axe", n: 1, in: { iron_ingot: 3, stick: 2 } },
-    { id: "iron_sword", out: "iron_sword", n: 1, in: { iron_ingot: 2, stick: 1 } },
-    { id: "tnt", out: "tnt", n: 2, in: { sand: 4, coal: 1 } }
+    { id: "furnace", out: "furnace", n: 1, in: { cobble: 8 }, station: "bench" },
+    { id: "torch", out: "torch", n: 4, in: { stick: 1, coal: 1 }, station: "bench" },
+    { id: "ladder", out: "ladder", n: 3, in: { stick: 7 }, station: "bench" },
+    { id: "door", out: "door", n: 1, in: { planks: 6 }, station: "bench" },
+    { id: "wood_pick", out: "wood_pick", n: 1, in: { planks: 3, stick: 2 }, station: "bench" },
+    { id: "wood_axe", out: "wood_axe", n: 1, in: { planks: 3, stick: 2 }, station: "bench" },
+    { id: "wood_sword", out: "wood_sword", n: 1, in: { planks: 2, stick: 1 }, station: "bench" },
+    { id: "stone_pick", out: "stone_pick", n: 1, in: { cobble: 3, stick: 2 }, station: "bench" },
+    { id: "stone_axe", out: "stone_axe", n: 1, in: { cobble: 3, stick: 2 }, station: "bench" },
+    { id: "stone_sword", out: "stone_sword", n: 1, in: { cobble: 2, stick: 1 }, station: "bench" },
+    { id: "iron_pick", out: "iron_pick", n: 1, in: { iron_ingot: 3, stick: 2 }, station: "bench" },
+    { id: "iron_axe", out: "iron_axe", n: 1, in: { iron_ingot: 3, stick: 2 }, station: "bench" },
+    { id: "iron_sword", out: "iron_sword", n: 1, in: { iron_ingot: 2, stick: 1 }, station: "bench" },
+    { id: "tnt", out: "tnt", n: 2, in: { sand: 4, coal: 1 }, station: "bench" }
   ];
   var SMELTS = [
     { id: "iron_ingot", out: "iron_ingot", n: 1, in: { iron_ore: 1, coal: 1 } },
@@ -446,8 +469,8 @@ button small{opacity:.75;font-weight:400;font-size:11px}
   ];
 
   var QUESTS = [
-    { n: 1, text: "Chop 3 logs", prog: function (s) { return [Math.min(s.logs, 3), 3]; }, check: function (s) { return s.logs >= 3; }, reward: { planks: 4 } },
-    { n: 2, text: "Craft a workbench and a wood pickaxe", prog: function (s) { return [(s.crafted.bench ? 1 : 0) + (s.crafted.wood_pick ? 1 : 0), 2]; }, check: function (s) { return (s.crafted.bench || 0) >= 1 && (s.crafted.wood_pick || 0) >= 1; }, reward: { torch: 2 } },
+    { n: 1, text: "Chop 3 logs — hold or tap a trunk", prog: function (s) { return [Math.min(s.logs, 3), 3]; }, check: function (s) { return s.logs >= 3; }, reward: { planks: 4 } },
+    { n: 2, text: "Place a workbench, then craft a wood pickaxe", prog: function (s) { return [(s.crafted.bench ? 1 : 0) + (s.crafted.wood_pick ? 1 : 0), 2]; }, check: function (s) { return (s.crafted.bench || 0) >= 1 && (s.crafted.wood_pick || 0) >= 1; }, reward: { torch: 2 } },
     { n: 3, text: "Mine 8 cobble and craft a stone pickaxe", prog: function (s) { return [Math.min(s.cobble, 8), 8]; }, check: function (s) { return s.cobble >= 8 && (s.crafted.stone_pick || 0) >= 1; }, reward: { planks: 6 } },
     { n: 4, text: "Build a shelter: 12 blocks, 1 door, 1 torch", prog: function (s) { return [Math.min(s.placed, 12), 12]; }, check: function (s) { return s.placed >= 12 && s.placedDoor >= 1 && s.placedTorch >= 1; }, reward: { apple: 2 } },
     { n: 5, text: "Survive the first night", prog: function (s) { return [Math.min(s.survivedNights, 1), 1]; }, check: function (s) { return s.survivedNights >= 1; }, reward: { cooked_meat: 1 } },
@@ -549,7 +572,7 @@ button small{opacity:.75;font-weight:400;font-size:11px}
     selectedSlot: 0, inv: {}, quests: { chapter: 1, done: [] },
     stats: { logs: 0, cobble: 0, coal: 0, crystal: 0, placed: 0, placedDoor: 0, placedTorch: 0, maxDepth: 0, days: 1, survivedNights: 0, crafted: {}, smelted: {}, kills: 0, eaten: 0, oreMined: 0, placedToday: 0, brokenToday: 0, nightsToday: 0, blocksPlacedTotal: 0 },
     daily: { date: "", id: "", progress: 0, done: false, rerolled: false },
-    settings: { muted: false }
+    settings: { muted: false }, hasSave: false, shareFrom: ""
   };
   var adsLog = window.__ptAdsLog = window.__ptAdsLog || [];
   var adapter = window.__PTAdapter;
@@ -561,7 +584,14 @@ button small{opacity:.75;font-weight:400;font-size:11px}
   var keys = { left: false, right: false, jump: false };
   var saveTimer = null;
   var nightSpawnT = 0, daySpawnT = 0;
-  var nightWarned = false, dailyCheckT = 0;
+  var nightWarned = false, dailyCheckT = 0, duskWarned60 = false;
+  var lastTipId = null, slot8WasTnt = false;
+  var USE = {
+    dirt: "Build and fill blocks", cobble: "Build and fill blocks", planks: "Build and fill blocks", log: "Build and fill blocks",
+    sand: "Falls when nothing is under it", torch: "Lights the dark", door: "Closes off a shelter", ladder: "Climb up and down",
+    bench: "Place it to craft tools and stations", furnace: "Place it to smelt ore and food",
+    tnt: "Tap a placed charge to light its 2 s fuse"
+  };
   var lastPhase = "day";
 
   /* ----------------------------------------------------------- world gen */
@@ -604,8 +634,8 @@ button small{opacity:.75;font-weight:400;font-size:11px}
       if (rnd() < 0.16) {
         lastTree = tx;
         var th = 3 + Math.floor(rnd() * 3);
-        var ty = surf[tx] - 1;
-        for (var i = 1; i <= th; i++) if (ty - i > 1) tiles[(ty - i) * W + tx] = B.LOG;
+        var ty = surf[tx] - 1;   // first air cell above the grass: the trunk starts here, no gap
+        for (var i = 0; i < th; i++) if (ty - i > 1) tiles[(ty - i) * W + tx] = B.LOG;
         var cy = ty - th - 1;
         for (var ly = -2; ly <= 1; ly++) {
           for (var lx = -2; lx <= 2; lx++) {
@@ -720,12 +750,16 @@ button small{opacity:.75;font-weight:400;font-size:11px}
 
   /* ---------------------------------------------------------------- toast */
   var toastLast = 0;
-  function toast(msg, ms) {
+  function toast(msg, ms, onClick) {
     var wrap = $("toastWrap");
     if (!wrap) return;
     var el = document.createElement("div");
     el.className = "toast";
     el.textContent = msg;
+    if (onClick) {
+      el.className = "toast action";
+      el.addEventListener("click", function () { onClick(); if (el.parentNode) el.parentNode.removeChild(el); });
+    }
     wrap.appendChild(el);
     while (wrap.children.length > 3) wrap.removeChild(wrap.firstChild);
     setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, ms || 2200);
@@ -759,7 +793,7 @@ button small{opacity:.75;font-weight:400;font-size:11px}
       logs: 0, cobble: 0, coal: 0, crystal: 0, placed: 0, placedDoor: 0, placedTorch: 0, maxDepth: 0, days: 1,
       survivedNights: 0, crafted: {}, smelted: {}, kills: 0, eaten: 0, oreMined: 0, placedToday: 0,
       brokenToday: 0, nightsToday: 0, blocksPlacedTotal: 0,
-      blocksBroken: 0, smeltedTotal: 0, tntBlasted: 0, guide: {}, guideRewards: {}, goalsDone: []
+      blocksBroken: 0, smeltedTotal: 0, tntBlasted: 0, guide: {}, guideRewards: {}, goalsDone: [], tipsDone: {}
     };
   }
 
@@ -778,6 +812,7 @@ button small{opacity:.75;font-weight:400;font-size:11px}
     particles = [];
     player.x = world.spawn.x; player.y = world.spawn.y; player.vx = 0; player.vy = 0; player.dig = null;
     state.unlockedFree = false;
+    lastTipId = null; slot8WasTnt = false; duskWarned60 = false; nightWarned = false;
   }
 
   /* ------------------------------------------------------------- daily task */
@@ -949,7 +984,7 @@ button small{opacity:.75;font-weight:400;font-size:11px}
   function explode(x, y) {
     var R = CFG.tnt.radius;
     setTile(x, y, 0);
-    var n = 0;
+    var n = 0, blown = [[x, y]], logs = [];
     for (var dy = -3; dy <= 3; dy++) {
       for (var dx = -3; dx <= 3; dx++) {
         if (dx * dx + dy * dy > R * R) continue;
@@ -964,6 +999,8 @@ button small{opacity:.75;font-weight:400;font-size:11px}
           continue;
         }
         setTile(tx, ty, 0);
+        blown.push([tx, ty]);
+        if (id === B.LOG) logs.push([tx, ty]);
         noteGuide("block", b.key);
         state.stats.blocksBroken++;
         state.stats.brokenToday++;
@@ -977,6 +1014,14 @@ button small{opacity:.75;font-weight:400;font-size:11px}
         n++;
       }
     }
+    // T4: canopies that lost their trunk come down; sand falls into the crater
+    for (var li = 0; li < logs.length; li++) {
+      for (var ldx = -1; ldx <= 1; ldx++) {
+        pruneLeaves(logs[li][0] + ldx, logs[li][1] - 1);
+        pruneLeaves(logs[li][0] + ldx, logs[li][1] + 1);
+      }
+    }
+    for (var bi = 0; bi < blown.length; bi++) settleSand(blown[bi][0], blown[bi][1]);
     // hurt mobs and the player
     for (var mi = mobs.length - 1; mi >= 0; mi--) {
       var m = mobs[mi];
@@ -1053,7 +1098,7 @@ button small{opacity:.75;font-weight:400;font-size:11px}
     var hp = $("hpNum");
     if (hp) hp.textContent = String(Math.max(0, Math.round(state.hp)));
     var dd = $("hudDepth");
-    if (dd) dd.textContent = depthNow() + "m";
+    if (dd) { var dp = depthNow(); dd.textContent = dp > 0 ? ("Depth " + dp + "m") : "Surface"; dd.classList.toggle("under", dp > 0); }
     var mb = $("muteBtn");
     if (mb) mb.textContent = "Sound: " + (state.settings.muted ? "off" : "on");
     var sb = $("soundBtn");
@@ -1064,10 +1109,24 @@ button small{opacity:.75;font-weight:400;font-size:11px}
       var n = invCount(key);
       slots[i].classList.toggle("sel", state.selectedSlot === i);
       slots[i].classList.toggle("zero", n <= 0);
+      slots[i].classList.toggle("warn", key === "tnt");
       var em = slots[i].querySelector("em");
       if (em) em.textContent = n > 0 ? n : "";
       var ic = slots[i].querySelector("i");
       if (ic && ITEM[key] && ITEM[key].block != null) ic.style.background = BLOCK[ITEM[key].block].color;
+      var nm = ITEM[key] ? ITEM[key].name : key;
+      slots[i].title = nm + " ×" + n + (USE[key] ? " — " + USE[key] : "");
+      slots[i].setAttribute("aria-label", nm);
+    }
+    var slb = $("slotLabel");
+    if (slb) {
+      var sk = slotKey(state.selectedSlot);
+      slb.textContent = (ITEM[sk] ? ITEM[sk].name : sk) + (invCount(sk) > 0 ? " ×" + invCount(sk) : " — empty");
+    }
+    var hasTnt = invCount("tnt") > 0;
+    if (hasTnt !== slot8WasTnt) {
+      slot8WasTnt = hasTnt;
+      if (hasTnt && !state.titleOpen) toast("Slot 8 is now TNT — tap a placed charge to light a 2 s fuse", 3200);
     }
     var dbtn = $("dailyBtn");
     if (dbtn) {
@@ -1090,6 +1149,36 @@ button small{opacity:.75;font-weight:400;font-size:11px}
     if (fbtn) fbtn.innerHTML = "Field guide " + guideCount() + "/" + guideTotal();
     var sl = $("streakLine");
     if (sl) sl.textContent = "Daily streak ×" + dailyStreak() + (state.daily.done ? " · today done" : " · today open");
+    updateTutor();
+  }
+  /* V2.1: contextual one-time tips so a player who never read a manual knows the next verb. */
+  function tutorTip() {
+    var st = state.stats || {};
+    if (state.quests.chapter === 1 && !(st.logs >= 1)) return { id: "chop", text: "Hold or tap a <b>tree trunk</b> to chop it — the ring shows your progress." };
+    if (state.quests.chapter === 2) {
+      if (!(st.crafted && st.crafted.bench)) return { id: "bench", text: "Open <b>Recipes</b> and craft a workbench (4 planks)." };
+      if (!hasBenchAccess()) return { id: "placebench", text: "Select the <b>Workbench</b> slot and tap the ground to place it." };
+      if (!(st.crafted && st.crafted.wood_pick)) return { id: "pick", text: "Stand next to your workbench and craft a <b>wood pickaxe</b>." };
+    }
+    if (state.quests.chapter === 3 && !(st.cobble >= 1)) return { id: "mine", text: "Hold or tap <b>stone</b> with your pickaxe to mine cobble." };
+    if (state.quests.chapter === 4 && !(st.placedTorch >= 1)) return { id: "shelter", text: "Shelter: place 12 blocks, a door and a torch before dark." };
+    if (state.quests.chapter === 6 && (st.crafted && st.crafted.furnace) && !hasFurnaceAccess()) return { id: "placefurnace", text: "Select the <b>Furnace</b> slot, place it, then smelt iron ore in Recipes." };
+    return null;
+  }
+  function updateTutor() {
+    var t = tutorTip();
+    var done = (state.stats && state.stats.tipsDone) || {};
+    if (t && done[t.id]) t = null;
+    if (lastTipId && (!t || t.id !== lastTipId)) {
+      if (state.stats && !state.stats.tipsDone) state.stats.tipsDone = {};
+      if (state.stats) state.stats.tipsDone[lastTipId] = 1;
+    }
+    lastTipId = t ? t.id : null;
+    var el = $("tutorHint");
+    if (!el) return;
+    if (!t) { el.classList.add("hidden"); el.innerHTML = ""; return; }
+    el.classList.remove("hidden");
+    el.innerHTML = t.text;
   }
   function depthNow() {
     var xi = clamp(Math.floor(player.x), 0, W - 1);
@@ -1128,7 +1217,7 @@ button small{opacity:.75;font-weight:400;font-size:11px}
     // clear gloom
     for (var i = mobs.length - 1; i >= 0; i--) if (mobs[i].type === "gloom") { spawnBurst(mobs[i].x, mobs[i].y, 6); mobs.splice(i, 1); }
     sound.play("sfx_dawn");
-    toast("You survived the night!", 2400);
+    toast("You survived the night! Tap to share your island", 3600, function () { openPanel("share"); });
     evaluateQuests();
     evaluateGoals();
     scheduleSave();
@@ -1185,10 +1274,13 @@ button small{opacity:.75;font-weight:400;font-size:11px}
     player.swingT = 0.22;
     var tier = bestTier("sword");
     var dmg = tier > 0 ? CFG.sword[tier === 3 ? "iron" : tier === 2 ? "stone" : "wood"] : 1;
-    var hit = null, best = 3.2;
+    var hit = null, best = 2.6;
     for (var i = 0; i < mobs.length; i++) {
-      var d = Math.hypot(mobs[i].x - player.x, mobs[i].y - (player.y - 0.9));
-      if (d < best) { best = d; hit = i; }
+      var mdx = mobs[i].x - player.x, mdy = mobs[i].y - (player.y - 0.9);
+      if (Math.abs(mdy) > 1.9) continue;
+      var d = Math.hypot(mdx, mdy);
+      // T1: swing hits what you face; only a creature overlapping you is hit from behind
+      if (d < best && (mdx * player.face >= -0.45 || d < 1.0)) { best = d; hit = i; }
     }
     if (hit != null) {
       var m = mobs[hit];
@@ -1315,12 +1407,59 @@ button small{opacity:.75;font-weight:400;font-size:11px}
     if (b.tool === "axe") return "Need an Axe";
     return "";
   }
+  /* T4: leaves left without a trunk fall away — no floating canopies after felling a tree. */
+  function pruneLeaves(sx, sy) {
+    var comp = [], seen = {}, keep = false, stack = [[sx, sy]];
+    while (stack.length) {
+      var p = stack.pop(), px = p[0], py = p[1], k = px + "," + py;
+      if (seen[k]) continue;
+      if (getTile(px, py) !== B.LEAVES) continue;
+      seen[k] = 1; comp.push([px, py]);
+      if (comp.length > 120) { keep = true; break; }
+      for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) {
+        if (!dx && !dy) continue;
+        var nx = px + dx, ny = py + dy, nid = getTile(nx, ny);
+        if (nid === B.LOG) keep = true;
+        else if (nid === B.LEAVES) stack.push([nx, ny]);
+      }
+    }
+    if (keep) return 0;
+    var apples = 0;
+    for (var i = 0; i < comp.length; i++) {
+      var cx = comp[i][0], cy2 = comp[i][1];
+      setTile(cx, cy2, 0);
+      state.stats.blocksBroken++;
+      noteGuide("block", "leaves");
+      if (apples < 2 && Math.random() < 0.12) { invAdd("apple", 1); apples++; }
+      spawnBurst(cx + 0.5, cy2 + 0.5, 2, "#3f9247");
+    }
+    return comp.length;
+  }
+  /* T4: sand drops into a fresh hole (dug or blown) instead of hanging in the air. */
+  function settleSand(x, y) {
+    for (var yy = y; yy >= Math.max(0, y - 14); yy--) {
+      if (getTile(x, yy) !== B.SAND) continue;
+      var ty2 = yy;
+      while (ty2 + 1 < H && getTile(x, ty2 + 1) === 0) ty2++;
+      if (ty2 !== yy) { setTile(x, yy, 0); setTile(x, ty2, B.SAND); }
+    }
+  }
+
   function breakBlock(x, y, silent) {
     var id = getTile(x, y);
     if (!id || id === B.BEDROCK) return false;
     setTile(x, y, 0);
     var b = BLOCK[id];
     var drop = b.drop;
+    if (id === B.LOG) {
+      // T4: once the trunk is gone the canopy comes down too
+      for (var pd = -1; pd <= 1; pd++) {
+        pruneLeaves(x + pd, y - 1);
+        pruneLeaves(x + pd, y);
+        pruneLeaves(x + pd, y + 1);
+      }
+    }
+    settleSand(x, y);   // any hole lets sand above drop into it
     if (id === B.LEAVES) {
       if (Math.random() < 0.25) { invAdd("apple", 1); toast("Apple fell from the leaves"); }
     } else if (drop) {
@@ -1369,6 +1508,7 @@ button small{opacity:.75;font-weight:400;font-size:11px}
       sound.play("sfx_place", 0.45);
       spawnBurst(x + 0.5, y + 0.5, 4, BLOCK[id].color);
     }
+    if (id === B.SAND) settleSand(x, y);
     evaluateQuests();
     evaluateGoals();
     updateHud();
@@ -1389,18 +1529,26 @@ button small{opacity:.75;font-weight:400;font-size:11px}
     }
     return parts.join(", ");
   }
-  function hasFurnaceAccess() {
-    if (invCount("furnace") > 0) return true;
+  /* T5: workbench / furnace must be placed within 6 tiles — stations are not carried in the pack. */
+  function hasStationAccess(id) {
     var px = Math.floor(player.x), py = Math.floor(player.y);
-    for (var y = py - 6; y <= py + 6; y++) for (var x = px - 6; x <= px + 6; x++) if (getTile(x, y) === B.FURNACE) return true;
+    for (var y = py - 6; y <= py + 6; y++) for (var x = px - 6; x <= px + 6; x++) if (getTile(x, y) === id) return true;
     return false;
+  }
+  function hasFurnaceAccess() { return hasStationAccess(B.FURNACE); }
+  function hasBenchAccess() { return hasStationAccess(B.BENCH); }
+  function stationMissing(rec, isSmelt) {
+    if (isSmelt) return hasFurnaceAccess() ? "" : "Place a furnace nearby";
+    if (rec.station === "bench") return hasBenchAccess() ? "" : "Place a workbench nearby";
+    return "";
   }
   function craft(id) {
     var rec = null, isSmelt = false;
     for (var i = 0; i < RECIPES.length; i++) if (RECIPES[i].id === id) rec = RECIPES[i];
     if (!rec) { for (var j = 0; j < SMELTS.length; j++) if (SMELTS[j].id === id) { rec = SMELTS[j]; isSmelt = true; } }
     if (!rec) return false;
-    if (isSmelt && !hasFurnaceAccess()) { toast("Need a furnace to smelt"); return false; }
+    var sm = stationMissing(rec, isSmelt);
+    if (sm) { toast(sm + " to craft this"); return false; }
     if (!canCraft(rec)) { toast("Not enough materials: " + missingText(rec)); return false; }
     for (var k in rec.in) invTake(k, rec.in[k]);
     invAdd(rec.out, rec.n);
@@ -1416,18 +1564,34 @@ button small{opacity:.75;font-weight:400;font-size:11px}
     scheduleSave();
     return true;
   }
+  /* QA / test helper: put a station next to the player (never used by gameplay). */
+  function ensureStation(key) {
+    var id = KEY2ID[key];
+    if (!id) return false;
+    if (hasStationAccess(id)) return true;
+    var px = Math.floor(player.x), py = Math.floor(player.y);
+    var spots = [[2, 0], [-2, 0], [3, 0], [-3, 0], [2, -1], [-2, -1], [3, -1], [-3, -1], [2, 1], [-2, 1]];
+    for (var i = 0; i < spots.length; i++) {
+      var x = px + spots[i][0], y = py + spots[i][1];
+      if (x < 1 || x >= W - 1 || y < 1 || y >= H - 1) continue;
+      if (getTile(x, y) !== 0) continue;
+      setTile(x, y, id); scheduleSave(); return true;
+    }
+    return false;
+  }
   function renderCraft() {
     var list = $("craftList");
     if (!list) return;
     var rows = [];
     function row(rec, smelt) {
-      var ok = canCraft(rec) && (!smelt || hasFurnaceAccess());
+      var sm = stationMissing(rec, smelt);
+      var ok = !sm && canCraft(rec);
       var need = [];
       for (var k in rec.in) need.push(rec.in[k] + "× " + (ITEM[k] ? ITEM[k].name : k));
       rows.push('<div class="craftrow ' + (ok ? "ok" : "no") + '" data-id="' + rec.id + '">' +
         '<span class="cname">' + (ITEM[rec.out] ? ITEM[rec.out].name : rec.out) + (rec.n > 1 ? " ×" + rec.n : "") + "</span>" +
         '<span class="cneed">' + need.join(" + ") + "</span>" +
-        (ok ? "" : '<span class="cmiss">' + (smelt && !hasFurnaceAccess() ? "Need furnace" : "Need " + missingText(rec)) + "</span>") +
+        (ok ? "" : '<span class="cmiss">' + (sm ? sm : "Need " + missingText(rec)) + "</span>") +
         '<button data-craft="' + rec.id + '"' + (ok ? "" : " disabled") + ">" + (smelt ? "Smelt" : "Craft") + "</button></div>");
     }
     for (var i = 0; i < RECIPES.length; i++) row(RECIPES[i], false);
@@ -1444,6 +1608,7 @@ button small{opacity:.75;font-weight:400;font-size:11px}
     }
     state.panel = name;
     state.paused = !!name;
+    if (player.dig) player.dig = null;
     if (name === "craft") renderCraft();
     if (name === "menu") { updateHud(); showBanner("menu"); }
     if (name === "share") renderShare();
@@ -1503,6 +1668,25 @@ button small{opacity:.75;font-weight:400;font-size:11px}
     sound.play("sfx_click", 0.3);
   }
 
+  /* --------------------------------------------------- V2.1: title screen */
+  function updateTitle() {
+    var has = !!state.hasSave;
+    var btn = $("playBtn");
+    if (btn) { var sp = btn.querySelector("span"); if (sp) sp.textContent = has ? "Continue" : "Play"; }
+    var sv = $("titleSave");
+    if (sv) {
+      sv.classList.toggle("hidden", !has);
+      if (has) {
+        var ch = state.quests.chapter > 8 ? "all 8 done" : ("Chapter " + state.quests.chapter);
+        sv.textContent = ch + " · Day " + state.stats.days + " · " + (state.stats.blocksPlacedTotal || 0) + " blocks placed";
+      }
+    }
+    var hub = $("moreBtn");
+    if (hub) { if (CFG.hubUrl) hub.classList.remove("hidden"); else hub.classList.add("hidden"); }
+    var sn = $("stubNote");
+    if (sn) sn.classList.toggle("hidden", adapter.name !== "stub");
+  }
+
   /* --------------------------------------------------------- chapter reward */
   function openReward(q) {
     var rw = [];
@@ -1510,9 +1694,15 @@ button small{opacity:.75;font-weight:400;font-size:11px}
     var rt = $("rewardTitle"), rb = $("rewardBody");
     if (rt) rt.textContent = "Chapter " + q.n + " complete";
     if (rb) rb.textContent = rw.join(", ") + (state.quests.chapter <= 8 ? " · Next: " + QUESTS[state.quests.chapter - 1].text : " · Free build + daily tasks unlocked!");
-    var db = $("doubleBtn");
-    if (db) { db.disabled = false; db.innerHTML = "Double reward <small>watch ad</small>"; }
     state.lastReward = q.reward;
+    var db = $("doubleBtn");
+    if (db) {
+      db.disabled = true;   // T3: 0.5 s mis-tap guard, Continue is the primary action
+      db.innerHTML = "Watch ad · double reward (" + rw.join(", ") + ")";
+      setTimeout(function () {
+        if (state.panel === "reward" && state.lastReward === q.reward) db.disabled = false;
+      }, 500);
+    }
     openPanel("reward");
   }
   function doubleReward() {
@@ -1800,6 +1990,30 @@ button small{opacity:.75;font-weight:400;font-size:11px}
         // progress bar above the block
         ctx.fillStyle = "rgba(0,0,0,.45)"; ctx.fillRect(ddx, ddy - ts * 0.22, ts, ts * 0.13);
         ctx.fillStyle = "#ffd27a"; ctx.fillRect(ddx, ddy - ts * 0.22, ts * frac, ts * 0.13);
+        // T1: ring around the block — "keep going" is visibly working
+        var rgx = ddx + ts / 2, rgy = ddy + ts / 2, rgr = ts * 0.66;
+        ctx.strokeStyle = "rgba(255,255,255,.2)"; ctx.lineWidth = Math.max(2, ts * 0.08);
+        ctx.beginPath(); ctx.arc(rgx, rgy, rgr, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = "#ffd27a";
+        ctx.beginPath(); ctx.arc(rgx, rgy, rgr, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac); ctx.stroke();
+      }
+    }
+    // V2.1: while the chop tip is up, pulse a ring around the nearest trunk
+    if (lastTipId === "chop") {
+      var bl = null, bd = 1e9, pxi = Math.floor(player.x), pyi = Math.floor(player.y);
+      for (var ly4 = Math.max(0, pyi - 9); ly4 <= Math.min(H - 1, pyi + 4); ly4++) {
+        for (var lx4 = Math.max(0, pxi - 15); lx4 <= Math.min(W - 1, pxi + 15); lx4++) {
+          if (world.tiles[ly4 * W + lx4] !== B.LOG) continue;
+          var dd4 = Math.abs(lx4 + 0.5 - player.x) + Math.abs(ly4 + 0.5 - (player.y - 0.9));
+          if (dd4 < bd) { bd = dd4; bl = [lx4, ly4]; }
+        }
+      }
+      if (bl) {
+        var tx4 = (bl[0] - camX) * ts + ts / 2, ty4 = (bl[1] - camY) * ts + ts / 2;
+        var pl4 = 0.5 + 0.5 * Math.sin(state.time * 5);
+        ctx.strokeStyle = "rgba(255,210,122," + (0.4 + 0.5 * pl4).toFixed(2) + ")";
+        ctx.lineWidth = Math.max(2, ts * 0.07);
+        ctx.beginPath(); ctx.arc(tx4, ty4, ts * (0.62 + 0.14 * pl4), 0, Math.PI * 2); ctx.stroke();
       }
     }
     // mobs
@@ -1927,8 +2141,9 @@ button small{opacity:.75;font-weight:400;font-size:11px}
     // V2: dusk warning one line, no popup
     if (pi.phase === "day") {
       var left = CFG.time.daySec - pi.ct;
+      if (left <= 60 && state.day === 1 && !duskWarned60) { duskWarned60 = true; toast("Dusk in 60 seconds — place torches and a door, then get under a roof.", 3400); }
       if (left <= 30 && !nightWarned) { nightWarned = true; toast("Night falls in 30 seconds — get under a roof or light a torch.", 3200); }
-      if (left > 60) nightWarned = false;
+      if (left > 70) { nightWarned = false; duskWarned60 = false; }
     } else if (nightWarned) nightWarned = false;
     // V2: roll the daily task over if the UTC date changes while playing
     if (state.time - dailyCheckT > 4) {
@@ -1944,7 +2159,6 @@ button small{opacity:.75;font-weight:400;font-size:11px}
     var mv = 0;
     if (keys.left) mv -= 1;
     if (keys.right) mv += 1;
-    if (player.dig) mv = 0;
     if (mv !== 0) player.face = mv;
     player.vx = mv * speed;
     // ladder?
@@ -1985,11 +2199,11 @@ button small{opacity:.75;font-weight:400;font-size:11px}
     if (player.hurtT > 0) player.hurtT -= dt;
     if (player.swingT > 0) player.swingT -= dt;
 
-    // digging progress
+    // digging progress (T1: moving cancels it, otherwise it runs to completion)
     if (player.dig) {
       var d = player.dig;
       var idNow = getTile(d.x, d.y);
-      if (!idNow || idNow === B.BEDROCK) { player.dig = null; }
+      if (!idNow || idNow === B.BEDROCK || keys.left || keys.right || keys.jump) { player.dig = null; }
       else {
         d.p += dt;
         if (d.p >= d.total) {
@@ -2044,64 +2258,65 @@ button small{opacity:.75;font-weight:400;font-size:11px}
     if (state.panel || state.dead || state.titleOpen) return;
     canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
     var c = cellFromEvent(e);
-    pointer.down = true; pointer.cell = c; pointer.sx = c.sx; pointer.sy = c.sy; pointer.t = performance.now(); pointer.moved = 0;
-    // click a mob -> swing
-    var ts = view.tile;
-    for (var i = 0; i < mobs.length; i++) {
-      var mx = (mobs[i].x - view.camX) * ts, my = (mobs[i].y - 0.5 - view.camY) * ts;
-      if (Math.hypot(c.sx - mx, c.sy - my) < ts * 0.7) { swing(); pointer.down = false; return; }
-    }
+    pointer.down = true; pointer.cell = c; pointer.sx = c.sx; pointer.sy = c.sy;
+    pointer.t = performance.now(); pointer.moved = 0; pointer.startedDig = false;
     var id = getTile(c.x, c.y);
-    pointer.startedDig = id !== 0;
+    var ts = view.tile;
+    if (!id) {
+      // tapping a creature (empty cell) swings the sword
+      for (var i = 0; i < mobs.length; i++) {
+        var mx = (mobs[i].x - view.camX) * ts, my = (mobs[i].y - 0.5 - view.camY) * ts;
+        if (Math.hypot(c.sx - mx, c.sy - my) < ts * 0.7) { swing(); pointer.down = false; return; }
+      }
+      return;
+    }
     if (id === B.TNT) {
       if (Math.abs(c.x + 0.5 - player.x) <= CFG.physics.reach && Math.abs(c.y + 0.5 - (player.y - 0.9)) <= CFG.physics.reach) ignite(c.x, c.y);
       else toast("Too far — move closer (reach 4)");
       pointer.down = false;
       return;
     }
-    if (id) {
-      // start digging if within reach
-      if (Math.abs(c.x + 0.5 - player.x) <= CFG.physics.reach && Math.abs(c.y + 0.5 - (player.y - 0.9)) <= CFG.physics.reach) {
-        if (!canDig(id)) {
-          toast(needText(id));
-          pointer.down = false;
-          return;
-        }
-        var total = digBlockTime(id);
-        if (total === Infinity) { pointer.down = false; return; }
-        player.dig = { x: c.x, y: c.y, p: 0, total: total };
-        sound.play("sfx_dig", 0.25);
-      } else {
-        toast("Too far — move closer (reach 4)");
-        pointer.down = false;
-      }
+    // T1: a block under the finger always wins over a creature behind it
+    if (Math.abs(c.x + 0.5 - player.x) > CFG.physics.reach || Math.abs(c.y + 0.5 - (player.y - 0.9)) > CFG.physics.reach) {
+      toast("Too far — move closer (reach 4)");
+      pointer.down = false;
+      return;
     }
+    if (!canDig(id)) {
+      toast(needText(id));
+      pointer.down = false;
+      return;
+    }
+    var total = digBlockTime(id);
+    if (!isFinite(total)) { pointer.down = false; return; }
+    // T1: one press starts the dig and it finishes by itself — hold or tap both work
+    player.dig = { x: c.x, y: c.y, p: 0, total: total };
+    pointer.startedDig = true;
+    sound.play("sfx_dig", 0.25);
   }
   function onPointerMove(e) {
     if (!canvas) return;
     var c = cellFromEvent(e);
     if (pointer.down) {
       pointer.moved += Math.abs(c.sx - pointer.sx) + Math.abs(c.sy - pointer.sy);
-      if (pointer.moved > 28) { pointer.down = false; if (player.dig) player.dig = null; }
+      if (pointer.moved > 28) { pointer.down = false; pointer.startedDig = false; if (player.dig) player.dig = null; }
     }
     pointer.cell = c;
   }
   function onPointerUp(e) {
     if (!pointer.down) return;
     pointer.down = false;
-    if (pointer.startedDig) { pointer.startedDig = false; if (player.dig) player.dig = null; return; }
-    if (player.dig) { player.dig = null; return; }
     if (state.panel || state.dead) return;
+    if (pointer.startedDig) { pointer.startedDig = false; return; }   // the dig keeps running to the end
+    if (pointer.moved > 28) return;
     var c = pointer.cell;
     if (!c) return;
-    var id = getTile(c.x, c.y);
-    if (id === 0) {
-      // short tap on air -> place
-      var key = slotKey(state.selectedSlot);
-      if (invCount(key) <= 0) { toast("No " + (ITEM[key] ? ITEM[key].name : key) + " left in your pack"); return; }
-      if (!placeBlock(c.x, c.y, key)) {
-        if (Math.abs(c.x + 0.5 - player.x) > CFG.physics.reach || Math.abs(c.y + 0.5 - (player.y - 0.9)) > CFG.physics.reach) toast("Too far — move closer (reach 4)");
-      }
+    if (getTile(c.x, c.y) !== 0) return;
+    // short tap on air -> place
+    var key = slotKey(state.selectedSlot);
+    if (invCount(key) <= 0) { toast("No " + (ITEM[key] ? ITEM[key].name : key) + " left in your pack"); return; }
+    if (!placeBlock(c.x, c.y, key)) {
+      if (Math.abs(c.x + 0.5 - player.x) > CFG.physics.reach || Math.abs(c.y + 0.5 - (player.y - 0.9)) > CFG.physics.reach) toast("Too far — move closer (reach 4)");
     }
   }
 
@@ -2141,7 +2356,19 @@ button small{opacity:.75;font-weight:400;font-size:11px}
     $("fsBtn").addEventListener("click", function () { toggleFullscreen(); sound.play("sfx_click", 0.3); });
     $("shareBtn").addEventListener("click", function () { openPanel("share"); });
     $("deathShareBtn").addEventListener("click", function () { openPanel("share"); });
-    $("shareClose").addEventListener("click", function () { closePanel(); if (state.dead) openPanel("death"); });
+    $("rewardShare").addEventListener("click", function () { state.shareFrom = "reward"; openPanel("share"); });
+    $("shareClose").addEventListener("click", function () {
+      var back = state.shareFrom || "";
+      state.shareFrom = "";
+      closePanel();
+      if (back === "reward" && state.lastReward) openPanel("reward");
+      else if (state.dead) openPanel("death");
+    });
+    $("moreBtn").addEventListener("click", function () {
+      if (!CFG.hubUrl) return;
+      sound.play("sfx_click", 0.3);
+      try { window.open(CFG.hubUrl, "_blank", "noopener"); } catch (e) {}
+    });
     $("shareCopy").addEventListener("click", copyShare);
     $("reviveBtn").addEventListener("click", revive);
     $("respawnBtn").addEventListener("click", respawn);
@@ -2194,10 +2421,10 @@ button small{opacity:.75;font-weight:400;font-size:11px}
       var btn = $("newWorldBtn");
       if (btn.dataset.arm !== "1") {
         btn.dataset.arm = "1"; btn.textContent = "Tap again to confirm";
-        setTimeout(function () { btn.dataset.arm = ""; btn.textContent = "New island"; }, 2600);
+        setTimeout(function () { btn.dataset.arm = ""; btn.textContent = "New island (reset progress)"; }, 2600);
         return;
       }
-      btn.dataset.arm = ""; btn.textContent = "New island";
+      btn.dataset.arm = ""; btn.textContent = "New island (reset progress)";
       var seed = (Math.random() * 1e9) | 0;
       resetRun(seed);
       closePanel();
@@ -2225,6 +2452,19 @@ button small{opacity:.75;font-weight:400;font-size:11px}
           updateHud();
           sound.play("sfx_click", 0.25);
         });
+        // T7: long press (or hover on desktop via title) explains the slot
+        var pressT = null;
+        slots[idx].addEventListener("pointerdown", function () {
+          pressT = setTimeout(function () {
+            pressT = null;
+            var k = slotKey(idx);
+            toast((ITEM[k] ? ITEM[k].name : k) + " ×" + invCount(k) + " — " + (USE[k] || "no use"), 2400);
+          }, 450);
+        });
+        var clearPress = function () { if (pressT) { clearTimeout(pressT); pressT = null; } };
+        slots[idx].addEventListener("pointerup", clearPress);
+        slots[idx].addEventListener("pointercancel", clearPress);
+        slots[idx].addEventListener("pointerleave", clearPress);
       })(i);
     }
 
@@ -2318,10 +2558,14 @@ button small{opacity:.75;font-weight:400;font-size:11px}
         state.time = 0; state.day = 1; state.phase = "day";
         player.x = world.spawn.x; player.y = world.spawn.y; player.vx = 0; player.vy = 0;
         sound.setMuted(!!state.settings.muted);
+        state.hasSave = true;
+        slot8WasTnt = invCount("tnt") > 0;
       } else {
         resetRun((Math.random() * 1e9) | 0);
         sound.setMuted(false);
+        state.hasSave = false;
       }
+      updateTitle();
     });
   }
 
@@ -2389,11 +2633,21 @@ button small{opacity:.75;font-weight:400;font-size:11px}
     craft: craft,
     smelt: function (id) { return craft(id); },
     canCraft: function (id) {
-      var rec = null;
+      var rec = null, isSmelt = false;
       for (var i = 0; i < RECIPES.length; i++) if (RECIPES[i].id === id) rec = RECIPES[i];
-      for (var j = 0; j < SMELTS.length; j++) if (SMELTS[j].id === id) rec = SMELTS[j];
-      return rec ? canCraft(rec) : false;
+      for (var j = 0; j < SMELTS.length; j++) if (SMELTS[j].id === id) { rec = SMELTS[j]; isSmelt = true; }
+      return rec ? (!stationMissing(rec, isSmelt) && canCraft(rec)) : false;
     },
+    stationMissing: function (id) {
+      var rec = null, isSmelt = false;
+      for (var i = 0; i < RECIPES.length; i++) if (RECIPES[i].id === id) rec = RECIPES[i];
+      for (var j = 0; j < SMELTS.length; j++) if (SMELTS[j].id === id) { rec = SMELTS[j]; isSmelt = true; }
+      return rec ? stationMissing(rec, isSmelt) : "";
+    },
+    ensureStation: ensureStation,
+    tip: function () { return { id: lastTipId, text: (($("tutorHint") || {}).textContent || "") }; },
+    hubUrl: function () { return CFG.hubUrl; },
+    slot8Tnt: function () { return slot8WasTnt; },
     missing: function (id) {
       var rec = null;
       for (var i = 0; i < RECIPES.length; i++) if (RECIPES[i].id === id) rec = RECIPES[i];

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="description" content="Marginalia V2 - merge books, furniture and relics to restore the library, the archive and the garden room by room.">
-<title>Marginalia V2</title>
+<meta name="description" content="Marginalia - merge books, furniture and relics to restore the library, the archive and the garden room by room.">
+<title>Marginalia</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;height:100%;overscroll-behavior:none;background:#241d2c;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#f6ecd8;user-select:none;-webkit-user-select:none;touch-action:none}
@@ -30,19 +30,31 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .card .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
 .card .gap{background:#473657;border:1px solid #6d557f;border-radius:10px;padding:8px 10px;margin-top:8px;font-size:13px;text-align:left}
 .card .gap b{color:#f2c96b}
-#toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:rgba(36,29,44,.93);border:1px solid #f2c96b;color:#f2c96b;border-radius:999px;padding:6px 16px;font-weight:700;display:none;z-index:7;pointer-events:none;max-width:92vw;text-align:center;font-size:13px}
-#tutBar{position:absolute;left:50%;top:52px;transform:translateX(-50%);background:rgba(36,29,44,.95);border:2px solid #f2c96b;color:#fff7ea;border-radius:14px;padding:8px 14px;display:none;z-index:7;max-width:92vw;text-align:center;font-size:14px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.homelinks{margin-top:10px;font-size:11px;opacity:.72;line-height:1.6}
+.homelinks a{color:#f2c96b;text-decoration:none;margin:0 5px}
+.homelinks a:hover{text-decoration:underline}
+.homelinks .no-link{color:#cfc6d8}
+#toast{position:absolute;left:50%;top:46px;transform:translateX(-50%);background:rgba(36,29,44,.93);border:1px solid #f2c96b;color:#f2c96b;border-radius:999px;padding:6px 16px;font-weight:700;display:none;z-index:7;pointer-events:none;max-width:92vw;text-align:center;font-size:13px}
+#tutBar{position:absolute;left:50%;top:8px;transform:translateX(-50%);background:rgba(36,29,44,.95);border:2px solid #f2c96b;color:#fff7ea;border-radius:14px;padding:8px 14px;display:none;z-index:7;max-width:92vw;text-align:center;font-size:14px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.4)}
 #tutBar button{margin-left:10px;padding:4px 10px;font-size:12px}
 #breath{position:absolute;left:8px;top:56px;width:10px;height:10px;border-radius:50%;background:#d98b4a;box-shadow:0 0 8px #d98b4a;z-index:6;display:none;animation:breath 1.4s ease-in-out infinite}
 @keyframes breath{0%{transform:scale(1);opacity:.8}50%{transform:scale(1.6);opacity:.4}100%{transform:scale(1);opacity:.8}}
+@media (min-width:1100px){
+  #hud{flex-wrap:nowrap;overflow-x:auto;padding:5px 10px}
+  #quest{min-width:180px}
+  #stage{background:radial-gradient(ellipse at 50% 40%,#efe3cc 0%,#e2d3b6 55%,#cdbb9c 100%)}
+  canvas{box-shadow:0 10px 40px rgba(36,29,44,.28);border-radius:6px}
+}
+@media (max-height:800px){#hud{padding:4px 8px;font-size:12px}button{padding:5px 9px}}
 @media (max-width:640px){#hud{font-size:11px}#quest{order:5;flex-basis:100%}#panel{width:196px}}
 </style>
 </head>
 <body>
 <div id="loading" style="position:fixed;inset:0;background:#241d2c;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px">
-  <div style="font-size:26px;font-weight:800;color:#f2c96b">Marginalia V2</div>
-  <div style="width:min(70vw,320px);height:14px;background:#473657;border-radius:999px;overflow:hidden"><div id="loadBar" style="height:100%;width:0%;background:#d98b4a;transition:width .3s"></div></div>
+  <div style="font-size:26px;font-weight:800;color:#f2c96b">Marginalia</div>
+  <div style="width:min(70vw,320px);height:14px;background:#473657;border-radius:999px;overflow:hidden"><div id="loadBar" style="height:100%;width:0%;background:#d98b4a;transition:width .25s"></div></div>
   <div id="loadPct">0%</div>
+  <div id="loadTip" style="font-size:12px;color:#d8cdea;min-height:18px;text-align:center"></div>
 </div>
 <div id="wrap">
   <div id="hud">
@@ -60,7 +72,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
     <button id="btnAdSlot" class="ghost">+4 Slots</button>
     <button id="btnRefresh" class="ghost">Refresh</button>
     <button id="btnRecycle" class="ghost">Recycle</button>
-    <button id="btnShare" class="ghost">Share</button>
+    <button id="btnShare" class="ghost" style="display:none">Share</button>
     <button id="btnMute" class="ghost">Sound</button>
     <button id="btnPause" class="ghost">Pause</button>
     <button id="btnFull" class="ghost">Full</button>
@@ -73,13 +85,13 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
     <div id="tutBar"><span id="tutText"></span><button id="btnSkipTut" class="ghost">Skip</button></div>
     <div id="panel"></div>
     <div class="modal" id="modalStart"><div class="card">
-      <h2>Marginalia V2</h2>
+      <h2>Marginalia</h2>
       <p>The old library has fallen quiet. Merge booklets, furniture and relics on the 7x7 board, fill orders for readers, and earn stars to restore the Reading Room, the Archive Room and the Garden Room.</p>
       <p>Tap a generator to spend 1 energy. Drag two matching items together to merge. Discover rare items to unlock original collector cards.</p>
       <div class="row"><button id="btnStart">Open the library</button></div>
     </div></div>
     <div class="modal" id="modalEnergy"><div class="card">
-      <h2>Out of energy</h2><p id="energyText">Energy returns 1 point every 2 minutes. Orders and daily quests also restore energy.</p><div id="energyRegen" style="margin:8px 0;font-size:13px;color:#d8cdea">Next point in <b id="regenText">2:00</b></p>
+      <h2>Out of energy</h2><p id="energyText">Energy returns 1 point every 2 minutes. Orders and daily quests also restore energy.</p><div id="energyRegen" style="margin:8px 0;font-size:13px;color:#d8cdea">Next point in <b id="regenText">2:00</b></div>
       <div class="row">
         <button id="btnAdEnergy2">Watch ad: refill energy</button>
         <button id="btnEnergyClose" class="ghost">Wait</button>
@@ -88,7 +100,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
     <div class="modal" id="modalRoom"><div class="card">
       <h2 id="roomTitle">Room restored</h2><p id="roomStats"></p>
       <div class="gap" id="roomGap"></div>
-      <div class="row"><button id="btnRoomNext">Continue</button></div>
+      <div class="row"><button id="btnRoomNext">Continue</button><button id="btnRoomShare" class="ghost">Share</button></div>
+      <div class="homelinks"><a href="https://ap00llo.github.io/playloop-daily/" target="_blank" rel="noopener">PlayLoop Daily</a><a href="https://ap00llo.github.io/playloop-daily/games/cat-market.html" target="_blank" rel="noopener">Cat Market</a><a href="https://ap00llo.github.io/playloop-daily/games/pocket-terra.html" target="_blank" rel="noopener">Pocket Terra</a></div>
     </div></div>
     <div class="modal" id="modalFinal"><div class="card">
       <h2>All three rooms shine again</h2><p id="finalText">The garden gate swings open. Free merging and daily quests remain open, and your collection stays for the next visit.</p>
@@ -96,7 +109,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
     </div></div>
     <div class="modal" id="modalPause"><div class="card">
       <h2>Paused</h2><p>The library is waiting for you.</p>
-      <div class="row"><button id="btnResume">Resume</button><button id="btnRestart" class="ghost">New library</button></div>
+      <div class="row"><button id="btnResume">Resume</button><button id="btnPauseMute" class="ghost">Sound</button><button id="btnPauseShare" class="ghost">Share</button><button id="btnRestart" class="ghost">New library</button></div>
+      <div class="homelinks"><a href="https://ap00llo.github.io/playloop-daily/" target="_blank" rel="noopener">PlayLoop Daily</a><a href="https://ap00llo.github.io/playloop-daily/games/cat-market.html" target="_blank" rel="noopener">Cat Market</a><a href="https://ap00llo.github.io/playloop-daily/games/pocket-terra.html" target="_blank" rel="noopener">Pocket Terra</a></div>
     </div></div>
     <div class="modal" id="modalAd"><div class="card">
       <h2>Advertisement</h2><p id="adText">Your reward is on its way...</p>
@@ -106,7 +120,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 <script>
 "use strict";
 const CFG = {
-  "version": "2.0.0",
+  "version": "2.1.0",
   "shareUrl": "ap00llo.github.io/playloop-daily/games/marginalia.html",
   "board": 7,
   "chains": [
@@ -121,7 +135,7 @@ const CFG = {
   ],
   "energy": {"max":100,"start":100,"regenSec":110,"genCost":1,"orderBonus":8,"dailyBonus":20},
   "orders": {"slots":3,"refreshCd":600,"coinBase":10,"starBase":2,"starGrowth":1.75,"coinGrowth":2.05,"energyBonus":8},
-  "openingOrders": [{"chain":"furniture","tier":4,"qty":1,"urgent":false},{"chain":"books","tier":4,"qty":1,"urgent":false},{"chain":"furniture","tier":4,"qty":1,"urgent":false}],
+  "openingOrders": [{"chain":"books","tier":2,"qty":1,"urgent":false},{"chain":"books","tier":1,"qty":1,"urgent":false},{"chain":"furniture","tier":1,"qty":1,"urgent":false}],
   "rooms": [
     {"id":"reading","name":"Reading Room","steps":[{"name":"Sweep the dust","stars":32},{"name":"Repair the shelves","stars":36},{"name":"Replace the lamp","stars":40},{"name":"Restore the desks","stars":40},{"name":"Rebind the ledgers","stars":45},{"name":"Polish the windows","stars":50}]},
     {"id":"archive","name":"Archive Room","steps":[{"name":"Clear the cobwebs","stars":40},{"name":"Mend the cabinets","stars":46},{"name":"Relight the sconces","stars":52},{"name":"Sort the folios","stars":58},{"name":"Repair the clock","stars":64},{"name":"Unveil the dome","stars":70}]},
@@ -191,10 +205,28 @@ function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
 function todayStr(){ const d=new Date(); return d.getUTCFullYear()+"-"+d.getUTCMonth()+"-"+d.getUTCDate(); }
 function itemKey(chain,tier){ return chain+":"+tier; }
 function itemName(chain,tier){ const c=CFG.chains.find(x=>x.id===chain); return c?c.items[tier-1]:"?"; }
+const SHORT_NAME={
+  "Pamphlet":"Pamphlet","Paperback":"Paperback","Hardcover":"Hardcover","Illustrated":"Illustr.",
+  "Manuscript":"Manuscript","Rare Folio":"Rare Folio","Collector Edition":"Coll. Ed.","Treasury":"Treasury",
+  "Stool":"Stool","Wooden Chair":"Chair","Desk":"Desk","Bookshelf":"Bookshelf","Reading Lamp":"Lamp",
+  "Sofa":"Sofa","Fireplace":"Fireplace","Domed Chandelier":"Chandelier",
+  "Bookmark":"Bookmark","Magnifier":"Magnifier","Globe":"Globe","Typewriter":"Typewriter",
+  "Star Chart":"Star Chart","Astronomical Clock":"Astro Clock","Library Seal":"Library Seal","Curator Scepter":"Scepter"
+};
+function shortName(chain,tier){ const n=itemName(chain,tier); return SHORT_NAME[n]||n; }
+const ORDER_NAME={
+  "Pamphlet":"Pamph.","Paperback":"Paperb.","Hardcover":"Hardc.","Illustrated":"Illus.",
+  "Manuscript":"MS.","Rare Folio":"Folio","Collector Edition":"Coll.","Treasury":"Treas.",
+  "Stool":"Stool","Wooden Chair":"Chair","Desk":"Desk","Bookshelf":"Shelf","Reading Lamp":"Lamp",
+  "Sofa":"Sofa","Fireplace":"Fire","Domed Chandelier":"Chandel.",
+  "Bookmark":"Bookmk.","Magnifier":"Mag.","Globe":"Globe","Typewriter":"Type.",
+  "Star Chart":"StarMap","Astronomical Clock":"Clock","Library Seal":"Seal","Curator Scepter":"Scept."
+};
+function orderName(chain,tier){ const n=itemName(chain,tier); return ORDER_NAME[n]||n; }
 function cardFor(chain,tier){ return CFG.cards.find(c=>c.chain===chain&&c.tier===tier); }
 
 const S = {
-  started:false, paused:false, view:"board", muted:false,
+  started:false, paused:false, pauseStart:0, pausedTotal:0, view:"board", muted:false,
   energy:CFG.energy.start, energyT:0, coins:0, stars:0,
   board:Array(N*N).fill(null),
   gen:{}, orders:[], orderRefreshT:0,
@@ -204,14 +236,16 @@ const S = {
   drag:null, hover:-1, undo:null, sel:-1, extraSlots:0, extraT:0,
   slider:[0.5,0.5,0.5], lastOrderBonus:0,
   tutorial:{step:0,done:false,active:false},
-  breath:false, urgentEnd:0, recycleHint:0
+  breath:false, urgentEnd:0, recycleHint:0, seenTips:[], refreshConfirm:0, refreshConfirmT:0
 };
 function freshBoard(){
   S.board = Array(N*N).fill(null);
   S.board[2*N+2] = itemKey("books",1);
   S.board[2*N+3] = itemKey("books",1);
+  S.board[2*N+4] = itemKey("books",1);
+  S.board[2*N+5] = itemKey("books",1);
 }
-CFG.generators.forEach(g=>{ S.gen[g.id] = {cd:0, level:0}; });
+CFG.generators.forEach(g=>{ S.gen[g.id] = {cd:0, level:0, made:0}; });
 freshBoard();
 
 /* ---------- audio ---------- */
@@ -223,11 +257,12 @@ function sfx(k){ if(S.muted||!audio[k])return; try{ audio[k].currentTime=0; cons
 function bgm(on){ if(!audio.bgm)return; if(on&&!S.muted){ const p=audio.bgm.play(); if(p&&p.catch)p.catch(()=>{}); bgmStarted=true; } else audio.bgm.pause(); }
 
 /* ---------- ads (stub + bridge) ---------- */
+function pauseAdjustedNow(){ return Date.now()-S.pausedTotal-(S.paused&&S.pauseStart?(Date.now()-S.pauseStart):0); }
 function showAd(id, cb){
   S.stats.adCounts[id]=(S.stats.adCounts[id]||0)+1;
   const wasPlaying = bgmStarted && !S.muted;
   bgm(false);
-  const done=()=>{ $("modalAd").style.display="none"; if(wasPlaying) bgm(true); if(cb)cb(); };
+  const done=()=>{ $("modalAd").style.display="none"; if(wasPlaying && !S.paused) bgm(true); if(cb)cb(); };
   try{
     if(window.bridge && bridge.advertisement){
       const p = id==="room_complete" ? bridge.advertisement.showInterstitial(id)
@@ -236,9 +271,28 @@ function showAd(id, cb){
       if(p && p.then){ p.then(done).catch(done); return; }
     }
   }catch(e){}
+  // menu 是暂停横幅：不弹全屏遮罩，避免盖住暂停面板（平台暂停事件计数仍保留）
+  if(id==="menu"){ if(wasPlaying && !S.paused) bgm(true); if(cb)cb(); return; }
   $("adText").textContent = "Advertisement ("+id+") - your reward is on its way...";
   $("modalAd").style.display="flex";
   setTimeout(done, window.__MG_FAST_AD?60:1100);
+}
+/* 暂停统一入口：手动 Pause / Escape / 平台 pause 共用同一冻结逻辑 */
+function setPaused(on){
+  if(!S.started) return;
+  if(on){
+    if(S.paused) return;
+    S.paused=true; S.pauseStart=Date.now(); bgm(false);
+    $("modalPause").style.display="flex";
+    showAd("menu",null);
+  }else{
+    if(!S.paused) return;
+    if(S.pauseStart) S.pausedTotal += Date.now()-S.pauseStart;
+    S.pauseStart=0; S.paused=false;
+    $("modalPause").style.display="none";
+    bgm(!S.muted);
+  }
+  syncHud();
 }
 
 /* ---------- save / load ---------- */
@@ -254,7 +308,7 @@ function save(){
   Store.set("mg_quest", {idx:S.quest,prog:S.questProg});
   Store.set("mg_daily", S.daily);
   Store.set("mg_stats", S.stats);
-  Store.set("mg_settings", {muted:S.muted,extraSlots:S.extraSlots,extraT:S.extraT,tutorial:S.tutorial,breath:S.breath});
+  Store.set("mg_settings", {muted:S.muted,extraSlots:S.extraSlots,extraT:S.extraT,tutorial:S.tutorial,breath:S.breath,seenTips:S.seenTips});
 }
 function load(){
   const b=Store.get("mg_board"); if(!b||b.length!==N*N) return false;
@@ -273,7 +327,8 @@ function load(){
   const se=Store.get("mg_settings")||{}; S.muted=!!se.muted; S.extraSlots=se.extraSlots||0; S.extraT=se.extraT||0;
   S.tutorial=Object.assign({step:0,done:false,active:false}, se.tutorial||{});
   S.breath=!!se.breath;
-  if(!S.orders.length) rollOrders();
+  S.seenTips=Array.isArray(se.seenTips)?se.seenTips:[];
+  if(!S.orders.length) rollOrders(); else ensureDeliverable();
   return true;
 }
 
@@ -282,56 +337,96 @@ function unlockedChains(){
   const list=CFG.generators.filter(g=>g.unlockRoom<0||S.rooms[g.unlockRoom]>=CFG.rooms[g.unlockRoom].steps.length).map(g=>g.chain);
   return Array.from(new Set(list));
 }
-function maxOrderTier(){
+/* 玩家当前可达阶（保守估计，与生成器/房间进度联动）；开局两 Pamphlet 可合成 Paperback = Tier 2 */
+function reachableTier(){
   const lv=Math.max.apply(null, CFG.generators.map(g=>S.gen[g.id].level));
-  let t=4;
-  if(S.rooms[0]>=3||lv>=1) t=5;
-  if(S.rooms[0]>=6) t=6;
-  if(S.rooms[1]>=3) t=7;
-  if(S.rooms[2]>=3) t=8;
+  let t=2;
+  if(S.rooms[0]>=3||lv>=1) t=3;
+  if(S.rooms[0]>=6||lv>=2) t=4;
+  if(S.rooms[1]>=3||lv>=3) t=5;
+  if(S.rooms[2]>=3||lv>=4) t=6;
   return Math.min(t,8);
 }
+/* 订单等级不变量上限：任何订单 Tier <= 可达+1 */
+function maxOrderTier(){ return Math.min(8, reachableTier()+1); }
+function advancedUnlocked(){ return S.stats.deliveries>=3 || S.rooms[0]>=2; }
+function makeOrder(chain,tier,qty,urgent){
+  const baseCoins=Math.round(CFG.orders.coinBase*Math.pow(CFG.orders.coinGrowth,tier-1));
+  const baseStars=Math.max(1,Math.round(CFG.orders.starBase*Math.pow(CFG.orders.starGrowth,tier-1)));
+  return {id:Math.floor(Math.random()*1e9), chain, tier, qty, urgent,
+          expiry:urgent?(pauseAdjustedNow()+180000):0,
+          coins:(urgent?Math.round(baseCoins*qty*1.6):Math.round(baseCoins*qty)),
+          stars:(urgent?Math.round(baseStars*qty*1.6):Math.round(baseStars*qty))};
+}
 function rollOneOrder(){
-  const chains=unlockedChains(), mt=maxOrderTier();
+  const chains=unlockedChains(), rt=reachableTier(), mt=maxOrderTier();
   const chain=chains[Math.floor(Math.random()*chains.length)];
   const weights=[]; let sum=0;
   for(let t=1;t<=mt;t++){ const w=Math.pow(0.62,t-1); weights.push(w); sum+=w; }
   let r=Math.random()*sum, tier=1;
   for(let i=0;i<weights.length;i++){ r-=weights[i]; if(r<=0){ tier=i+1; break; } }
-  const qty = Math.random()<0.25?2:1;
-  const urgent = Math.random()<0.20;
-  const baseCoins=Math.round(CFG.orders.coinBase*Math.pow(CFG.orders.coinGrowth,tier-1));
-  const baseStars=Math.max(1,Math.round(CFG.orders.starBase*Math.pow(CFG.orders.starGrowth,tier-1)));
-  const coins = urgent?Math.round(baseCoins*qty*1.6):Math.round(baseCoins*qty);
-  const stars = urgent?Math.round(baseStars*qty*1.6):Math.round(baseStars*qty);
-  const expiry = urgent? (Date.now()+180000) : 0; // 3 分钟过期
-  return {id:Math.floor(Math.random()*1e9), chain, tier, qty, urgent, expiry, coins, stars};
+  tier=Math.min(tier,rt+1);
+  const adv=advancedUnlocked();
+  const qty = adv && Math.random()<0.25?2:1;
+  const urgent = adv && Math.random()<0.20;
+  return makeOrder(chain,tier,qty,urgent);
 }
 function orderStars(t){ return Math.max(1,Math.round(CFG.orders.starBase*Math.pow(CFG.orders.starGrowth,t-1))); }
 function orderCoins(t){ return Math.round(CFG.orders.coinBase*Math.pow(CFG.orders.coinGrowth,t-1)); }
+/* 统一不变量兜底：保证至少一单 Tier <= 可达阶、可交付，且三单不完全相同 */
+function ensureDeliverable(){
+  const chains=unlockedChains(), rt=reachableTier();
+  if(!chains.length || !S.orders.length) return;
+  const deliverable=i=>{ const o=S.orders[i]; return o && o.tier<=rt && o.qty===1 && chains.indexOf(o.chain)>=0; };
+  let has=false;
+  for(let i=0;i<S.orders.length;i++) if(deliverable(i)){ has=true; break; }
+  if(!has){
+    const c=chains.indexOf("books")>=0?"books":chains[0];
+    S.orders[0]=makeOrder(c,Math.min(2,rt),1,false);
+  }
+  // 三单 Tower/等级不完全相同（去重：把重复键降阶或换链）
+  for(let i=1;i<S.orders.length;i++){
+    for(let j=0;j<i;j++){
+      if(S.orders[i].chain===S.orders[j].chain && S.orders[i].tier===S.orders[j].tier){
+        const alt=chains[(chains.indexOf(S.orders[i].chain)+1)%chains.length];
+        const nt=Math.max(1, Math.min(maxOrderTier(), S.orders[i].tier-1)) || 1;
+        S.orders[i]=makeOrder(alt,nt,1,false);
+      }
+    }
+  }
+  ensureDeliverableGuard(rt,chains);
+}
+function ensureDeliverableGuard(rt,chains){
+  for(let i=0;i<S.orders.length;i++){
+    const o=S.orders[i];
+    if(o.tier>maxOrderTier() || chains.indexOf(o.chain)<0) S.orders[i]=makeOrder(chains[0],Math.min(2,rt),1,false);
+  }
+}
 function rollOrders(){
   S.orders=[];
   if(S.stats.deliveries===0 && S.stats.merges<=1 && CFG.openingOrders){
-    CFG.openingOrders.forEach(o=>S.orders.push({id:Math.floor(Math.random()*1e9),chain:o.chain,tier:o.tier,qty:o.qty||1,urgent:o.urgent||false,expiry:0,coins:orderCoins(o.tier)*(o.qty||1),stars:orderStars(o.tier)*(o.qty||1)}));
-    return;
+    CFG.openingOrders.forEach(o=>S.orders.push(makeOrder(o.chain,o.tier,o.qty||1,o.urgent||false)));
+  }else{
+    for(let i=0;i<CFG.orders.slots;i++) S.orders.push(rollOneOrder());
   }
-  for(let i=0;i<CFG.orders.slots;i++) S.orders.push(rollOneOrder());
+  ensureDeliverable();
 }
-function urgentTick(dt){
-  const now=Date.now();
+function urgentTick(){
+  const now=pauseAdjustedNow();
   let changed=false;
-  for(const o of S.orders){
-    if(o.urgent && o.expiry && o.expiry>now && o.expiry<=now+dt*1000){
-      // 刚过期：标记失败无惩罚，重新滚
-      o.urgent=false; o.expiry=0;
-      changed=true;
+  for(let i=0;i<S.orders.length;i++){
+    const o=S.orders[i];
+    if(o.urgent && o.expiry && o.expiry<=now){
+      // 到期：失败无惩罚，重新滚该槽
+      S.orders[i]=rollOneOrder(); changed=true;
     }
   }
-  if(changed){ save(); syncHud(); }
+  if(changed){ ensureDeliverable(); save(); syncHud(); }
 }
 function refreshOrder(i){
   if(S.orderRefreshT>0){ toast("Refresh ready in "+Math.ceil(S.orderRefreshT/60)+" min"); return; }
   S.orders[i]=rollOneOrder(); S.orderRefreshT=CFG.orders.refreshCd;
+  ensureDeliverable();
   toast("Order refreshed"); sfx("page"); save(); syncHud();
 }
 if(!S.orders.length) rollOrders();
@@ -477,6 +572,13 @@ function sellAt(idx){
   toast("Recycled for "+Math.max(2,t*3)+" coins"); sfx("page");
   save(); syncHud();
 }
+/* 前期冷却阶梯：前 10 次产出 <=5s，之后渐进到设计值，避免开局被迫长等 */
+function genCd(g){
+  const made=S.gen[g.id].made||0;
+  if(made<10) return Math.min(5,g.cd);
+  if(made<20) return Math.min(Math.round(g.cd*0.6),g.cd);
+  return g.cd;
+}
 function genItem(g){
   const st=S.gen[g.id];
   if(g.unlockRoom>=0 && S.rooms[g.unlockRoom]<CFG.rooms[g.unlockRoom].steps.length){
@@ -491,7 +593,8 @@ function genItem(g){
   const p2=lv===0?0:(lv===1?.16:(lv===2?.28:(lv===3?.40:.52)));
   const p3=lv>=3?.08:0;
   const r=Math.random(), tier = r<p3?3:(r<p3+p2?2:1);
-  st.cd=g.cd;
+  st.cd=genCd(g);
+  st.made=(st.made||0)+1;
   addItem(idx, g.chain+":"+tier, false);
   if(!S.tutorial.done && S.tutorial.step===0) tutAdvance("gen");
   sfx("page");
@@ -519,7 +622,7 @@ function deliverOrder(i){
   S.coins+=baseCoins*mult; S.stars+=o.stars;
   S.energy=Math.min(CFG.energy.max,S.energy+CFG.orders.energyBonus);
   S.stats.deliveries++; bumpDaily("deliver");
-  S.orders[i]=rollOneOrder();
+  S.orders[i]=rollOneOrder(); ensureDeliverable();
   toast("Order delivered: +"+(baseCoins*mult)+" coins, +"+o.stars+" stars"+(o.urgent?" (urgent bonus)":""));
   sfx("deliver"); checkQuest(); dailyCheck(); save(); syncHud();
   if(!S.tutorial.done && S.tutorial.step===2) tutAdvance("deliver");
@@ -623,7 +726,7 @@ function drawBoard(){
     if(!locked){
       ctx.fillStyle="#3d3049"; ctx.fillRect(bx+12,by+52,bw-24,6);
       ctx.fillStyle=st.cd>0?"#e0a96d":"#f2c96b";
-      ctx.fillRect(bx+12,by+52,(bw-24)*(st.cd>0?(1-st.cd/g.cd):1),6);
+      ctx.fillRect(bx+12,by+52,(bw-24)*(st.cd>0?(1-st.cd/genCd(g)):1),6);
       if(st.cd>0){ ctx.fillStyle="#3d3049"; ctx.fillText("Cooling "+st.cd.toFixed(1)+"s",bx+12,by+78); }
       else{
         const cost=st.level>=g.maxLevel?0:Math.round(g.levelBase*Math.pow(g.levelGrowth,st.level));
@@ -644,9 +747,15 @@ function drawBoard(){
     const key=S.board[i];
     if(key){
       const [chain,tier]=key.split(":"), t=parseInt(tier,10);
-      drawItemIcon(cx+r.cell/2,cy+r.cell/2,r.cell,chain,t);
-      ctx.fillStyle="#3d3049"; ctx.font="bold 9px system-ui"; ctx.textAlign="center";
-      ctx.fillText(itemName(chain,t).slice(0,7),cx+r.cell/2,cy+r.cell-7);
+      drawItemIcon(cx+r.cell/2,cy+r.cell/2-4,r.cell*0.78,chain,t);
+      // Tier 角标（辨识以图标+等级为主）
+      ctx.fillStyle="#3d3049"; ctx.beginPath();
+      ctx.roundRect(cx+3,cy+3,Math.min(20,r.cell*0.40),13,4); ctx.fill();
+      ctx.fillStyle="#f2c96b"; ctx.font="bold 10px system-ui"; ctx.textAlign="left";
+      ctx.fillText("T"+t,cx+5,cy+13);
+      // 规范缩写名，不出现半截单词
+      ctx.fillStyle="#3d3049"; ctx.font="bold 8px system-ui"; ctx.textAlign="center";
+      ctx.fillText(shortName(chain,t),cx+r.cell/2,cy+r.cell-4);
     }
   }
   // temporary extra slots (+4 via rewarded ad)
@@ -665,32 +774,41 @@ function drawBoard(){
   const oy=r.y+r.size+14;
   ctx.fillStyle="#3d3049"; ctx.font="bold 15px system-ui"; ctx.textAlign="left";
   ctx.fillText("Orders",r.x,oy+14);
-  const nowMs=Date.now();
+  const nowMs=pauseAdjustedNow();
   S.orders.forEach((o,i)=>{
-    const bx=r.x+i*((r.size+12)/3), by=oy+22, bw=(r.size+12)/3-10, bh=H-by-10;
+    const c=orderCardRect(i), bx=c.x, by=c.y, bw=c.w, bh=c.h;
     const have=countItem(o.chain+":"+o.tier)>=o.qty;
     const urgent = o.urgent && o.expiry && o.expiry>nowMs;
     const left = urgent?Math.max(0,Math.ceil((o.expiry-nowMs)/1000)):0;
     ctx.fillStyle=have?"#f7e2b0":"#5a4668"; ctx.strokeStyle="#3d3049"; ctx.lineWidth=2;
     ctx.beginPath(); ctx.roundRect(bx,by,bw,bh,10); ctx.fill(); ctx.stroke();
-    ctx.fillStyle=have?"#3d3049":"#f6ecd8"; ctx.font="bold 13px system-ui"; ctx.textAlign="left";
-    ctx.fillText(itemName(o.chain,o.tier)+(o.qty>1?" ×"+o.qty:""),bx+10,by+22);
-    ctx.font="11px system-ui";
-    ctx.fillText("Tier "+o.tier+" · +"+o.stars+" stars",bx+10,by+40);
-    ctx.fillText("+"+o.coins+" coins"+(urgent?" · urgent":""),bx+10,by+56);
-    if(urgent){ ctx.fillStyle="rgba(255,90,90,.25)"; ctx.fillRect(bx,by,bw,14); ctx.fillStyle="#ff5a5a"; ctx.font="bold 11px system-ui"; ctx.fillText("Expires "+left+"s",bx+8,by+13); }
-    ctx.fillStyle=have?"#2f7d5b":"#d98b4a"; ctx.fillRect(bx+8,by+bh-30,bw-16,24);
+    // 物品图标 + 规范缩写 + 等级角标（不出现半截单词，不截断奖励）
+    drawItemIcon(bx+22,by+28,26,o.chain,o.tier);
+    ctx.fillStyle=have?"#3d3049":"#f6ecd8"; ctx.font="bold 9px system-ui"; ctx.textAlign="left";
+    ctx.fillText(orderName(o.chain,o.tier)+(o.qty>1?" x"+o.qty:""),bx+36,by+20);
+    ctx.font="10px system-ui";
+    ctx.fillText("T"+o.tier+"  +"+o.stars+" stars",bx+8,by+48);
+    ctx.fillText("+"+o.coins+" coins"+(urgent?" urgent":""),bx+8,by+62);
+    if(urgent){ ctx.fillStyle="rgba(255,90,90,.25)"; ctx.fillRect(bx,by,bw,14); ctx.fillStyle="#ff5a5a"; ctx.font="bold 10px system-ui"; ctx.fillText("Expires "+left+"s",bx+8,by+12); }
+    // 角落独立 Refresh 小按钮（与交付点击区分离）
+    const q=orderRefreshRect(i);
+    ctx.fillStyle=S.orderRefreshT>0?"#6d6378":"#473657"; ctx.strokeStyle="#f2c96b"; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.roundRect(q.x,q.y,q.w,q.h,5); ctx.fill(); ctx.stroke();
+    ctx.fillStyle="#f2c96b"; ctx.font="bold 9px system-ui"; ctx.textAlign="center";
+    ctx.fillText("RF",q.x+q.w/2,q.y+13);
+    // 底部交付条：只负责交付/查看，绝不触发刷新
+    ctx.fillStyle=have?"#2f7d5b":"#8a7762"; ctx.fillRect(bx+8,by+bh-26,bw-16,22);
     ctx.fillStyle="#fff"; ctx.font="bold 12px system-ui"; ctx.textAlign="center";
-    ctx.fillText(have?"Deliver":"Refresh",bx+bw/2,by+bh-13);
+    ctx.fillText(have?"Deliver":"Need item",bx+bw/2,by+bh-11);
   });
   // drag ghost
   if(S.drag){
     const p=cellCenter(S.drag.idx,r), key=S.board[S.drag.idx];
     if(key){ const [ch,t]=key.split(":"); drawItemIcon(S.drag.x,S.drag.y,r.cell,ch,parseInt(t,10)); }
   }
-  // bottom hint
+  // bottom hint（留足底边，不被订单卡裁切）
   ctx.fillStyle="#5c4e3f"; ctx.font="11px system-ui"; ctx.textAlign="left";
-  ctx.fillText("Drag to merge · Tap generator to produce · Recycle a full-board item to free a slot · Long-tap low-tier to recycle all",16,H-8);
+  ctx.fillText("Drag to merge · Tap generator to produce · Long-tap low-tier to recycle all",16,H-6);
 }
 function countMergePartners(idx){
   const key=S.board[idx]; if(!key) return 0;
@@ -816,6 +934,33 @@ function draw(){
   else if(S.view.startsWith("rooms")) drawRooms();
   else drawCodex();
 }
+/* 顶栏渐进解锁：首局只露 Board + Sound/Pause/Full，其余按进度出现并一次性指向提示 */
+const UNLOCK_RULES=[
+  ["btnBoard",()=>true,null],
+  ["btnPause",()=>true,null],
+  ["btnMute",()=>true,null],
+  ["btnFull",()=>true,null],
+  ["btnRooms",()=>S.stars>0||S.stats.deliveries>0,"Rooms tab unlocked"],
+  ["btnCodex",()=>S.cards.length>0,"Codex unlocked"],
+  ["btnRefresh",()=>S.stats.deliveries>=1,"Order Refresh unlocked"],
+  ["btnRecycle",()=>S.stats.merges>=1,"Recycle unlocked"],
+  ["btnAdEnergy",()=>S.energy<CFG.energy.max-10||S.stats.deliveries>=1,"Refill unlocked"],
+  ["btnAdDouble",()=>S.stats.deliveries>=1,"2x Order unlocked"],
+  ["btnAdRush",()=>S.rooms[0]>=1,"Rush unlocked"],
+  ["btnAdSlot",()=>S.rooms[0]>=3||S.stats.merges>=12,"+4 Slots unlocked"]
+];
+function applyUnlock(){
+  if(!S.seenTips) S.seenTips=[];
+  for(const [id,cond,label] of UNLOCK_RULES){
+    const el=$(id); if(!el) continue;
+    const show=!!cond();
+    el.style.display=show?"":"none";
+    if(show && label && S.seenTips.indexOf(id)<0){
+      S.seenTips.push(id);
+      toast(label);
+    }
+  }
+}
 function syncHud(){
   $("hEnergy").textContent=Math.floor(S.energy);
   $("hCoins").textContent=S.coins;
@@ -826,6 +971,7 @@ function syncHud(){
   let q="Free merge · Daily: "+dt+" ("+Math.min(d.done,CFG.daily.target)+"/"+CFG.daily.target+")";
   if(S.quest<CFG.quests.length){ const qq=CFG.quests[S.quest]; q="Ch "+(S.quest+1)+"/8: "+qq.text; }
   $("quest").textContent=q;
+  applyUnlock();
   ["btnBoard","btnRooms","btnCodex"].forEach(id=>$(id).classList.remove("on"));
   if(S.view==="board")$("btnBoard").classList.add("on");
   else if(S.view.startsWith("rooms"))$("btnRooms").classList.add("on");
@@ -858,11 +1004,39 @@ function boardHit(p){
   const r=boardRect(); if(p.x<r.x||p.y<r.y||p.x>r.x+r.size||p.y>r.y+r.size)return -1;
   return Math.floor((p.y-r.y)/r.cell)*N+Math.floor((p.x-r.x)/r.cell);
 }
+function orderCardRect(i){
+  const r=boardRect(), oy=r.y+r.size+14, by=oy+22, bw=(r.size+12)/3-10, bh=H-by-26;
+  return {x:r.x+i*((r.size+12)/3), y:by, w:bw, h:bh};
+}
+function orderRefreshRect(i){
+  const c=orderCardRect(i); return {x:c.x+c.w-24, y:c.y+6, w:20, h:19};
+}
 function orderHit(p){
   const r=boardRect(), oy=r.y+r.size+22, bw=(r.size+12)/3-10;
   if(p.y<oy||p.y>H-8) return -1;
   for(let i=0;i<3;i++){ const bx=r.x+i*((r.size+12)/3); if(p.x>=bx&&p.x<=bx+bw) return i; }
   return -1;
+}
+function orderRefreshHit(p){
+  for(let i=0;i<3;i++){
+    const q=orderRefreshRect(i);
+    if(p.x>=q.x&&p.x<=q.x+q.w&&p.y>=q.y&&p.y<=q.y+q.h) return i;
+  }
+  return -1;
+}
+function requestRefresh(i){
+  if(S.orderRefreshT>0){ toast("Refresh ready in "+Math.ceil(S.orderRefreshT/60)+" min"); return; }
+  const o=S.orders[i];
+  if(o && o.urgent && o.expiry>pauseAdjustedNow()){
+    if(S.refreshConfirm===i && S.refreshConfirmT>pauseAdjustedNow()){
+      S.refreshConfirm=0; refreshOrder(i);
+    }else{
+      S.refreshConfirm=i; S.refreshConfirmT=pauseAdjustedNow()+3000;
+      toast("Urgent order: tap RF again within 3s to refresh"); sfx("page");
+    }
+    return;
+  }
+  refreshOrder(i);
 }
 /* ---------- input ---------- */
 cv.addEventListener("pointerdown",e=>{
@@ -878,11 +1052,14 @@ cv.addEventListener("pointerdown",e=>{
       if(!S.tutorial.done && S.tutorial.step===0) tutAdvance("gen");
       return;
     }
+    const ri=orderRefreshHit(p);
+    if(ri>=0){ requestRefresh(ri); return; }
     const oi=orderHit(p);
     if(oi>=0){
       const o=S.orders[oi];
       const key=o.chain+":"+o.tier;
-      if(countItem(key)>=o.qty) deliverOrder(oi); else refreshOrder(oi);
+      if(countItem(key)>=o.qty) deliverOrder(oi);
+      else toast("Need "+o.qty+"x "+shortName(o.chain,o.tier)+" ("+countItem(key)+"/"+o.qty+") - tap RF to refresh");
       return;
     }
     const idx=boardHit(p);
@@ -934,7 +1111,7 @@ window.addEventListener("keydown",e=>{
   if(k==="z"&&(e.ctrlKey||e.metaKey)){ undoStep(); return; }
   if(k==="r"&&S.view==="board"){ const i=emptyIdx(); if(i>=0) genItem(CFG.generators[0]); return; }
   if(k==="x"&&S.view==="board"){ recycleLowTier(); return; }
-  if(k==="escape"){ if(S.started&&!S.paused){ S.paused=true; bgm(false); $("modalPause").style.display="flex"; showAd("menu",null); } }
+  if(k==="escape"){ if(S.paused) setPaused(false); else if(S.started) setPaused(true); }
 });
 function toggleFull(){ try{ if(document.fullscreenElement){ const p=document.exitFullscreen(); if(p&&p.catch)p.catch(()=>{}); } else { const p=document.documentElement.requestFullscreen(); if(p&&p.catch)p.catch(()=>{}); } }catch(e){} }
 /* ---------- buttons ---------- */
@@ -959,8 +1136,8 @@ $("btnSkipTut").onclick=tutSkip;
 $("btnEnergyClose").onclick=()=>{ $("modalEnergy").style.display="none"; };
 $("btnRoomNext").onclick=()=>{ $("modalRoom").style.display="none"; S.view="board"; syncHud(); };
 $("btnFinalClose").onclick=()=>{ $("modalFinal").style.display="none"; S.view="board"; syncHud(); };
-$("btnResume").onclick=()=>{ S.paused=false; $("modalPause").style.display="none"; bgm(true); };
-$("btnPause").onclick=()=>{ if(!S.started)return; S.paused=true; bgm(false); $("modalPause").style.display="flex"; showAd("menu",null); };
+$("btnResume").onclick=()=>setPaused(false);
+$("btnPause").onclick=()=>{ if(!S.started)return; setPaused(true); };
 $("btnRestart").onclick=()=>{
   if(!S.paused) return;
   S.paused=false; $("modalPause").style.display="none";
@@ -970,19 +1147,24 @@ $("btnRestart").onclick=()=>{
   S.daily={date:"",done:0,type:"merge",ready:false}; rollOrders();
   S.tutorial={step:0,done:false,active:false}; save(); syncHud(); bgm(true); toast("New library opened");
 };
-$("btnMute").onclick=()=>{ S.muted=!S.muted; $("btnMute").textContent=S.muted?"Muted":"Sound"; bgm(!S.muted); save(); };
+function toggleMute(){ S.muted=!S.muted; $("btnMute").textContent=S.muted?"Muted":"Sound"; $("btnPauseMute").textContent=S.muted?"Sound: Off":"Sound"; bgm(!S.muted); save(); }
+$("btnMute").onclick=toggleMute;
+$("btnPauseMute").onclick=toggleMute;
 $("btnFull").onclick=toggleFull;
-$("btnShare").onclick=()=>{
+function shareGame(){
   const url="https://"+CFG.shareUrl;
-  const text="Marginalia V2 - "+S.cards.length+"/18 collector cards, Reading Room "+S.rooms[0]+"/6, Archive Room "+S.rooms[1]+"/6, Garden Room "+S.rooms[2]+"/6. Play: "+url;
+  const text="Marginalia - "+S.cards.length+"/18 collector cards, Reading Room "+S.rooms[0]+"/6, Archive Room "+S.rooms[1]+"/6, Garden Room "+S.rooms[2]+"/6. Play: "+url;
   try{ const a=document.createElement("a"); a.download="marginalia-share.png"; a.href=cv.toDataURL("image/png"); a.click(); }catch(e){}
   const fallback=()=>{ try{ toast(url); }catch(e){} };
   try{
-    if(navigator.share){ const p=navigator.share({title:"Marginalia V2",text,url}); if(p&&p.catch)p.catch(fallback); }
+    if(navigator.share){ const p=navigator.share({title:"Marginalia",text,url}); if(p&&p.catch)p.catch(fallback); }
     else if(navigator.clipboard){ const p=navigator.clipboard.writeText(text); if(p&&p.then)p.then(()=>{try{toast("Share text copied");}catch(e){}},fallback); else fallback(); }
     else fallback();
   }catch(e){ fallback(); }
-};
+}
+$("btnShare").onclick=shareGame;
+$("btnPauseShare").onclick=shareGame;
+$("btnRoomShare").onclick=shareGame;
 /* ---------- loop / init ---------- */
 function resize(){
   const r=$("stage").getBoundingClientRect();
@@ -1007,7 +1189,7 @@ function loop(){
         for(let i=N*N;i<N*N+4;i++){ if(S.board[i]) sellAt(i); }
       }
     }
-    urgentTick(dt/60);
+    urgentTick();
     if(toastT>0){ toastT-=dt; if(toastT<=0) $("toast").style.display="none"; }
   }
   draw();
@@ -1019,18 +1201,39 @@ if(window.__STORE_PRELOAD){ window.__STORE_PRELOAD.then(()=>{ load(); dailyCheck
 $("btnMute").textContent=S.muted?"Muted":"Sound";
 $("modalStart").style.display="flex";
 resize(); syncHud(); draw();
-(function(){ const bar=$("loadBar"), pct=$("loadPct");
+(function(){ const bar=$("loadBar"), pct=$("loadPct"), tip=$("loadTip");
   const set=v=>{ bar.style.width=v+"%"; pct.textContent=v+"%"; };
-  set(40);
-  setTimeout(()=>{ set(100); setTimeout(()=>{ $("loading").style.display="none"; },180); },260);
+  const tips=["Dusting the shelves…","Unbinding the ledgers…","Lighting the reading lamps…","Opening the archive…"];
+  set(0);
+  setTimeout(()=>{ set(40); if(tip)tip.textContent=tips[0];
+    setTimeout(()=>{ set(62); if(tip)tip.textContent=tips[1]; },70);
+    setTimeout(()=>{ set(84); if(tip)tip.textContent=tips[2]; },150);
+    setTimeout(()=>{ set(100); if(tip)tip.textContent=tips[3];
+      setTimeout(()=>{ $("loading").style.display="none"; },180);
+    },260);
+  },60);
 })();
+function bindPlatformPause(){
+  // 平台 pause/resume 与手动 Pause 共用 setPaused 冻结逻辑
+  try{
+    if(window.bridge && bridge.platform && bridge.platform.on){
+      bridge.platform.on("pause",()=>setPaused(true));
+      bridge.platform.on("resume",()=>setPaused(false));
+      if(bridge.platform.onPause) bridge.platform.onPause(()=>setPaused(true));
+      if(bridge.platform.onResume) bridge.platform.onResume(()=>setPaused(false));
+    }
+  }catch(e){}
+  document.addEventListener("visibilitychange",()=>{ if(document.hidden && S.started && !S.paused) setPaused(true); });
+}
 try{
   if(window.bridge && bridge.initialize){
     bridge.initialize().then(()=>{
+      bindPlatformPause();
       try{ bridge.platform.sendMessage("game_ready"); }catch(e){}
     }).catch(()=>{});
   }
 }catch(e){}
+bindPlatformPause();
 setInterval(loop,33);
 if(new URLSearchParams(location.search).get("qa")==="1") window.__MG_FAST_AD=true;
 if(new URLSearchParams(location.search).get("auto")==="1"){
