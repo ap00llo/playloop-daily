@@ -719,7 +719,7 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
       "lockDesc": "Reach step {n} ({ladder}) to unlock it — or watch a short ad to unlock it now.",
       "toastTapPart": "Tap a part, then tap the grid. Launch when ready!",
       "toastLiftoff": "Liftoff!",
-      "toastTankDry": "Tank dry — press STAGE to light the next engine",
+      "toastTankDry": "Tank dry — auto-staged, next engine lit",
       "toastAutoFf": "Fuel out — auto fast-forward to the next moment (tap AUTO to take over)",
       "toastChuteTooFast": "Too fast for the chute — wait until {v} m/s or slower",
       "toastNoStage": "No stage to drop — add a decoupler",
@@ -800,7 +800,7 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
       "ladder.2.name": "8 km club", "ladder.2.desc": "Reach 8 km",
       "ladder.3.name": "20 km club", "ladder.3.desc": "Reach 20 km",
       "ladder.4.name": "45 km club", "ladder.4.desc": "Reach 45 km",
-      "ladder.5.name": "Orbit line", "ladder.5.desc": "Reach 100 km",
+      "ladder.5.name": "Orbit line", "ladder.5.desc": "Reach 100 km — tip: two stages, 3 big tanks each, staging is automatic",
       "daily.feather.text": "Daily: 20 km with 5 parts or fewer",
       "daily.feather.short": "20 km with 5 parts or fewer",
       "daily.feather.title": "Featherweight",
@@ -977,7 +977,7 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
       "lockDesc": "过阶段 {n}（{ladder}）即可解锁 — 或看一段广告立即解锁。",
       "toastTapPart": "点一个零件，再点格子。准备好就发射！",
       "toastLiftoff": "发射！",
-      "toastTankDry": "油箱干了 — 按分离点燃下一级发动机",
+      "toastTankDry": "油箱干了 — 已自动分离，下一级发动机点燃",
       "toastAutoFf": "燃料耗尽 — 自动快进到下一个关键时刻（点 AUTO 接管）",
       "toastChuteTooFast": "开伞太快了 — 等速度降到 {v} m/s 以下",
       "toastNoStage": "没有可分离的级 — 加个分离器",
@@ -1058,7 +1058,7 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
       "ladder.2.name": "8 km 俱乐部", "ladder.2.desc": "到达 8 km",
       "ladder.3.name": "20 km 俱乐部", "ladder.3.desc": "到达 20 km",
       "ladder.4.name": "45 km 俱乐部", "ladder.4.desc": "到达 45 km",
-      "ladder.5.name": "轨道线", "ladder.5.desc": "到达 100 km",
+      "ladder.5.name": "轨道线", "ladder.5.desc": "到达 100 km — 提示：两级构型，每级 3 个大油箱，分离自动完成",
       "daily.feather.text": "每日：5 个零件以内到 20 km",
       "daily.feather.short": "5 个零件以内到 20 km",
       "daily.feather.title": "轻如羽毛",
@@ -2226,10 +2226,14 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
     if(act && act.fuel <= 0 && !F.reviving){
       /* v6 item 4: prompt STAGE once per dry stage (not just once per flight) */
       const above = stageComps(F.parts, F.chute).some(c=>c !== act && c.thrust > 0 && c.fuel > 0);
-      const hintKey = above ? ("stage" + stageInfo(F.parts).lowers.length) : "";
-      if(above && F.stageHintKey !== hintKey && F.t > 0.8){
-        F.stageHintKey = hintKey;
-        toast(t("toastTankDry"));
+      if(above && F.t > 0.8){
+        /* v9 revision (100 km reproducibility): auto-stage the instant the
+           lower stage runs dry. The lean 11-part orbit build only reaches
+           100 km if staging happens within ~0.5 s of flame-out (2 s delay
+           peaks at 98.96 km in the real physics), a window no human can
+           reliably hit; the sim policy always staged instantly, so the
+           game now does the same. Manual STAGE still works earlier. */
+        doStage(true);
       }
       /* v6 item 2: announce auto fast-forward once when the burn ends */
       if(!above && !F.autoHinted && !F.ffManual && F.t > 0.8 && fuelOf(F.parts) <= 0){
@@ -2430,7 +2434,7 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
     showScreen("ovEnd");
   }
 
-  function doStage(){
+  function doStage(auto){
     if(!F || F.status !== "flying" || F.reviving) return;
     const info = stageInfo(F.parts);
     if(!info.lowers.length){ toast(t("toastNoStage")); return; }
@@ -2454,7 +2458,7 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
     }), t: 0});
     F.parts = keep;
     sfx("sfx_stage", 0.85);
-    toast(t("toastStageSep"));
+    toast(t(auto ? "toastTankDry" : "toastStageSep"));
     updateHud();
   }
   function deployChute(){
