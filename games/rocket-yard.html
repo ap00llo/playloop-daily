@@ -257,6 +257,14 @@ body.lab-on .labbtn svg{width:17px;height:17px}
   .confetti{display:none}
   *{transition:none!important}
 }
+/* ---------- v7: language switch + More games entry ---------- */
+.langRow{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}
+.langRow .langLbl{font-size:12px;color:var(--dim)}
+.langBtn{min-width:64px;padding:6px 14px;font-size:13px;font-weight:700}
+.langBtn.on{border-color:var(--acc);color:#ffd23f;background:#2b3f5c}
+.moreGamesBtn{display:inline-block;background:var(--card);color:var(--dim);border:1px solid var(--line);
+ border-radius:999px;padding:7px 15px;font-size:13px;text-decoration:none;touch-action:manipulation}
+.moreGamesBtn:hover{border-color:var(--acc);color:#ffd23f}
 `;
 
   const ICON = {
@@ -282,19 +290,19 @@ body.lab-on .labbtn svg{width:17px;height:17px}
     '<div class="topRow"><h1>Rocket <span class="dot"></span>Yard</h1>',
     '<p class="sub" id="topSub">Snap parts together, light the engine, chase the sky.</p></div>',
     '<div class="hud" id="hudBuild">',
-      '<span class="chip">Step <b id="hudStep">1/5</b></span>',
-      '<span class="chip">Best <b id="hudBest">0 m</b></span>',
-      '<span class="chip optChip">Flights <b id="hudFlights">0</b></span>',
-      '<span class="chip" id="dailyChip">Daily: <b id="dailyTxt">—</b></span>',
-      '<span class="chip optChip hidden" id="streakChip">Streak <b id="hudStreak">0</b></span>',
-      '<span class="chip" id="creditsChip" title="Flight credits — tap to open the R&D lab"><b id="hudCredits">0</b> cr</span>',
+      '<span class="chip"><span id="hudStepLbl">Step</span> <b id="hudStep">1/5</b></span>',
+      '<span class="chip"><span id="hudBestLbl">Best</span> <b id="hudBest">0 m</b></span>',
+      '<span class="chip optChip"><span id="hudFlightsLbl">Flights</span> <b id="hudFlights">0</b></span>',
+      '<span class="chip" id="dailyChip"><span id="dailyLbl">Daily:</span> <b id="dailyTxt">—</b></span>',
+      '<span class="chip optChip hidden" id="streakChip"><span id="streakLbl">Streak</span> <b id="hudStreak">0</b></span>',
+      '<span class="chip" id="creditsChip" title="Flight credits — tap to open the R&D lab"><b id="hudCredits">0</b> <span id="creditsUnit">cr</span></span>',
     '</div>',
     '<div class="hud hidden" id="hudFlight">',
-      '<span class="chip">Alt <b id="hudAlt">0 m</b></span>',
-      '<span class="chip" id="spdChip">Speed <b id="hudSpd">0 m/s</b></span>',
+      '<span class="chip"><span id="hudAltLbl">Alt</span> <b id="hudAlt">0 m</b></span>',
+      '<span class="chip" id="spdChip"><span id="hudSpdLbl">Speed</span> <b id="hudSpd">0 m/s</b></span>',
       '<span class="chip" id="hudChute">Chute safe <b>&le;180 m/s</b></span>',
       '<span class="chip optChip" id="hudWind">Wind <b>0</b></span>',
-      '<span class="chip fuelWrap">Fuel <span class="fuelBar"><i id="hudFuel"></i></span> <b id="hudFuelPct">100%</b></span>',
+      '<span class="chip fuelWrap"><span id="hudFuelLbl">Fuel</span> <span class="fuelBar"><i id="hudFuel"></i></span> <b id="hudFuelPct">100%</b></span>',
       '<span class="chip optChip" id="hudStage">Stage <b>1/1</b></span>',
     '</div>',
     '<div class="goalBar"><i id="goalFill"></i></div>',
@@ -330,6 +338,7 @@ body.lab-on .labbtn svg{width:17px;height:17px}
           '<p id="doneMini" class="miniLine"></p>',
           '<p id="donePay" class="payLine"></p>',
           '<div class="rowBtns"><button id="nextBtn" class="big">Continue</button><button id="shareBtnDone">Share card</button></div>',
+          '<div class="rowBtns"><a id="moreGamesDone" class="moreGamesBtn " href="https://game.218060.xyz/" target="_blank" rel="noopener">More games</a></div>',
         '</div>',
         '<div class="overlay hidden" id="ovEnd">',
           '<h2 id="endTitle">Crashed!</h2>',
@@ -346,41 +355,47 @@ body.lab-on .labbtn svg{width:17px;height:17px}
           '</div>',
           '<div class="rowBtns"><button id="replayBtn">Replay fail</button><button id="copyFailBtn">Copy fail line</button></div>',
           '<p id="reviveNote" class="sub"></p>',
+          '<div class="rowBtns"><a id="moreGamesEnd" class="moreGamesBtn " href="https://game.218060.xyz/" target="_blank" rel="noopener">More games</a></div>',
         '</div>',
         '<div class="overlay hidden" id="ovShare">',
-          '<h2>Flight card</h2>',
+          '<h2 id="shareTitle">Flight card</h2>',
           '<canvas id="shareCv" width="600" height="340" aria-label="Shareable flight card"></canvas>',
           '<p id="shareTxt" class="sub"></p>',
           '<div class="rowBtns"><button id="copyShareBtn" class="big">Copy text + link</button><button id="saveShareBtn">Save image</button><button id="shareCloseBtn">Close</button></div>',
-          '<p class="sub">Copy the text or save the card — nothing is posted for you.</p>',
+          '<p class="sub" id="shareNote">Copy the text or save the card — nothing is posted for you.</p>',
         '</div>',
         '<div class="overlay hidden" id="ovImport">',
-          '<h2>Import design</h2>',
-          '<p>Paste a design code (RY3-...) from a friend. Your current rocket stays untouched until the code checks out.</p>',
+          '<h2 id="importTitle">Import design</h2>',
+          '<p id="importHelp">Paste a design code (RY3-...) from a friend. Your current rocket stays untouched until the code checks out.</p>',
           '<textarea id="codeInput" rows="3" placeholder="RY3-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false"></textarea>',
           '<p id="codeMsg" class="sub"></p>',
           '<div class="rowBtns"><button id="importBtn" class="big">Import</button><button id="importCancelBtn">Cancel</button></div>',
         '</div>',
         '<div class="overlay hidden" id="ovLab">',
-          '<h2>R&amp;D Lab</h2>',
+          '<h2 id="labTitle">R&amp;D Lab</h2>',
           '<p id="labBal">0 credits</p>',
           '<div id="labTree"></div>',
           '<p id="labNote">Every launch pays credits — even a crash. Research is optional: the original 9 parts still clear all 5 steps.</p>',
           '<div class="rowBtns"><button id="labCloseBtn" class="big">Close</button></div>',
         '</div>',
         '<div class="overlay hidden" id="ovPause">',
-          '<h2>Paused</h2>',
+          '<h2 id="pauseTitle">Paused</h2>',
           '<p id="pauseInfo">—</p>',
           '<div class="rowBtns">',
             '<button id="pauseResumeBtn" class="big">Resume</button>',
             '<button id="pauseBayBtn">Back to bay</button>',
           '</div>',
+          '<div class="langRow"><span class="langLbl" id="langLbl">Language</span>',
+            '<button id="langEnBtn" class="langBtn" type="button">EN</button>',
+            '<button id="langZhBtn" class="langBtn" type="button">中文</button>',
+          '</div>',
+          '<div class="rowBtns"><a id="moreGamesPause" class="moreGamesBtn " href="https://game.218060.xyz/" target="_blank" rel="noopener">More games</a></div>',
         '</div>',
       '</div>',
       '<div id="buildBar">',
         '<div id="shelfPtr"></div>',
         '<div class="pal" id="pal"></div>',
-        '<div class="labRow hidden" id="labRow"><span class="labTag">R&amp;D</span></div>',
+        '<div class="labRow hidden" id="labRow"><span class="labTag" id="labTag">R&amp;D</span></div>',
         '<div class="actRow">',
           '<button id="rotBtn">Rotate</button>',
           '<button id="delBtn">Delete</button>',
@@ -390,7 +405,7 @@ body.lab-on .labbtn svg{width:17px;height:17px}
           '<button id="zoomInBtn" aria-label="Zoom bay in">+</button>',
         '</div>',
         '<div class="slotsRow">',
-          '<span class="lbl">Designs</span>',
+          '<span class="lbl" id="designsLbl">Designs</span>',
           '<button class="slotBtn" data-slot="0">1</button>',
           '<button class="slotBtn" data-slot="1">2</button>',
           '<button class="slotBtn" data-slot="2">3</button>',
@@ -405,7 +420,7 @@ body.lab-on .labbtn svg{width:17px;height:17px}
       '</div>',
       '<div id="flightBar" class="hidden">',
         '<div class="throttleRow">',
-          '<label for="throttle">Throttle</label>',
+          '<label for="throttle" id="throttleLbl">Throttle</label>',
           '<input id="throttle" type="range" min="0" max="100" value="100" step="1">',
           '<b id="throttleVal">100%</b>',
           '<button id="ffBtn" aria-label="Flight speed: auto or manual" title="Tap to take over speed: AUTO, 1x, 2x, 4x">AUTO</button>',
@@ -418,7 +433,7 @@ body.lab-on .labbtn svg{width:17px;height:17px}
         '</div>',
       '</div>',
     '</div>',
-    '<p class="footNote">Rocket Yard v6 · original procedural art &amp; audio · part of the playloopdaily game set</p>'
+    '<p class="footNote" id="footNote">Rocket Yard v7 · original procedural art &amp; audio · part of the playloopdaily game set</p>'
   ].join("");
   document.body.appendChild(main);
 
@@ -471,7 +486,8 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
     const o = document.createElement("div");
     o.className = "overlay";
     o.style.zIndex = "40";
-    o.innerHTML = '<h2>[AD STUB]</h2><p>' + text + '</p><p class="sub">Plain/itch build: ads are stubs — nothing is loaded, no real ad.</p>';
+    const tr = window.__RYT || ((k)=>k);   // v7: copy follows the game language
+    o.innerHTML = '<h2>' + tr("adStubTitle") + '</h2><p>' + text + '</p><p class="sub">' + tr("adStubNote") + '</p>';
     document.getElementById("stage").appendChild(o);
     setTimeout(()=>{ o.remove(); done(); }, 1000);
   }
@@ -494,12 +510,12 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
     adBreak(placement, done){
       this.adLog.push({kind:"interstitial", placement, t:Date.now()});
       this.adShowing = true; soundRefreshSafe();
-      stubOverlay("Interstitial stub · placement: " + placement, ()=>{ this.adShowing = false; soundRefreshSafe(); done && done(); });
+      stubOverlay((window.__RYT ? window.__RYT("adStubInter", {id: placement}) : "Interstitial stub · placement: " + placement), ()=>{ this.adShowing = false; soundRefreshSafe(); done && done(); });
     },
     adReward(placement, onReward, onClose){
       this.adLog.push({kind:"rewarded", placement, t:Date.now()});
       this.adShowing = true; soundRefreshSafe();
-      stubOverlay("Rewarded stub · placement: " + placement, ()=>{
+      stubOverlay((window.__RYT ? window.__RYT("adStubReward", {id: placement}) : "Rewarded stub · placement: " + placement), ()=>{
         this.adShowing = false; soundRefreshSafe();
         onReward && onReward();     // stub always grants, so the ad path is testable offline
         onClose && onClose(true);
@@ -513,7 +529,8 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
 
 </script>
 <script>
-/* Rocket Yard v6 — build bay, flight physics, canvas art, UI wiring.
+/* Rocket Yard v7 — build bay, flight physics, canvas art, UI wiring.
+   v7: full EN/中文 i18n (lang token in early_unlocks) + More games entry (plain only).
    v6: chute-speed warning, coast auto fast-forward, per-build shareUrl, single-stage STAGE greyed,
    predicted-landing marker + wind readout + one-time first-landing grace, compact small-screen HUD,
    full-viewport responsive stage + fullscreen button. v5 central CFG; base physics/ladder untouched.
@@ -530,7 +547,7 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
      Change a value here and nowhere else. shareUrl is THE single backfill point:
      replace the placeholder with the live link after launch (one line). ---------- */
   const CFG = {
-    shareUrl: "ap00llo.github.io/playloop-daily/games/rocket-yard.html",  // BACKFILL after launch (single source)
+    shareUrl: "https://game.218060.xyz/games/rocket-yard.html",  // BACKFILL after launch (single source)
     physics: { gravity: 9.8, fuelDensity: 0.01, dragK: 0.00002, dragH: 8000,
                chuteTerminal: -6, safeV: 7, safeVx: 5, padHalf: 60,
                wind: 0.55, rcs: 4, orbitAlt: 100000, extraFuel: 1.3 },
@@ -550,6 +567,624 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
   const WIND_A = CFG.physics.wind, RCS_A = CFG.physics.rcs;
   const ORBIT_ALT = CFG.physics.orbitAlt;
   const EXTRA_FUEL = CFG.physics.extraFuel;
+
+  /* ---------- v7 i18n: full EN/中文 dictionary ----------
+     Every player-visible string goes through t(key, {params}); en values keep the
+     v6 wording verbatim so existing QA text assertions stay valid. The chosen
+     language rides in the existing early_unlocks save key as a lang:zh/lang:en
+     token (same packing precedent as the v4 $-economy tokens), so the Bridge
+     preload list stays at 12 keys. No token (v6 save) -> browser language:
+     zh* -> 中文, everything else -> English. */
+  const I18N = {
+    en: {
+      "metaDesc": "Rocket Yard — snap parts together, light the engine and chase the sky.",
+      "topSub": "Snap parts together, light the engine, chase the sky.",
+      "hudStepLbl": "Step", "hudBestLbl": "Best", "hudFlightsLbl": "Flights",
+      "dailyLbl": "Daily:", "streakLbl": "Streak", "creditsUnit": "cr",
+      "creditsTitle": "Flight credits — tap to open the R&D lab",
+      "hudAltLbl": "Alt", "hudSpdLbl": "Speed", "hudFuelLbl": "Fuel",
+      "canvasLabel": "Rocket Yard workshop and launch view",
+      "muteTitle": "Sound", "fsTitle": "Fullscreen", "fsExitTitle": "Exit fullscreen",
+      "pauseBtnTitle": "Pause", "tutSkip": "Skip",
+      "titleHelp": "Tap parts to snap a rocket together, then hit Launch. Climb higher to unlock new parts.",
+      "startBtn": "Start building",
+      "lockTitleDefault": "Part locked",
+      "unlockAdBtn": "Watch ad · unlock now", "lockCloseBtn": "Not now",
+      "doneTitleDefault": "Mission complete!", "nextBtn": "Continue",
+      "shareBtnDone": "Share card", "shareBtnEnd": "Share card",
+      "endTitleDefault": "Crashed!",
+      "reviveBtn": "Watch ad · rescue drone", "backBayBtn": "Back to bay (free)",
+      "replayBtn": "Replay fail", "copyFailBtn": "Copy fail line",
+      "shareTitle": "Flight card", "shareCvLabel": "Shareable flight card",
+      "copyShareBtn": "Copy text + link", "saveShareBtn": "Save image",
+      "shareCloseBtn": "Close",
+      "shareNote": "Copy the text or save the card — nothing is posted for you.",
+      "importTitle": "Import design",
+      "importHelp": "Paste a design code (RY3-...) from a friend. Your current rocket stays untouched until the code checks out.",
+      "importBtn": "Import", "importCancelBtn": "Cancel",
+      "labTitle": "R&D Lab",
+      "labNote": "Every launch pays credits — even a crash. Research is optional: the original 9 parts still clear all 5 steps.",
+      "labCloseBtn": "Close",
+      "pauseTitle": "Paused", "pauseResumeBtn": "Resume", "pauseBayBtn": "Back to bay",
+      "langLbl": "Language",
+      "labTag": "R&D",
+      "rotBtn": "Rotate", "delBtn": "Delete", "exampleBtn": "Example", "clearBtn": "Clear",
+      "zoomOutLabel": "Zoom bay out", "zoomInLabel": "Zoom bay in",
+      "designsLbl": "Designs", "saveBtn": "Save",
+      "copyCodeBtn": "Copy", "copyCodeTitle": "Copy design code",
+      "importCodeBtn": "Import", "importCodeTitle": "Import design code",
+      "launchBtn": "Launch",
+      "throttleLbl": "Throttle",
+      "ffLabel": "Flight speed: auto or manual",
+      "ffTitle": "Tap to take over speed: AUTO, 1x, 2x, 4x",
+      "leftLabel": "Nudge left", "rightLabel": "Nudge right",
+      "footNote": "Rocket Yard v7 · original procedural art & audio · part of the playloopdaily game set",
+      "adBadge": "AD", "slotLabel": "Design {n}",
+      "stepDone": "5/5 done",
+      "titleProgressAll": "All 5 steps cleared — free build!",
+      "titleProgress": "Step {n}/5 · {name} — {desc}",
+      "hudStages": "Stages <b>{n}</b>",
+      "stageBtnName": "STAGE", "chuteBtnName": "CHUTE",
+      "stageUrgentSub": "tank dry — drop it",
+      "stageSingleSub": "single stage",
+      "stageDropSub": "drop lower stage",
+      "stageTitleSingle": "Single stage — add a decoupler to stage",
+      "stageTitleDrop": "Drop the lower stage",
+      "chuteRippedName": "RIPPED", "chuteRippedSub": "too fast — gone",
+      "chuteOpenSub": "open", "chuteNoneSub": "none fitted",
+      "chuteTooFastSub": "TOO FAST {spd} &gt; {safe}",
+      "chuteSafeSub": "safe &le;{safe} m/s",
+      "chuteTitle": "Open the parachute below {safe} m/s or it rips",
+      "hudChuteOpen": "Chute <b>open</b>",
+      "hudChuteRipped": "Chute <b>ripped</b>",
+      "hudChuteWait": "Chute <b>wait &le;{safe}</b>",
+      "hudChuteSafe": "Chute safe <b>&le;{safe} m/s</b>",
+      "hudWindCalm": "Wind <b>calm</b>",
+      "hudWindDir": "Wind <b>{arrow} {v}</b>",
+      "fuelAdBtn": "+30% fuel", "fuelAdReady": "+30% fuel ready",
+      "dailyDoneChip": "done · {title}",
+      "dailyChipTitle": "{text} (same task for everyone, resets 00:00 UTC) — earn the title {title}{streak}",
+      "dailyChipStreak1": " · streak {n} day",
+      "dailyChipStreakN": " · streak {n} days",
+      "tut1": "Tap Launch and see how high it goes.",
+      "tut2": "Watch it fly — open CHUTE only below {v} m/s.",
+      "tut3": "Add one more fuel tank, then launch.",
+      "tut4": "Tank added — tap Launch.",
+      "shelfPtr": "New part on the shelf: {name} — tap it to build with it.",
+      "gapAll": "All 5 steps cleared — free build!",
+      "gapLand": "Next: {name} — land softly on the pad after 1 km.",
+      "gapToGo": "Next: {name} ({alt}) — {diff} to go.",
+      "gapReached": "Next: {name} ({alt}) — reached!",
+      "miniNone": "Fewest-parts record for {name}: none yet — title \"{title}\" at {max} parts or fewer.",
+      "miniRec": "Fewest parts for {name}: {rec} (title \"{title}\" at ≤{max}).{gap}",
+      "miniGapTrim": " You flew {mine} — trim {n} to tie it.",
+      "miniGapHold": " You hold the record.",
+      "valEmpty": "Add a capsule, a tank and an engine.",
+      "valNoPod": "Needs a capsule.",
+      "valManyPods": "Only one capsule per rocket.",
+      "valNoEngine": "Needs an engine.",
+      "valNoTank": "Needs a fuel tank.",
+      "valLocked": "Unlock {name} to fly this design.",
+      "valConnect": "Connect every part.",
+      "codePaste": "Paste a design code first.",
+      "codeShort": "That code is too short — check you copied all of it.",
+      "codeChars": "That code has characters a design code never uses.",
+      "codeChecksum": "Checksum mismatch — the code was copied incompletely.",
+      "codeNotRocket": "That code does not describe a rocket.",
+      "codeStacked": "That code stacks two parts in one cell.",
+      "researched": "Researched: {name}{extra}",
+      "researchedBooster": " — Booster unlocked!",
+      "researchedGyro": " — Gyro unlocked!",
+      "labBal": "{n} credits · {a}/{b} researched",
+      "labColP": "Propulsion", "labColR": "Recovery & guidance", "labColA": "Capstone",
+      "labNeeds": " · needs {names}", "labDone": "Done", "labCost": "{n} cr",
+      "shareTopAlt": "top altitude",
+      "shareSlogan": "Snap it. Launch it. Chase the sky.",
+      "shareStep": "Step {n}/5 · {date} UTC{streak}",
+      "shareStreak": " · streak {n}",
+      "shareText": "Rocket Yard {date} (UTC) — I flew {alt} with {parts} parts ({title}){streak}, R&D {a}/{b}. Beat my design: {code} · {url}",
+      "shareTextStreak": ", daily streak {n}",
+      "doneOrbit": "Orbit line reached!", "doneLadder": "Ladder climbed!",
+      "doneMission": "Mission complete!", "doneCrashed": "Crashed — but the goal counts!",
+      "doneCleared": "Cleared: {names}",
+      "newPart": "New part: {name}",
+      "flightStats": "Top altitude {alt} · top speed {v} m/s · {s} s{grace}",
+      "graceNote": " · first-landing grace: the ground crew caught you (one time)",
+      "dailyDoneLine": "Daily task complete — title earned: {title} · streak {n}{freeze}",
+      "dailyFreeze": " (freeze saved it)",
+      "miniNewTitle": " New title: {titles}.",
+      "payFlight": "Flight pay +{pay} credits · balance {bal} (tap the cr chip to research)",
+      "paySalvage": "Salvage pay +{pay} credits · balance {bal} (tap the cr chip to research)",
+      "endCrashed": "Crashed!", "endOrbit": "Orbit!", "endLanded": "Touched down",
+      "quoteOrbit": "Welcome to the quiet part of the sky.",
+      "quoteLanded": "Safe landing — now go higher!",
+      "quipRipped": "Chute ripped, nose first. {q}",
+      "quipNearMiss": "SO CLOSE — {diff} short of {name}! {q}",
+      "failText": "Rocket Yard fail: {q} Top altitude {alt} with {parts} parts. {gap} Design: {code} · {url}",
+      "reviveUsedNote": "Rescue drone already used this flight.",
+      "reviveNote": "Rescue drone sets you down gently at the pad — keeps your rocket.",
+      "pauseInfo": "Altitude {alt} · speed {v} m/s",
+      "lockTitleFmt": "{name} is locked",
+      "lockDesc": "Reach step {n} ({ladder}) to unlock it — or watch a short ad to unlock it now.",
+      "toastTapPart": "Tap a part, then tap the grid. Launch when ready!",
+      "toastLiftoff": "Liftoff!",
+      "toastTankDry": "Tank dry — press STAGE to light the next engine",
+      "toastAutoFf": "Fuel out — auto fast-forward to the next moment (tap AUTO to take over)",
+      "toastChuteTooFast": "Too fast for the chute — wait until {v} m/s or slower",
+      "toastNoStage": "No stage to drop — add a decoupler",
+      "toastCantDropPod": "Can't drop the capsule",
+      "toastStageSep": "Stage separated",
+      "toastNoChute": "This rocket has no parachute",
+      "toastChuteRipped": "Chute ripped! Deploy below {v} m/s",
+      "toastChuteOut": "Parachute out",
+      "toastRescue": "Rescue drone has you — gentle descent",
+      "toastReplay": "Replay — tap the view to skip",
+      "toastNoRoom": "No room there — part bounced back",
+      "toastUnlocked": "{name} unlocked!",
+      "toastAdLocked": "Ad not finished — part still locked",
+      "delSure": "Sure? Delete",
+      "toastDelAgain": "Tap Delete again to remove {name}",
+      "clearSure": "Sure? Clear all",
+      "toastClearAgain": "Tap Clear again to scrap the whole rocket",
+      "toastExample": "Example rocket loaded",
+      "toastNothingSave": "Nothing to save yet",
+      "toastSavedDesign": "Saved to design {n}",
+      "toastLoadedDesign": "Loaded design {n}",
+      "toastFuelAlready": "Extra fuel already loaded",
+      "toastFuelLoaded": "Extra fuel +30% for the next launch",
+      "toastAdNoFuel": "Ad not finished — no extra fuel",
+      "toastAdNoRevive": "Ad not finished — rocket still on the ground",
+      "dailyToast": "{text} · same for everyone, resets 00:00 UTC · reward: {title}{done}{streak}",
+      "dailyToastDone": " (done today)",
+      "dailyToastStreak": " · streak {n}d",
+      "copied": "Copied!",
+      "copyShareFail": "Copy failed — long-press the text",
+      "toastBuildFirst": "Build something first — then copy its code",
+      "codeCopiedBtn": "Code copied!",
+      "toastCodeCopied": "Design code copied: {code}",
+      "toastCodeFail": "Copy failed — your code: {code}",
+      "toastImportedLocked": "Imported! Locked parts marked: {names} — unlock to fly",
+      "toastImported": "Design imported — ready to launch",
+      "copyFailFail": "Copy failed",
+      "toastManualSpeed": "Manual speed 1x — tap again for 2x / 4x / AUTO",
+      "toastAutoOn": "Auto fast-forward on",
+      "savedBtn": "Saved!", "saveFailBtn": "Save failed",
+      "fsUnavailable": "Fullscreen is not available here — the game already fills the window",
+      "fsBlocked": "Fullscreen was blocked here — the game already fills the window",
+      "bayBuild": "B U I L D   B A Y", "baySnap": "S N A P   G R I D",
+      "lockedTag": "LOCKED",
+      "readyLaunch": "Ready to launch",
+      "zoomPan": "{z}× — two fingers drag to pan",
+      "placing": "Placing: {name} — tap a cell",
+      "landOnPad": "LAND ON PAD",
+      "landDir": "LAND {n} m {dir}", "dirRight": "right", "dirLeft": "left",
+      "drift": "DRIFT {x} m · {wind}",
+      "windCalm": "WIND calm", "windDir": "WIND {arrow} {v}",
+      "replayBanner": "REPLAY · slow motion",
+      "orbitBanner": "ORBIT LINE · 100 km",
+      "adStubTitle": "[AD STUB]",
+      "adStubNote": "Plain/itch build: ads are stubs — nothing is loaded, no real ad.",
+      "adStubInter": "Interstitial stub · placement: {id}",
+      "adStubReward": "Rewarded stub · placement: {id}",
+      "part.pod.name": "Capsule", "part.pod.desc": "Crew capsule — every rocket needs one.",
+      "part.chute.name": "Parachute", "part.chute.desc": "Slow the fall with CHUTE.",
+      "part.tank_s.name": "Small tank", "part.tank_s.desc": "50 L of fuel.",
+      "part.tank_b.name": "Big tank", "part.tank_b.desc": "120 L of fuel.",
+      "part.engine.name": "Main engine", "part.engine.desc": "300 kN of push.",
+      "part.fin.name": "Fins", "part.fin.desc": "Cuts sideways drift.",
+      "part.decoupler.name": "Decoupler", "part.decoupler.desc": "STAGE drops the lower stack.",
+      "part.land.name": "Lander", "part.land.desc": "Small engine for soft touchdown.",
+      "part.strut.name": "Struts", "part.strut.desc": "Extra steadiness.",
+      "part.booster.name": "Booster", "part.booster.desc": "R&D solid booster — punchy short burn.",
+      "part.gyro.name": "Gyro", "part.gyro.desc": "R&D attitude gyro — steadier flight.",
+      "tech.p1.name": "High-flow injector", "tech.p1.desc": "+10% main engine thrust",
+      "tech.p2.name": "Booster module", "tech.p2.desc": "Unlocks Booster part (155 kN, 35 L)",
+      "tech.p3.name": "Efficient nozzle", "tech.p3.desc": "+8% specific impulse (all engines)",
+      "tech.r1.name": "Reinforced canopy", "tech.r1.desc": "Chute safe speed 180 -> 220 m/s",
+      "tech.r2.name": "Landing & gyro kit", "tech.r2.desc": "Safe landing 8.5 / 6.5 m/s + Gyro part",
+      "tech.r3.name": "Guidance package", "tech.r3.desc": "+35% side thrust, -15% wind drift",
+      "tech.apex.name": "Reusable kit", "tech.apex.desc": "+10% tank fuel + Chief Engineer title",
+      "ladder.0.name": "Liftoff", "ladder.0.desc": "Climb 300 m",
+      "ladder.1.name": "18 km club", "ladder.1.desc": "Reach 18 km",
+      "ladder.2.name": "45 km club", "ladder.2.desc": "Reach 45 km",
+      "ladder.3.name": "Orbit line", "ladder.3.desc": "Reach 100 km",
+      "ladder.4.name": "Safe recovery", "ladder.4.desc": "Land softly on the pad",
+      "daily.feather.text": "Daily: 18 km with 5 parts or fewer",
+      "daily.feather.short": "18 km with 5 parts or fewer",
+      "daily.feather.title": "Featherweight",
+      "daily.gentle.text": "Daily: land softly on the pad",
+      "daily.gentle.short": "land softly on the pad",
+      "daily.gentle.title": "Gentle Giant",
+      "daily.minimal.text": "Daily: 5 km with 4 parts or fewer",
+      "daily.minimal.short": "5 km with 4 parts or fewer",
+      "daily.minimal.title": "Minimalist",
+      "daily.high.text": "Daily: reach 45 km",
+      "daily.high.short": "reach 45 km",
+      "daily.high.title": "Sky Scraper",
+      "daily.big.text": "Daily: 18 km with 7+ parts",
+      "daily.big.short": "18 km with 7+ parts",
+      "daily.big.title": "Big Builder",
+      "title.mini0": "Pocket Rocket", "title.mini1": "Light Climber",
+      "title.mini2": "Lean Machine", "title.mini3": "Orbit Minimalist",
+      "title.mini4": "Feather Landing", "title.chief": "Chief Engineer",
+      "title.orbitVeteran": "Orbit Veteran", "title.rookie": "Rookie",
+      "quip.0": "The pad is fine. The rocket, less so.",
+      "quip.1": "Gravity: 1 — Rocket: 0.",
+      "quip.2": "That's what test flights are for.",
+      "quip.3": "Back to the drafting table!",
+      "quip.4": "Every crater is a lesson.",
+      "quip.5": "Needs more oomph. Or less gravity.",
+      "fail.explosion.0": "That was less a landing, more a crater.",
+      "fail.explosion.1": "The rocket is now modern art. In pieces.",
+      "fail.explosion.2": "Boom. The pad sends its regards.",
+      "fail.tumble.0": "It rolled in like it owned the place. It did not.",
+      "fail.tumble.1": "A graceful tumble. The judges award no points.",
+      "fail.tumble.2": "Sideways is a direction. Not the right one.",
+      "fail.headfirst.0": "Nose-first. The ground was not impressed.",
+      "fail.headfirst.1": "Planted it. Sadly, rockets do not grow.",
+      "fail.headfirst.2": "Head-first landing: bold, brief, buried.",
+      "hudChuteInitial": "Chute safe <b>&le;180 m/s</b>",
+      "hudWindInitial": "Wind <b>0</b>", "hudStageInitial": "Stage <b>1/1</b>",
+      "stageBtnInitial": "STAGE<small>single stage</small>",
+      "chuteBtnInitial": "CHUTE<small>safe &le;180 m/s</small>",
+      "langEnBtn": "EN", "langZhBtn": "中文",
+      "codePlaceholder": "RY3-XXXX-XXXX",
+      "creditsChipAria": "Flight credits — open the R&D lab",
+      "dailyChipAria": "Daily task — tap for details",
+      "moreGamesPause": "More games", "moreGamesDone": "More games", "moreGamesEnd": "More games",
+    },
+    zh: {
+      "metaDesc": "Rocket Yard — 拼零件、点火发射，冲向天空。",
+      "topSub": "拼零件、点火发射，冲向天空。",
+      "hudStepLbl": "阶段", "hudBestLbl": "最高", "hudFlightsLbl": "飞行",
+      "dailyLbl": "每日：", "streakLbl": "连签", "creditsUnit": "点",
+      "creditsTitle": "飞行点数 — 点开研发实验室",
+      "hudAltLbl": "高度", "hudSpdLbl": "速度", "hudFuelLbl": "燃料",
+      "canvasLabel": "Rocket Yard 建造区与发射画面",
+      "muteTitle": "音效", "fsTitle": "全屏", "fsExitTitle": "退出全屏",
+      "pauseBtnTitle": "暂停", "tutSkip": "跳过",
+      "titleHelp": "点零件拼成火箭，再点发射。飞得越高，解锁的零件越多。",
+      "startBtn": "开始建造",
+      "lockTitleDefault": "零件未解锁",
+      "unlockAdBtn": "看广告 · 立即解锁", "lockCloseBtn": "先不用",
+      "doneTitleDefault": "任务完成！", "nextBtn": "继续",
+      "shareBtnDone": "分享卡", "shareBtnEnd": "分享卡",
+      "endTitleDefault": "坠毁了！",
+      "reviveBtn": "看广告 · 救援无人机", "backBayBtn": "回建造区（免费）",
+      "replayBtn": "回放失败", "copyFailBtn": "复制失败句",
+      "shareTitle": "飞行卡", "shareCvLabel": "可分享的飞行卡",
+      "copyShareBtn": "复制文案+链接", "saveShareBtn": "保存图片",
+      "shareCloseBtn": "关闭",
+      "shareNote": "复制文案或保存卡片即可 — 不会替你发布。",
+      "importTitle": "导入设计",
+      "importHelp": "粘贴朋友的设计码（RY3-…）。代码验证通过前，你现在的火箭不会被动。",
+      "importBtn": "导入", "importCancelBtn": "取消",
+      "labTitle": "研发实验室",
+      "labNote": "每次发射都得点数 — 坠毁也有。研发可选：最初的 9 个零件就能过全部 5 阶段。",
+      "labCloseBtn": "关闭",
+      "pauseTitle": "已暂停", "pauseResumeBtn": "继续", "pauseBayBtn": "回建造区",
+      "langLbl": "语言",
+      "labTag": "研发",
+      "rotBtn": "旋转", "delBtn": "删除", "exampleBtn": "示例", "clearBtn": "清空",
+      "zoomOutLabel": "缩小建造区", "zoomInLabel": "放大建造区",
+      "designsLbl": "设计", "saveBtn": "保存",
+      "copyCodeBtn": "复制", "copyCodeTitle": "复制设计码",
+      "importCodeBtn": "导入", "importCodeTitle": "导入设计码",
+      "launchBtn": "发射",
+      "throttleLbl": "油门",
+      "ffLabel": "飞行速度：自动或手动",
+      "ffTitle": "点按接管速度：AUTO、1x、2x、4x",
+      "leftLabel": "向左推", "rightLabel": "向右推",
+      "footNote": "Rocket Yard v7 · 原创程序化美术与音效 · playloopdaily 游戏集",
+      "adBadge": "广告", "slotLabel": "设计 {n}",
+      "stepDone": "5/5 完成",
+      "titleProgressAll": "5 个阶段全过 — 自由建造！",
+      "titleProgress": "阶段 {n}/5 · {name} — {desc}",
+      "hudStages": "级数 <b>{n}</b>",
+      "stageBtnName": "分离", "chuteBtnName": "开伞",
+      "stageUrgentSub": "油箱干了 — 丢掉它",
+      "stageSingleSub": "单级火箭",
+      "stageDropSub": "丢掉下级",
+      "stageTitleSingle": "单级火箭 — 加分离器才能分级",
+      "stageTitleDrop": "丢掉下级",
+      "chuteRippedName": "伞撕了", "chuteRippedSub": "太快了 — 没了",
+      "chuteOpenSub": "已打开", "chuteNoneSub": "没装伞",
+      "chuteTooFastSub": "太快 {spd} &gt; {safe}",
+      "chuteSafeSub": "安全 ≤{safe} m/s",
+      "chuteTitle": "在 {safe} m/s 以下开伞，否则会撕伞",
+      "hudChuteOpen": "伞 <b>已打开</b>",
+      "hudChuteRipped": "伞 <b>已撕裂</b>",
+      "hudChuteWait": "伞 <b>等 ≤{safe}</b>",
+      "hudChuteSafe": "开伞安全 <b>≤{safe} m/s</b>",
+      "hudWindCalm": "风 <b>平静</b>",
+      "hudWindDir": "风 <b>{arrow} {v}</b>",
+      "fuelAdBtn": "+30% 燃料", "fuelAdReady": "+30% 燃料就绪",
+      "dailyDoneChip": "完成 · {title}",
+      "dailyChipTitle": "{text}（全员同题，00:00 UTC 重置）— 赢得称号「{title}」{streak}",
+      "dailyChipStreak1": " · 连签 {n} 天",
+      "dailyChipStreakN": " · 连签 {n} 天",
+      "tut1": "点发射，看看能飞多高。",
+      "tut2": "看着它飞 — 速度低于 {v} m/s 才能开伞。",
+      "tut3": "再加一个燃料箱，然后发射。",
+      "tut4": "燃料箱加好了 — 点发射。",
+      "shelfPtr": "架子上有新零件：{name} — 点它就能用。",
+      "gapAll": "5 个阶段全过 — 自由建造！",
+      "gapLand": "下一阶段：{name} — 飞过 1 km 后轻落发射台。",
+      "gapToGo": "下一阶段：{name}（{alt}）— 还差 {diff}。",
+      "gapReached": "下一阶段：{name}（{alt}）— 已达成！",
+      "miniNone": "{name}最少零件纪录：暂无 — {max} 个零件以内赢得称号「{title}」。",
+      "miniRec": "{name}最少零件：{rec}（≤{max} 赢得称号「{title}」）。{gap}",
+      "miniGapTrim": " 你用了 {mine} 个 — 再减 {n} 个就能追平。",
+      "miniGapHold": " 纪录是你的。",
+      "valEmpty": "先加指令舱、燃料箱和发动机。",
+      "valNoPod": "缺指令舱。",
+      "valManyPods": "一枚火箭只能有一个指令舱。",
+      "valNoEngine": "缺发动机。",
+      "valNoTank": "缺燃料箱。",
+      "valLocked": "先解锁{name}才能飞这个设计。",
+      "valConnect": "把每个零件都连起来。",
+      "codePaste": "先粘贴设计码。",
+      "codeShort": "代码太短 — 检查是不是没复制全。",
+      "codeChars": "代码里有设计码不会出现的字符。",
+      "codeChecksum": "校验不符 — 代码没复制完整。",
+      "codeNotRocket": "这串代码不是一枚火箭。",
+      "codeStacked": "这串代码把两个零件叠在了一格里。",
+      "researched": "已研发：{name}{extra}",
+      "researchedBooster": " — 助推器解锁！",
+      "researchedGyro": " — 陀螺仪解锁！",
+      "labBal": "{n} 点 · 已研发 {a}/{b}",
+      "labColP": "推进", "labColR": "回收与制导", "labColA": "终极",
+      "labNeeds": " · 需要{names}", "labDone": "已研发", "labCost": "{n} 点",
+      "shareTopAlt": "最高高度",
+      "shareSlogan": "拼好它。发射它。冲向天空。",
+      "shareStep": "阶段 {n}/5 · {date} UTC{streak}",
+      "shareStreak": " · 连签 {n}",
+      "shareText": "Rocket Yard {date}（UTC）— 我用 {parts} 个零件飞到了 {alt}（{title}）{streak}，研发 {a}/{b}。来挑战我的设计：{code} · {url}",
+      "shareTextStreak": "，每日连签 {n}",
+      "doneOrbit": "到达轨道线！", "doneLadder": "连过数关！",
+      "doneMission": "任务完成！", "doneCrashed": "坠毁了 — 但目标达成！",
+      "doneCleared": "已过：{names}",
+      "newPart": "新零件：{name}",
+      "flightStats": "最高高度 {alt} · 最高速度 {v} m/s · {s} 秒{grace}",
+      "graceNote": " · 首次着陆宽限：地勤接住了你（仅此一次）",
+      "dailyDoneLine": "每日任务完成 — 赢得称号：{title} · 连签 {n}{freeze}",
+      "dailyFreeze": "（冻结保住了连签）",
+      "miniNewTitle": " 新称号：{titles}。",
+      "payFlight": "飞行收入 +{pay} 点 · 余额 {bal}（点点数芯片去研发）",
+      "paySalvage": "残骸回收 +{pay} 点 · 余额 {bal}（点点数芯片去研发）",
+      "endCrashed": "坠毁了！", "endOrbit": "入轨！", "endLanded": "平稳着陆",
+      "quoteOrbit": "欢迎来到天空安静的那一部分。",
+      "quoteLanded": "安全着陆 — 接下来飞更高！",
+      "quipRipped": "伞撕了，头朝下。{q}",
+      "quipNearMiss": "就差一点 — 距{name}只差 {diff}！{q}",
+      "failText": "Rocket Yard 失败：{q}最高高度 {alt}，用了 {parts} 个零件。{gap} 设计：{code} · {url}",
+      "reviveUsedNote": "这次飞行已经用过救援无人机了。",
+      "reviveNote": "救援无人机把你轻轻放到发射台 — 火箭保得住。",
+      "pauseInfo": "高度 {alt} · 速度 {v} m/s",
+      "lockTitleFmt": "{name}未解锁",
+      "lockDesc": "过阶段 {n}（{ladder}）即可解锁 — 或看一段广告立即解锁。",
+      "toastTapPart": "点一个零件，再点格子。准备好就发射！",
+      "toastLiftoff": "发射！",
+      "toastTankDry": "油箱干了 — 按分离点燃下一级发动机",
+      "toastAutoFf": "燃料耗尽 — 自动快进到下一个关键时刻（点 AUTO 接管）",
+      "toastChuteTooFast": "开伞太快了 — 等速度降到 {v} m/s 以下",
+      "toastNoStage": "没有可分离的级 — 加个分离器",
+      "toastCantDropPod": "不能丢指令舱",
+      "toastStageSep": "已分离",
+      "toastNoChute": "这枚火箭没装降落伞",
+      "toastChuteRipped": "伞撕了！要在 {v} m/s 以下开伞",
+      "toastChuteOut": "伞打开了",
+      "toastRescue": "救援无人机接住你了 — 慢慢下降",
+      "toastReplay": "回放中 — 点画面跳过",
+      "toastNoRoom": "那儿没位置 — 零件弹回来了",
+      "toastUnlocked": "{name}解锁了！",
+      "toastAdLocked": "广告没看完 — 零件仍未解锁",
+      "delSure": "确定删除？",
+      "toastDelAgain": "再点一次删除，移除{name}",
+      "clearSure": "确定清空？",
+      "toastClearAgain": "再点一次清空，拆掉整枚火箭",
+      "toastExample": "示例火箭已载入",
+      "toastNothingSave": "还没什么可保存的",
+      "toastSavedDesign": "已保存到设计 {n}",
+      "toastLoadedDesign": "已载入设计 {n}",
+      "toastFuelAlready": "额外燃料已经装好了",
+      "toastFuelLoaded": "下次发射额外燃料 +30%",
+      "toastAdNoFuel": "广告没看完 — 没有额外燃料",
+      "toastAdNoRevive": "广告没看完 — 火箭还在地上",
+      "dailyToast": "{text} · 全员同题，00:00 UTC 重置 · 奖励：{title}{done}{streak}",
+      "dailyToastDone": "（今天已完成）",
+      "dailyToastStreak": " · 连签 {n} 天",
+      "copied": "已复制！",
+      "copyShareFail": "复制失败 — 长按文案复制",
+      "toastBuildFirst": "先拼点什么 — 再复制它的设计码",
+      "codeCopiedBtn": "代码已复制！",
+      "toastCodeCopied": "设计码已复制：{code}",
+      "toastCodeFail": "复制失败 — 你的代码：{code}",
+      "toastImportedLocked": "已导入！未解锁零件已标记：{names} — 解锁后才能飞",
+      "toastImported": "设计已导入 — 可以发射了",
+      "copyFailFail": "复制失败",
+      "toastManualSpeed": "手动速度 1x — 再点切换 2x / 4x / AUTO",
+      "toastAutoOn": "自动快进已开启",
+      "savedBtn": "已保存！", "saveFailBtn": "保存失败",
+      "fsUnavailable": "这里不支持全屏 — 游戏已经铺满窗口了",
+      "fsBlocked": "全屏被拦截了 — 游戏已经铺满窗口了",
+      "bayBuild": "建 造 区", "baySnap": "拼 装 网 格",
+      "lockedTag": "未解锁",
+      "readyLaunch": "可以发射了",
+      "zoomPan": "{z}× — 双指拖动平移",
+      "placing": "放置中：{name} — 点一个格子",
+      "landOnPad": "落在台上",
+      "landDir": "落点 {n} m {dir}", "dirRight": "偏右", "dirLeft": "偏左",
+      "drift": "漂移 {x} m · {wind}",
+      "windCalm": "风 平静", "windDir": "风 {arrow} {v}",
+      "replayBanner": "回放 · 慢动作",
+      "orbitBanner": "轨道线 · 100 km",
+      "adStubTitle": "[广告占位]",
+      "adStubNote": "plain/itch 版：广告是占位 — 不加载任何东西，没有真广告。",
+      "adStubInter": "插屏占位 · 广告位：{id}",
+      "adStubReward": "激励占位 · 广告位：{id}",
+      "part.pod.name": "指令舱", "part.pod.desc": "乘员舱 — 每枚火箭都得有。",
+      "part.chute.name": "降落伞", "part.chute.desc": "点开伞减速下降。",
+      "part.tank_s.name": "小燃料箱", "part.tank_s.desc": "50 L 燃料。",
+      "part.tank_b.name": "大燃料箱", "part.tank_b.desc": "120 L 燃料。",
+      "part.engine.name": "主发动机", "part.engine.desc": "300 kN 推力。",
+      "part.fin.name": "尾翼", "part.fin.desc": "减少横向漂移。",
+      "part.decoupler.name": "分离器", "part.decoupler.desc": "分离时丢掉下级。",
+      "part.land.name": "着陆器", "part.land.desc": "软着陆用的小发动机。",
+      "part.strut.name": "支柱", "part.strut.desc": "更稳一点。",
+      "part.booster.name": "助推器", "part.booster.desc": "研发款固体助推器 — 短促有力。",
+      "part.gyro.name": "陀螺仪", "part.gyro.desc": "研发款姿态陀螺 — 飞得更稳。",
+      "tech.p1.name": "大流量喷注器", "tech.p1.desc": "主发动机推力 +10%",
+      "tech.p2.name": "助推器模块", "tech.p2.desc": "解锁助推器零件（155 kN，35 L）",
+      "tech.p3.name": "高效喷管", "tech.p3.desc": "比冲 +8%（全部发动机）",
+      "tech.r1.name": "强化伞衣", "tech.r1.desc": "开伞安全速度 180 → 220 m/s",
+      "tech.r2.name": "着陆与陀螺套件", "tech.r2.desc": "安全着陆 8.5 / 6.5 m/s + 陀螺仪零件",
+      "tech.r3.name": "制导包", "tech.r3.desc": "侧推 +35%，风漂 -15%",
+      "tech.apex.name": "可回收套件", "tech.apex.desc": "燃料箱燃料 +10% + 总工程师称号",
+      "ladder.0.name": "升空", "ladder.0.desc": "爬升 300 m",
+      "ladder.1.name": "18 km 俱乐部", "ladder.1.desc": "到达 18 km",
+      "ladder.2.name": "45 km 俱乐部", "ladder.2.desc": "到达 45 km",
+      "ladder.3.name": "轨道线", "ladder.3.desc": "到达 100 km",
+      "ladder.4.name": "安全回收", "ladder.4.desc": "轻落发射台",
+      "daily.feather.text": "每日：5 个零件以内到 18 km",
+      "daily.feather.short": "5 个零件以内到 18 km",
+      "daily.feather.title": "轻如羽毛",
+      "daily.gentle.text": "每日：轻落发射台",
+      "daily.gentle.short": "轻落发射台",
+      "daily.gentle.title": "温柔巨人",
+      "daily.minimal.text": "每日：4 个零件以内到 5 km",
+      "daily.minimal.short": "4 个零件以内到 5 km",
+      "daily.minimal.title": "极简主义者",
+      "daily.high.text": "每日：到达 45 km",
+      "daily.high.short": "到达 45 km",
+      "daily.high.title": "摩天者",
+      "daily.big.text": "每日：7+ 个零件到 18 km",
+      "daily.big.short": "7+ 个零件到 18 km",
+      "daily.big.title": "大建造师",
+      "title.mini0": "口袋火箭", "title.mini1": "轻装登高者",
+      "title.mini2": "精干机器", "title.mini3": "轨道极简者",
+      "title.mini4": "羽毛着陆", "title.chief": "总工程师",
+      "title.orbitVeteran": "轨道老手", "title.rookie": "新手",
+      "quip.0": "发射台没事。火箭就难说了。",
+      "quip.1": "重力 1 — 火箭 0。",
+      "quip.2": "试飞就是干这个的。",
+      "quip.3": "回绘图桌重来！",
+      "quip.4": "每个坑都是一课。",
+      "quip.5": "需要更多推力。或者更少重力。",
+      "fail.explosion.0": "那不叫着陆，叫砸坑。",
+      "fail.explosion.1": "火箭现在是现代艺术。碎片版。",
+      "fail.explosion.2": "砰。发射台向你致意。",
+      "fail.tumble.0": "它滚进来时像个主人。其实不是。",
+      "fail.tumble.1": "优雅的翻滚。评委不给分。",
+      "fail.tumble.2": "横着也是个方向。就是不对。",
+      "fail.headfirst.0": "头朝下。地面表示不服。",
+      "fail.headfirst.1": "种下去了。可惜火箭不会发芽。",
+      "fail.headfirst.2": "头朝下着陆：大胆、短暂、入土。",
+      "hudChuteInitial": "开伞安全 <b>≤180 m/s</b>",
+      "hudWindInitial": "风 <b>0</b>", "hudStageInitial": "级数 <b>1/1</b>",
+      "stageBtnInitial": "分离<small>单级火箭</small>",
+      "chuteBtnInitial": "开伞<small>安全 ≤180 m/s</small>",
+      "langEnBtn": "EN", "langZhBtn": "中文",
+      "codePlaceholder": "RY3-XXXX-XXXX",
+      "creditsChipAria": "飞行点数 — 打开研发实验室",
+      "dailyChipAria": "每日任务 — 点开看详情",
+      "moreGamesPause": "更多游戏", "moreGamesDone": "更多游戏", "moreGamesEnd": "更多游戏",
+    }
+  };
+  function autoLang(){
+    try{ return /^zh/i.test(String((navigator && navigator.language) || "")) ? "zh" : "en"; }
+    catch(e){ return "en"; }
+  }
+  let LANG = autoLang();
+  function t(key, params){
+    let s = (I18N[LANG] && I18N[LANG][key]) || I18N.en[key] || key;
+    if(params) for(const k of Object.keys(params)) s = s.split("{" + k + "}").join(String(params[k]));
+    return s;
+  }
+  window.__RYT = t;   // ad-stub overlay (adapter loads before game.js) reads copy here
+  /* canonical English data (PARTS/TECH/LADDER/DAILY_TASKS/MINI titles) stays the
+     storage/QA identity; only display goes through these lookups. */
+  function partName(id){ return t("part." + id + ".name"); }
+  function partDesc(id){ return t("part." + id + ".desc"); }
+  function techName(id){ return t("tech." + id + ".name"); }
+  function techDesc(id){ return t("tech." + id + ".desc"); }
+  function ladderName(i){ return t("ladder." + i + ".name"); }
+  function ladderDesc(i){ return t("ladder." + i + ".desc"); }
+  function dailyText(task){ return t("daily." + task.id + ".text"); }
+  function dailyShort(task){ return t("daily." + task.id + ".short"); }
+  function dailyTitle(task){ return t("daily." + task.id + ".title"); }
+  const TITLE_KEYS = { "Pocket Rocket":"title.mini0", "Light Climber":"title.mini1",
+    "Lean Machine":"title.mini2", "Orbit Minimalist":"title.mini3",
+    "Feather Landing":"title.mini4", "Chief Engineer":"title.chief",
+    "Orbit Veteran":"title.orbitVeteran", "Rookie":"title.rookie",
+    "Featherweight":"daily.feather.title", "Gentle Giant":"daily.gentle.title",
+    "Minimalist":"daily.minimal.title", "Sky Scraper":"daily.high.title",
+    "Big Builder":"daily.big.title",
+    "Liftoff":"ladder.0.name", "18 km club":"ladder.1.name", "45 km club":"ladder.2.name",
+    "Orbit line":"ladder.3.name", "Safe recovery":"ladder.4.name" };
+  function titleName(enTitle){ const k = TITLE_KEYS[enTitle]; return k ? t(k) : String(enTitle || ""); }
+  function setLang(l){
+    if(l !== "en" && l !== "zh") return;
+    LANG = l;
+    persistAll();          // lang token joins early_unlocks; 12 save keys unchanged
+    applyLang();
+  }
+  function applyLang(){
+    document.documentElement.lang = LANG === "zh" ? "zh-CN" : "en";
+    const meta = document.querySelector('meta[name="description"]');
+    if(meta) meta.setAttribute("content", t("metaDesc"));
+    const set = (id, key)=>{ const e = $(id); if(e) e.textContent = t(key); };
+    ["topSub","hudStepLbl","hudBestLbl","hudFlightsLbl","dailyLbl","streakLbl","creditsUnit",
+     "hudAltLbl","hudSpdLbl","hudFuelLbl","tutSkip","titleHelp","startBtn",
+     "lockCloseBtn","nextBtn","shareBtnDone","shareBtnEnd","backBayBtn",
+     "replayBtn","copyFailBtn","shareTitle","copyShareBtn","saveShareBtn","shareCloseBtn",
+     "shareNote","importTitle","importHelp","importBtn","importCancelBtn","labTitle",
+     "labNote","labCloseBtn","pauseTitle","pauseResumeBtn","pauseBayBtn","langLbl",
+     "labTag","rotBtn","delBtn","exampleBtn","clearBtn","designsLbl","saveBtn",
+     "copyCodeBtn","importCodeBtn","launchBtn","throttleLbl","footNote"].forEach(id=>set(id, id));
+    ["moreGamesPause","moreGamesDone","moreGamesEnd","langEnBtn","langZhBtn"].forEach(id=>set(id, id));
+    const ua = $("unlockAdBtn"); if(ua) ua.innerHTML = AD_ICO + t("unlockAdBtn");
+    const rv = $("reviveBtn"); if(rv) rv.innerHTML = AD_ICO + t("reviveBtn");
+    const ct = $("creditsChip"); if(ct){ ct.title = t("creditsTitle"); ct.setAttribute("aria-label", t("creditsChipAria")); }
+    const dc = $("dailyChip"); if(dc) dc.setAttribute("aria-label", t("dailyChipAria"));
+    const ci = $("codeInput"); if(ci) ci.setAttribute("placeholder", t("codePlaceholder"));
+    if(!F){ const hc = $("hudChute"); if(hc) hc.innerHTML = t("hudChuteInitial");
+      const hw = $("hudWind"); if(hw) hw.innerHTML = t("hudWindInitial");
+      const hs = $("hudStage"); if(hs) hs.innerHTML = t("hudStageInitial");
+      const sb0 = $("stageBtn"); if(sb0) sb0.innerHTML = t("stageBtnInitial");
+      const cb0 = $("chuteBtn"); if(cb0) cb0.innerHTML = t("chuteBtnInitial"); }
+    const mb = $("muteBtn"); if(mb){ mb.title = t("muteTitle"); mb.setAttribute("aria-label", t("muteTitle")); }
+    const pb = $("pauseBtn"); if(pb){ pb.title = t("pauseBtnTitle"); pb.setAttribute("aria-label", t("pauseBtnTitle")); }
+    const cvEl = $("cv"); if(cvEl) cvEl.setAttribute("aria-label", t("canvasLabel"));
+    const sc = $("shareCv"); if(sc) sc.setAttribute("aria-label", t("shareCvLabel"));
+    const zo = $("zoomOutBtn"); if(zo) zo.setAttribute("aria-label", t("zoomOutLabel"));
+    const zi = $("zoomInBtn"); if(zi) zi.setAttribute("aria-label", t("zoomInLabel"));
+    const cc = $("copyCodeBtn"); if(cc) cc.title = t("copyCodeTitle");
+    const ic = $("importCodeBtn"); if(ic) ic.title = t("importCodeTitle");
+    const ff = $("ffBtn"); if(ff){ ff.title = t("ffTitle"); ff.setAttribute("aria-label", t("ffLabel")); }
+    const lb = $("leftBtn"); if(lb) lb.setAttribute("aria-label", t("leftLabel"));
+    const rb = $("rightBtn"); if(rb) rb.setAttribute("aria-label", t("rightLabel"));
+    document.querySelectorAll(".slotBtn").forEach(b=>b.setAttribute("aria-label", t("slotLabel", {n: (+b.dataset.slot) + 1})));
+    document.querySelectorAll(".pbtn .adbadge").forEach(b=>{ b.textContent = t("adBadge"); });
+    const le = $("langEnBtn"), lz = $("langZhBtn");
+    if(le) le.classList.toggle("on", LANG === "en");
+    if(lz) lz.classList.toggle("on", LANG === "zh");
+    syncFsBtn();
+    disarm();
+    updatePalette(); updateFuelAdBtn(); updateHud();
+    if(tut) tutShow(tut);
+    if(state === "ended" && F){
+      if(!$("ovDone").classList.contains("hidden")) $("doneTitle").textContent = doneTitleText();
+      else if(!$("ovEnd").classList.contains("hidden"))
+        $("endTitle").textContent = F.status === "crashed" ? t("endCrashed") : (F.status === "orbit" ? t("endOrbit") : t("endLanded"));
+    }
+    if(state === "paused" && F)
+      $("pauseInfo").textContent = t("pauseInfo", {alt: fmtM(Math.max(0, F.alt)), v: Math.round(Math.abs(F.v))});
+    if(lockPart && !$("ovLock").classList.contains("hidden")) showLock(lockPart);
+    if(!$("ovLab").classList.contains("hidden")) openLab();
+    bayDirty = true;
+    fitLayout();
+  }
 
   /* ---------- parts ---------- */
   const PARTS = {
@@ -718,7 +1353,7 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
       adapter.saveSet("save_version", 3);
       adapter.saveSet("slots", S.slots);
       adapter.saveSet("step", S.step);
-      adapter.saveSet("early_unlocks", S.earlyUnlocks.concat(ecoTokens()));
+      adapter.saveSet("early_unlocks", S.earlyUnlocks.concat(ecoTokens(), ["lang:" + LANG]));
       adapter.saveSet("muted", S.muted);
       adapter.saveSet("best_alt", Math.round(S.bestAlt));
       adapter.saveSet("flights", S.flights);
@@ -736,7 +1371,12 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
       while(S.slots.length < 3) S.slots.push(null);
       const st = adapter.saveGet("step"); if(typeof st === "number") S.step = clamp(Math.round(st), 0, LADDER.length);
       const eu = adapter.saveGet("early_unlocks");
-      if(Array.isArray(eu)){ S.earlyUnlocks = eu.filter(x=>PARTS[x]); ecoParse(eu); }
+      if(Array.isArray(eu)){ S.earlyUnlocks = eu.filter(x=>PARTS[x]); ecoParse(eu);
+        /* v7 lang token: v6 saves have none (keep browser auto-detect); a v6 build
+           reading a v7 save filters the token out harmlessly and drops it on its
+           next persist, so downgrading only loses the language choice. */
+        const lt = eu.find(x=>x === "lang:zh" || x === "lang:en");
+        if(lt) LANG = lt.slice(5); }
       S.muted = !!adapter.saveGet("muted");
       const b = adapter.saveGet("best_alt"); if(typeof b === "number" && isFinite(b)) S.bestAlt = b;
       const f = adapter.saveGet("flights"); if(typeof f === "number" && isFinite(f)) S.flights = Math.max(0, Math.round(f));
@@ -819,7 +1459,8 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
     if(id === "apex" && S.titles.indexOf("Chief Engineer") < 0) S.titles.push("Chief Engineer");
     persistAll(); updatePalette(); updateHud(); openLab();
     sfx("sfx_unlock", 0.7);
-    toast("Researched: " + n.name + (n.id === "p2" ? " — Booster unlocked!" : n.id === "r2" ? " — Gyro unlocked!" : ""));
+    toast(t("researched", {name: techName(n.id),
+      extra: n.id === "p2" ? t("researchedBooster") : n.id === "r2" ? t("researchedGyro") : ""}));
     return true;
   }
   /* payout on every flight, including crashes (salvage); bounded to keep the economy readable */
@@ -943,16 +1584,16 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
     return n === pl.length;
   }
   function validate(){
-    if(!parts.length) return {ok:false, msg:"Add a capsule, a tank and an engine."};
+    if(!parts.length) return {ok:false, msg:t("valEmpty")};
     const st = flightStats(parts);
     const pods = parts.filter(p=>p.id === "pod").length;
-    if(pods === 0) return {ok:false, msg:"Needs a capsule."};
-    if(pods > 1) return {ok:false, msg:"Only one capsule per rocket."};
-    if(!st.thrust) return {ok:false, msg:"Needs an engine."};
-    if(!st.fuelCap) return {ok:false, msg:"Needs a fuel tank."};
+    if(pods === 0) return {ok:false, msg:t("valNoPod")};
+    if(pods > 1) return {ok:false, msg:t("valManyPods")};
+    if(!st.thrust) return {ok:false, msg:t("valNoEngine")};
+    if(!st.fuelCap) return {ok:false, msg:t("valNoTank")};
     const lockedIn = parts.find(p=>p.li && !isUnlocked(p.id));
-    if(lockedIn) return {ok:false, msg:"Unlock " + PARTS[lockedIn.id].name + " to fly this design."};
-    if(!allConnected(parts)) return {ok:false, msg:"Connect every part."};
+    if(lockedIn) return {ok:false, msg:t("valLocked", {name: partName(lockedIn.id)})};
+    if(!allConnected(parts)) return {ok:false, msg:t("valConnect")};
     return {ok:true, msg:""};
   }
 
@@ -974,16 +1615,16 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
   }
   function decodeDesign(raw){
     const fail = msg => ({ok:false, msg});
-    if(typeof raw !== "string") return fail("Paste a design code first.");
-    let t = raw.toUpperCase().replace(/[\s-]/g, "");
-    if(t.indexOf("RY3") === 0) t = t.slice(3);
-    t = t.replace(/O/g, "0").replace(/[IL]/g, "1");   // friendly aliases
-    if(t.length < 5) return fail("That code is too short — check you copied all of it.");
-    for(const ch of t) if(CODE_ALPHABET.indexOf(ch) < 0) return fail("That code has characters a design code never uses.");
-    const body = t.slice(0, -2), chk = t.slice(-2);
+    if(typeof raw !== "string") return fail(t("codePaste"));
+    let code = raw.toUpperCase().replace(/[\s-]/g, "");
+    if(code.indexOf("RY3") === 0) code = code.slice(3);
+    code = code.replace(/O/g, "0").replace(/[IL]/g, "1");   // friendly aliases
+    if(code.length < 5) return fail(t("codeShort"));
+    for(const ch of code) if(CODE_ALPHABET.indexOf(ch) < 0) return fail(t("codeChars"));
+    const body = code.slice(0, -2), chk = code.slice(-2);
     let sum = 0; for(let i=0;i<body.length;i++) sum = (sum + CODE_ALPHABET.indexOf(body[i]) * (i + 3)) % 1024;
     if(CODE_ALPHABET[(sum >> 5) & 31] + CODE_ALPHABET[sum & 31] !== chk)
-      return fail("Checksum mismatch — the code was copied incompletely.");
+      return fail(t("codeChecksum"));
     let acc = 0, nbits = 0, pos = 0;
     const read = n=>{
       while(nbits < n){
@@ -993,13 +1634,13 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
       nbits -= n; const v = (acc >> nbits) & ((1 << n) - 1); acc &= (1 << nbits) - 1; return v;
     };
     const count = read(6);
-    if(count < 1 || count > COLS * ROWS) return fail("That code does not describe a rocket.");
+    if(count < 1 || count > COLS * ROWS) return fail(t("codeNotRocket"));
     const out = [], seen = new Set();
     for(let i=0;i<count;i++){
       const idIdx = read(4), x = read(3), y = read(4), rot = read(2);
-      if(idIdx < 0 || idIdx >= ORDER.length || x >= COLS || y >= ROWS) return fail("That code does not describe a rocket.");
+      if(idIdx < 0 || idIdx >= ORDER.length || x >= COLS || y >= ROWS) return fail(t("codeNotRocket"));
       const key = x + "," + y;
-      if(seen.has(key)) return fail("That code stacks two parts in one cell.");
+      if(seen.has(key)) return fail(t("codeStacked"));
       seen.add(key);
       out.push({id: ORDER[idIdx], x, y, rot, li: false});
     }
@@ -1019,19 +1660,19 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
     let idx = S.step < LADDER.length ? S.step : LADDER.length - 1;
     if(F) for(let i=LADDER.length-1;i>=0;i--) if(achieved(i, F.status, F.maxAlt)){ idx = i; break; }
     const rec = S.mini[idx], th = MINI[idx];
-    const name = LADDER[idx].name;
-    if(rec == null) return "Fewest-parts record for " + name + ": none yet — title \"" + th.title + "\" at " + th.max + " parts or fewer.";
+    const name = ladderName(idx);
+    if(rec == null) return t("miniNone", {name, title: titleName(th.title), max: th.max});
     const mine = F ? F.launchParts : null;
     let gap = "";
-    if(mine != null && mine > rec) gap = " You flew " + mine + " — trim " + (mine - rec) + " to tie it.";
-    else if(mine != null && mine === rec) gap = " You hold the record.";
-    return "Fewest parts for " + name + ": " + rec + " (title \"" + th.title + "\" at \u2264" + th.max + ")." + gap;
+    if(mine != null && mine > rec) gap = t("miniGapTrim", {mine, n: mine - rec});
+    else if(mine != null && mine === rec) gap = t("miniGapHold");
+    return t("miniRec", {name, rec, title: titleName(th.title), max: th.max, gap});
   }
 
   /* ---------- UI helpers ---------- */
   function toast(msg){
-    const t = $("toast"); if(!t) return;
-    t.textContent = msg; t.classList.add("on");
+    const el = $("toast"); if(!el) return;
+    el.textContent = msg; el.classList.add("on");
     toastT = 1.8;
   }
   function showScreen(id){
@@ -1039,6 +1680,13 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
       const e = $(k); if(!e) return;
       if(k === id) e.classList.remove("hidden"); else e.classList.add("hidden");
     });
+    // 实测修复: 教程条 z-index 高于 overlay, 任一 overlay 打开时先藏起防叠字;
+    // 关闭后若教程仍在进行则恢复 (goBuild 随后会把 step2 推进到 step3)
+    const tb = $("tutBar");
+    if(tb){
+      if(id) tb.classList.add("hidden");
+      else if(tut && state !== "ended" && state !== "paused") tutShow(tut);
+    }
   }
   function applyDeviceUI(){
     const touch = adapter && adapter.isTouchDevice ? adapter.isTouchDevice() : true;
@@ -1068,7 +1716,7 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
   function isFullscreen(){ return !!(document.fullscreenElement || document.webkitFullscreenElement); }
   function syncFsBtn(){
     const b = $("fsBtn"); if(!b) return;
-    b.title = isFullscreen() ? "Exit fullscreen" : "Fullscreen";
+    b.title = isFullscreen() ? t("fsExitTitle") : t("fsTitle");
     b.setAttribute("aria-label", b.title);
     b.classList.toggle("on", isFullscreen());
     fitKey = ""; fitLayout();
@@ -1083,25 +1731,25 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
       }
       const root = document.documentElement;
       const req = root.requestFullscreen || root.webkitRequestFullscreen;
-      if(!req){ toast("Fullscreen is not available here — the game already fills the window"); return; }
+      if(!req){ toast(t("fsUnavailable")); return; }
       let r;
       try{ r = req.call(root, {navigationUI: "hide"}); }
       catch(e){ r = req.call(root); }
-      if(r && r.catch) r.catch(()=>toast("Fullscreen was blocked here — the game already fills the window"));
-    }catch(e){ toast("Fullscreen is not available here — the game already fills the window"); }
+      if(r && r.catch) r.catch(()=>toast(t("fsBlocked")));
+    }catch(e){ toast(t("fsUnavailable")); }
   }
 
   function disarm(){
     armDel = null; armClear = false;
     const d = $("delBtn"), cl = $("clearBtn");
-    if(d) d.textContent = "Delete";
-    if(cl) cl.textContent = "Clear";
+    if(d) d.textContent = t("delBtn");
+    if(cl) cl.textContent = t("clearBtn");
   }
   let labRowKey = "";
   function updateLabRow(){
     const row = $("labRow"); if(!row) return;
     const ids = ["booster","gyro"].filter(isUnlocked);
-    const key = ids.join(",") + "|" + (held || "");
+    const key = ids.join(",") + "|" + (held || "") + "|" + LANG;
     row.classList.toggle("hidden", !ids.length);
     document.body.classList.toggle("lab-on", !!ids.length);
     if(key !== labRowKey){
@@ -1111,7 +1759,8 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
         const b = document.createElement("button");
         b.type = "button"; b.className = "labbtn" + (held === id ? " on" : "");
         b.dataset.part = id;
-        b.innerHTML = (window.__RYIcon && window.__RYIcon[id] ? window.__RYIcon[id] : "") + "<span>" + PARTS[id].name + "</span>";
+        b.title = partDesc(id);
+        b.innerHTML = (window.__RYIcon && window.__RYIcon[id] ? window.__RYIcon[id] : "") + "<span>" + partName(id) + "</span>";
         row.appendChild(b);
       }
       fitLayout();   // prototype shelf changes height: re-fit so no page scroll on small phones
@@ -1124,7 +1773,8 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
     updateLabRow();
     document.querySelectorAll(".pbtn").forEach(b=>{
       const id = b.dataset.part, d = PARTS[id];
-      b.querySelector(".nm").textContent = d.name;
+      b.querySelector(".nm").textContent = partName(id);
+      b.title = partDesc(id);
       const un = isUnlocked(id);
       b.classList.toggle("locked", !un);
       b.classList.toggle("on", held === id && un);
@@ -1143,11 +1793,11 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
   function updateFuelAdBtn(){
     const b = $("fuelAdBtn");
     b.classList.toggle("on", extraFuel);
-    b.innerHTML = AD_ICO + (extraFuel ? "+30% fuel ready" : "+30% fuel");
+    b.innerHTML = AD_ICO + t(extraFuel ? "fuelAdReady" : "fuelAdBtn");
   }
   function updateHud(){
     const stepN = Math.min(S.step + 1, LADDER.length);
-    $("hudStep").textContent = (S.step >= LADDER.length ? "5/5 done" : stepN + "/5");
+    $("hudStep").textContent = (S.step >= LADDER.length ? t("stepDone") : stepN + "/5");
     $("hudBest").textContent = fmtM(S.bestAlt);
     $("hudFlights").textContent = String(S.flights);
     $("hudStreak").textContent = String(S.streak.count);
@@ -1156,8 +1806,8 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
     updateDailyChip();
     $("goalFill").style.width = (S.step / LADDER.length * 100) + "%";
     $("titleProgress").textContent = S.step >= LADDER.length
-      ? "All 5 steps cleared — free build!"
-      : "Step " + stepN + "/5 · " + LADDER[S.step].name + " — " + LADDER[S.step].desc;
+      ? t("titleProgressAll")
+      : t("titleProgress", {n: stepN, name: ladderName(S.step), desc: ladderDesc(S.step)});
     if(F){
       $("hudAlt").textContent = fmtM(Math.max(0, F.alt));
       $("hudSpd").textContent = Math.round(Math.abs(F.v)) + " m/s";
@@ -1165,7 +1815,7 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
       $("hudFuel").style.width = Math.round(pct * 100) + "%";
       $("hudFuelPct").textContent = Math.round(pct * 100) + "%";
       const lowers = stageInfo(F.parts).lowers.length;
-      $("hudStage").innerHTML = "Stages <b>" + (lowers + 1) + "</b>";
+      $("hudStage").innerHTML = t("hudStages", {n: lowers + 1});
       /* v6 item 4: single-stage STAGE greyed out; dry tank + stage waiting = urgent */
       const sb = $("stageBtn");
       const actNow = activeStage(F.parts, F.chute);
@@ -1173,10 +1823,9 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
         stageComps(F.parts, F.chute).some(c=>c !== actNow && c.thrust > 0 && c.fuel > 0);
       sb.disabled = lowers === 0;
       sb.classList.toggle("urgent", stageWaiting);
-      sb.innerHTML = stageWaiting ? "STAGE!<small>tank dry — drop it</small>"
-        : lowers === 0 ? "STAGE<small>single stage</small>"
-        : "STAGE<small>drop lower stage</small>";
-      sb.title = lowers === 0 ? "Single stage — add a decoupler to stage" : "Drop the lower stage";
+      sb.innerHTML = t("stageBtnName") + (stageWaiting ? "!" : "") + "<small>" +
+        t(stageWaiting ? "stageUrgentSub" : lowers === 0 ? "stageSingleSub" : "stageDropSub") + "</small>";
+      sb.title = t(lowers === 0 ? "stageTitleSingle" : "stageTitleDrop");
       /* v6 item 1: chute safe speed always visible; flashing warning when too fast */
       const safeV = chuteSafeV(), spd = Math.abs(F.v);
       const hasChutePart = flightStats(F.parts).hasChute;
@@ -1185,22 +1834,24 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
       cb.classList.toggle("on", !!F.chute);
       cb.classList.toggle("tooFast", tooFast);
       cb.classList.toggle("safeNow", hasChutePart && !F.chute && !F.chuteRipped && !tooFast && F.v < 0);
-      cb.innerHTML = F.chuteRipped ? "RIPPED<small>too fast — gone</small>"
-        : F.chute ? "CHUTE<small>open</small>"
-        : !hasChutePart ? "CHUTE<small>none fitted</small>"
-        : tooFast ? "CHUTE<small>TOO FAST " + Math.round(spd) + " &gt; " + safeV + "</small>"
-        : "CHUTE<small>safe &le;" + safeV + " m/s</small>";
-      cb.title = "Open the parachute below " + safeV + " m/s or it rips";
+      cb.innerHTML = (F.chuteRipped ? t("chuteRippedName") : t("chuteBtnName")) + "<small>" +
+        (F.chuteRipped ? t("chuteRippedSub")
+        : F.chute ? t("chuteOpenSub")
+        : !hasChutePart ? t("chuteNoneSub")
+        : tooFast ? t("chuteTooFastSub", {spd: Math.round(spd), safe: safeV})
+        : t("chuteSafeSub", {safe: safeV})) + "</small>";
+      cb.title = t("chuteTitle", {safe: safeV});
       const hc = $("hudChute");
       hc.classList.toggle("warn", tooFast);
       hc.classList.toggle("safe", hasChutePart && !F.chute && !F.chuteRipped && !tooFast && F.v < 0);
-      hc.innerHTML = F.chute ? "Chute <b>open</b>"
-        : F.chuteRipped ? "Chute <b>ripped</b>"
-        : tooFast ? "Chute <b>wait &le;" + safeV + "</b>"
-        : "Chute safe <b>&le;" + safeV + " m/s</b>";
+      hc.innerHTML = F.chute ? t("hudChuteOpen")
+        : F.chuteRipped ? t("hudChuteRipped")
+        : tooFast ? t("hudChuteWait", {safe: safeV})
+        : t("hudChuteSafe", {safe: safeV});
       $("spdChip").classList.toggle("warn", tooFast);
       const wNow = windNow();
-      $("hudWind").innerHTML = "Wind <b>" + (Math.abs(wNow) < 0.05 ? "calm" : (wNow > 0 ? "&gt;&gt; " : "&lt;&lt; ") + Math.abs(wNow).toFixed(1)) + "</b>";
+      $("hudWind").innerHTML = Math.abs(wNow) < 0.05 ? t("hudWindCalm")
+        : t("hudWindDir", {arrow: wNow > 0 ? "&gt;&gt;" : "&lt;&lt;", v: Math.abs(wNow).toFixed(1)});
       /* v6 item 2: speed button shows AUTO factor until the player takes over */
       const fb = $("ffBtn");
       if(F.ffManual){ fb.textContent = F.ff + "x"; fb.classList.toggle("on", F.ff > 1); }
@@ -1221,32 +1872,32 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
 
   /* ---------- v2: tutorial / daily / gap / celebration / share ---------- */
   function updateDailyChip(){
-    const t = dailyTask(), done = dailyDoneToday();
-    $("dailyTxt").textContent = done ? ("done · " + t.title) : t.text.replace("Daily: ","");
+    const task = dailyTask(), done = dailyDoneToday();
+    $("dailyTxt").textContent = done ? t("dailyDoneChip", {title: dailyTitle(task)}) : dailyShort(task);
     $("dailyChip").classList.toggle("done", done);
-    $("dailyChip").title = t.text + " (same task for everyone, resets 00:00 UTC) — earn the title " + t.title +
-      (S.streak.count ? " · streak " + S.streak.count + " day" + (S.streak.count > 1 ? "s" : "") : "");
+    $("dailyChip").title = t("dailyChipTitle", {text: dailyText(task), title: dailyTitle(task),
+      streak: S.streak.count ? t(S.streak.count > 1 ? "dailyChipStreakN" : "dailyChipStreak1", {n: S.streak.count}) : ""});
   }
   function gapText(){
-    if(S.step >= LADDER.length) return "All 5 steps cleared — free build!";
+    if(S.step >= LADDER.length) return t("gapAll");
     const L = LADDER[S.step];
-    if(L.land) return "Next: " + L.name + " — land softly on the pad after 1 km.";
+    if(L.land) return t("gapLand", {name: ladderName(S.step)});
     const diff = L.alt - (F ? F.maxAlt : 0);
-    return diff > 0 ? ("Next: " + L.name + " (" + fmtM(L.alt) + ") — " + fmtM(diff) + " to go.")
-                    : ("Next: " + L.name + " (" + fmtM(L.alt) + ") — reached!");
+    return diff > 0 ? t("gapToGo", {name: ladderName(S.step), alt: fmtM(L.alt), diff: fmtM(diff)})
+                    : t("gapReached", {name: ladderName(S.step), alt: fmtM(L.alt)});
   }
   function tutShow(step){
     tut = step;
     const bar = $("tutBar");
     document.querySelectorAll(".tutPulse").forEach(e=>e.classList.remove("tutPulse"));
     if(!step){ bar.classList.add("hidden"); return; }
-    const msgs = {1:"Tap Launch and see how high it goes.",
-                  2:"Watch it fly — open CHUTE only below " + chuteSafeV() + " m/s.",
-                  3:"Add one more fuel tank, then launch.",
-                  4:"Tank added — tap Launch."};
+    const msgs = {1:t("tut1"), 2:t("tut2", {v: chuteSafeV()}), 3:t("tut3"), 4:t("tut4")};
     $("tutStep").textContent = Math.min(step,3) + "/3";
     $("tutTxt").textContent = msgs[step];
-    bar.classList.remove("hidden");
+    // 实测修复: 结算/暂停 overlay 期间教程条不得叠字 (z23 高于 overlay);
+    // 步骤状态保留, 回建造区/恢复飞行时由 showScreen(null)/goBuild 重新显示
+    if(state === "ended" || state === "paused") bar.classList.add("hidden");
+    else bar.classList.remove("hidden");
     if(step === 1 || step === 4) $("launchBtn").classList.add("tutPulse");
     if(step === 3){
       tutStep3Visible = true;
@@ -1285,7 +1936,7 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
   function pointAtShelf(id){
     const b = document.querySelector('.pbtn[data-part="' + id + '"]');
     const ptr = $("shelfPtr");
-    ptr.textContent = "New part on the shelf: " + PARTS[id].name + " — tap it to build with it.";
+    ptr.textContent = t("shelfPtr", {name: partName(id)});
     ptr.classList.add("on");
     if(b) b.classList.add("shelfNew");
     shelfTimer = 6;
@@ -1345,30 +1996,30 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
     x2.fillStyle = CFG.colors.gold; x2.font = "800 44px system-ui,sans-serif";
     x2.fillText(fmtM(alt), 300, 120);
     x2.fillStyle = "#fff"; x2.font = "700 22px system-ui,sans-serif";
-    x2.fillText("top altitude", 302, 150);
+    x2.fillText(t("shareTopAlt"), 302, 150);
     x2.font = "800 26px system-ui,sans-serif"; x2.fillStyle = "#8fdcff";
-    x2.fillText(currentTitle(), 302, 196);
+    x2.fillText(titleName(currentTitle()), 302, 196);
     x2.fillStyle = "#eaf3ff"; x2.font = "600 15px system-ui,sans-serif";
-    x2.fillText("Snap it. Launch it. Chase the sky.", 302, 228);
+    x2.fillText(t("shareSlogan"), 302, 228);
     x2.fillStyle = "rgba(234,243,255,.7)"; x2.font = "600 13px system-ui,sans-serif";
-    x2.fillText("Step " + Math.min(S.step, LADDER.length) + "/5 · " + utcKey() + " UTC" +
-      (S.streak.count ? " · streak " + S.streak.count : ""), 302, 256);
+    x2.fillText(t("shareStep", {n: Math.min(S.step, LADDER.length), date: utcKey(),
+      streak: S.streak.count ? t("shareStreak", {n: S.streak.count}) : ""}), 302, 256);
     x2.fillStyle = CFG.colors.gold; x2.font = "800 19px system-ui,sans-serif";
     x2.fillText("ROCKET YARD", 18, H2-14);
     const code = encodeDesign(parts.length ? parts : design);
     const nParts = F ? F.launchParts : design.length;
-    lastShareText = "Rocket Yard " + utcKey() + " (UTC) — I flew " + fmtM(alt) + " with " + nParts +
-      " parts (" + currentTitle() + ")" + (S.streak.count ? ", daily streak " + S.streak.count : "") +
-      ", R&D " + techList().length + "/" + TECH.length +
-      ". Beat my design: " + code + " · " + CFG.shareUrl;
+    lastShareText = t("shareText", {date: utcKey(), alt: fmtM(alt), parts: nParts,
+      title: titleName(currentTitle()),
+      streak: S.streak.count ? t("shareTextStreak", {n: S.streak.count}) : "",
+      a: techList().length, b: TECH.length, code, url: CFG.shareUrl});
     $("shareTxt").textContent = lastShareText;
   }
   function openLab(){
-    $("labBal").textContent = S_eco.credits + " credits · " + techList().length + "/" + TECH.length + " researched";
+    $("labBal").textContent = t("labBal", {n: S_eco.credits, a: techList().length, b: TECH.length});
     const cols = [
-      {key:"p", title:"Propulsion"},
-      {key:"r", title:"Recovery & guidance"},
-      {key:"a", title:"Capstone"}
+      {key:"p", title:t("labColP")},
+      {key:"r", title:t("labColR")},
+      {key:"a", title:t("labColA")}
     ];
     $("labTree").innerHTML = cols.map(col=>{
       const nodes = TECH.filter(n=>n.col === col.key);
@@ -1376,12 +2027,12 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
         const done = techOn(n.id);
         const reqOk = n.req.every(r=>techOn(r));
         const can = canResearch(n.id);
-        const reqTxt = n.req.length ? " · needs " + n.req.map(r=>TECH_BY_ID[r].name).join(" + ") : "";
-        const btn = done ? '<button disabled>Done</button>'
-          : '<button type="button" data-tech="' + n.id + '"' + (can ? "" : " disabled") + '>' + n.cost + ' cr</button>';
+        const reqTxt = n.req.length ? t("labNeeds", {names: n.req.map(r=>techName(r)).join(LANG === "zh" ? "、" : " + ")}) : "";
+        const btn = done ? '<button disabled>' + t("labDone") + '</button>'
+          : '<button type="button" data-tech="' + n.id + '"' + (can ? "" : " disabled") + '>' + t("labCost", {n: n.cost}) + '</button>';
         return '<div class="labNode' + (done ? " done" : (!reqOk ? " locked" : "")) + '">' +
           '<span class="lbIco">' + (done ? "OK" : (n.col === "p" ? "P" : n.col === "r" ? "R" : "A")) + '</span>' +
-          '<span class="lbTxt"><b>' + n.name + '</b><i>' + n.desc + reqTxt + '</i></span>' + btn + '</div>';
+          '<span class="lbTxt"><b>' + techName(n.id) + '</b><i>' + techDesc(n.id) + reqTxt + '</i></span>' + btn + '</div>';
       }).join("") + '</div>';
     }).join("");
     showScreen("ovLab");
@@ -1399,7 +2050,7 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
     const sl = S.slots[activeSlot];
     parts = sl && sl.length ? cloneParts(sl) : exampleRocket();
     goBuild();
-    if(S.flights === 0 && S.tutSeen) toast("Tap a part, then tap the grid. Launch when ready!");
+    if(S.flights === 0 && S.tutSeen) toast(t("toastTapPart"));
     maybeStartTut();
     sfx("sfx_click", 0.5);
   }
@@ -1445,7 +2096,7 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
     if(adapter) adapter.banner(false);
     sfx("sfx_launch", 0.8);
     soundRefresh(); updateHud(); fitLayout();
-    toast("Liftoff!");
+    toast(t("toastLiftoff"));
     if(tut === 1) tutShow(2);
     else if(tut === 4) tutFinish();
     else if(tut === 3) tutFinish();
@@ -1454,7 +2105,7 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
     if(force === true && state !== "flying") return;
     if(state === "flying"){
       state = "paused"; F.rcs = 0; drag = null;
-      $("pauseInfo").textContent = "Altitude " + fmtM(Math.max(0, F.alt)) + " · speed " + Math.round(Math.abs(F.v)) + " m/s";
+      $("pauseInfo").textContent = t("pauseInfo", {alt: fmtM(Math.max(0, F.alt)), v: Math.round(Math.abs(F.v))});
       showScreen("ovPause");
     } else if(state === "paused"){
       state = "flying"; showScreen(null);
@@ -1527,19 +2178,19 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
       const hintKey = above ? ("stage" + stageInfo(F.parts).lowers.length) : "";
       if(above && F.stageHintKey !== hintKey && F.t > 0.8){
         F.stageHintKey = hintKey;
-        toast("Tank dry — press STAGE to light the next engine");
+        toast(t("toastTankDry"));
       }
       /* v6 item 2: announce auto fast-forward once when the burn ends */
       if(!above && !F.autoHinted && !F.ffManual && F.t > 0.8 && fuelOf(F.parts) <= 0){
         F.autoHinted = true;
-        toast("Fuel out — auto fast-forward to the next moment (tap AUTO to take over)");
+        toast(t("toastAutoFf"));
       }
     }
     /* v6 item 1: warn once while falling too fast to open the chute */
     if(!F.chuteWarned && !F.chute && !F.chuteRipped && F.v < 0 && Math.abs(F.v) > chuteSafeV() &&
        flightStats(F.parts).hasChute){
       F.chuteWarned = true;
-      toast("Too fast for the chute — wait until " + chuteSafeV() + " m/s or slower");
+      toast(t("toastChuteTooFast", {v: chuteSafeV()}));
     }
     if(F.throttle > 0 && act && act.fuel > 0 && !F.reviving){
       const Fn = act.thrust * F.throttle;
@@ -1649,75 +2300,84 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
     updateHud(); fitLayout();
   }
 
+  // 实测修复: 坠毁达成阶梯目标时标题须与安全完成区分 (解锁/奖励照发, 只改标题与庆祝)
+  function doneTitleText(){
+    if(F.status === "crashed") return t("doneCrashed");
+    if(F.status === "orbit") return t("doneOrbit");
+    return F.newly.length > 1 ? t("doneLadder") : t("doneMission");
+  }
   function showDone(){
     const names = [];
-    for(let i = S.step - F.newly.length; i < S.step; i++) names.push(LADDER[i].name);
-    $("doneTitle").textContent = F.status === "orbit" ? "Orbit line reached!" : (F.newly.length > 1 ? "Ladder climbed!" : "Mission complete!");
-    $("doneDesc").textContent = "Cleared: " + names.join(" · ");
+    for(let i = S.step - F.newly.length; i < S.step; i++) names.push(ladderName(i));
+    $("doneTitle").textContent = doneTitleText();
+    $("doneDesc").textContent = t("doneCleared", {names: names.join(" · ")});
     $("doneUnlock").innerHTML = F.newly.map(id=>{
-      const d = PARTS[id];
       const ico = window.__RYIcon && window.__RYIcon[id] ? window.__RYIcon[id] : "";
-      return '<div class="unlockCard">' + ico + '<span><b>New part: ' + d.name + '</b><i>' + d.desc + '</i></span></div>';
+      return '<div class="unlockCard">' + ico + '<span><b>' + t("newPart", {name: partName(id)}) + '</b><i>' + partDesc(id) + '</i></span></div>';
     }).join("");
-    $("doneStats").textContent = "Top altitude " + fmtM(F.maxAlt) + " · top speed " + Math.round(F.maxV) + " m/s · " + F.t.toFixed(1) + " s" + (F.grace ? " · first-landing grace: the ground crew caught you (one time)" : "");
+    $("doneStats").textContent = t("flightStats", {alt: fmtM(F.maxAlt), v: Math.round(F.maxV), s: F.t.toFixed(1),
+      grace: F.grace ? t("graceNote") : ""});
     $("doneGap").textContent = gapText();
     $("doneDaily").textContent = F.dailyWon
-      ? ("Daily task complete — title earned: " + dailyTask().title + " · streak " + S.streak.count +
-         (F.freezeUsed ? " (freeze saved it)" : ""))
+      ? t("dailyDoneLine", {title: dailyTitle(dailyTask()), n: S.streak.count,
+         freeze: F.freezeUsed ? t("dailyFreeze") : ""})
       : "";
     $("doneMini").textContent = miniText() +
-      (F.miniWon && F.miniWon.length ? " New title: " + F.miniWon.join(", ") + "." : "");
-    $("donePay").textContent = "Flight pay +" + F.pay + " credits · balance " + S_eco.credits + " (tap the cr chip to research)";
+      (F.miniWon && F.miniWon.length ? t("miniNewTitle", {titles: F.miniWon.map(titleName).join(LANG === "zh" ? "、" : ", ")}) : "");
+    $("donePay").textContent = t("payFlight", {pay: F.pay, bal: S_eco.credits});
     $("nextBtn").disabled = false;
     showScreen("ovDone");
-    celebrate();
+    if(F.status !== "crashed") celebrate();
     sfx("sfx_unlock", 0.8);
   }
   function showEnd(status){
     const crashed = status === "crashed";
     let q;
     if(crashed){
-      const pool = FAIL_QUIPS[F.failType] || QUIPS;
-      q = pool[(Math.floor(Math.abs(F.crashX) + F.maxAlt) + S.flights) % pool.length];
-      if(F.chuteRipped) q = "Chute ripped, nose first. " + q;
+      const poolKeys = FAIL_QUIPS[F.failType]
+        ? [0,1,2].map(i=>"fail." + F.failType + "." + i)
+        : QUIPS.map((_, i)=>"quip." + i);
+      q = t(poolKeys[(Math.floor(Math.abs(F.crashX) + F.maxAlt) + S.flights) % poolKeys.length]);
+      if(F.chuteRipped) q = t("quipRipped", {q});
       if(F.nearMiss){
         const L = LADDER[S.step];
-        q = "SO CLOSE — " + fmtM(L.alt - F.maxAlt) + " short of " + L.name + "! " + q;
+        q = t("quipNearMiss", {diff: fmtM(L.alt - F.maxAlt), name: ladderName(S.step), q});
       }
     } else {
-      q = status === "orbit" ? "Welcome to the quiet part of the sky." : "Safe landing — now go higher!";
+      q = status === "orbit" ? t("quoteOrbit") : t("quoteLanded");
     }
-    $("endTitle").textContent = crashed ? "Crashed!" : (status === "orbit" ? "Orbit!" : "Touched down");
+    $("endTitle").textContent = crashed ? t("endCrashed") : (status === "orbit" ? t("endOrbit") : t("endLanded"));
     $("endQuote").textContent = q;
-    $("endStats").textContent = "Top altitude " + fmtM(F.maxAlt) + " · top speed " + Math.round(F.maxV) + " m/s · " + F.t.toFixed(1) + " s" + (F.grace ? " · first-landing grace: the ground crew caught you (one time)" : "");
+    $("endStats").textContent = t("flightStats", {alt: fmtM(F.maxAlt), v: Math.round(F.maxV), s: F.t.toFixed(1),
+      grace: F.grace ? t("graceNote") : ""});
     $("endGap").textContent = gapText();
     $("endDaily").textContent = F.dailyWon
-      ? ("Daily task complete — title earned: " + dailyTask().title + " · streak " + S.streak.count +
-         (F.freezeUsed ? " (freeze saved it)" : ""))
+      ? t("dailyDoneLine", {title: dailyTitle(dailyTask()), n: S.streak.count,
+         freeze: F.freezeUsed ? t("dailyFreeze") : ""})
       : "";
     $("endMini").textContent = miniText() +
-      (F.miniWon && F.miniWon.length ? " New title: " + F.miniWon.join(", ") + "." : "");
-    $("endPay").textContent = (crashed ? "Salvage pay +" : "Flight pay +") + F.pay + " credits · balance " + S_eco.credits + " (tap the cr chip to research)";
+      (F.miniWon && F.miniWon.length ? t("miniNewTitle", {titles: F.miniWon.map(titleName).join(LANG === "zh" ? "、" : ", ")}) : "");
+    $("endPay").textContent = t(crashed ? "paySalvage" : "payFlight", {pay: F.pay, bal: S_eco.credits});
     $("replayBtn").classList.toggle("hidden", !(crashed && F.traj && F.traj.length >= 4));
     $("copyFailBtn").classList.toggle("hidden", !crashed);
     lastFailText = crashed
-      ? ("Rocket Yard fail: " + q + " Top altitude " + fmtM(F.maxAlt) + " with " + F.launchParts +
-         " parts. " + gapText() + " Design: " + encodeDesign(parts) + " · " + CFG.shareUrl)
+      ? t("failText", {q, alt: fmtM(F.maxAlt), parts: F.launchParts, gap: gapText(),
+         code: encodeDesign(parts), url: CFG.shareUrl})
       : "";
     const rb = $("reviveBtn");
     const canRevive = crashed && !F.reviveUsed;
     rb.classList.toggle("hidden", !canRevive);
     rb.disabled = false;
     $("reviveNote").textContent = F.reviveUsed
-      ? "Rescue drone already used this flight."
-      : (crashed ? "Rescue drone sets you down gently at the pad — keeps your rocket." : "");
+      ? t("reviveUsedNote")
+      : (crashed ? t("reviveNote") : "");
     showScreen("ovEnd");
   }
 
   function doStage(){
     if(!F || F.status !== "flying" || F.reviving) return;
     const info = stageInfo(F.parts);
-    if(!info.lowers.length){ toast("No stage to drop — add a decoupler"); return; }
+    if(!info.lowers.length){ toast(t("toastNoStage")); return; }
     const drop = info.lowers[0];
     const dropSet = new Set(drop.comp);
     const posSet = new Set(drop.comp.map(i=>F.parts[i].x + "," + F.parts[i].y));
@@ -1728,7 +2388,7 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
       }
     }
     const keep = F.parts.filter((p,i)=>!dropSet.has(i));
-    if(!keep.some(p=>p.id === "pod")){ toast("Can't drop the capsule"); return; }
+    if(!keep.some(p=>p.id === "pod")){ toast(t("toastCantDropPod")); return; }
     const dropped = F.parts.filter((p,i)=>dropSet.has(i));
     // visual: capture screen positions of the dropped parts before removing them
     const T = rocketTransform();
@@ -1738,25 +2398,25 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
     }), t: 0});
     F.parts = keep;
     sfx("sfx_stage", 0.85);
-    toast("Stage separated");
+    toast(t("toastStageSep"));
     updateHud();
   }
   function deployChute(){
     if(!F || F.status !== "flying" || F.reviving) return;
     if(F.chute || F.chuteRipped) return;
     const st = flightStats(F.parts);
-    if(!st.hasChute){ toast("This rocket has no parachute"); return; }
+    if(!st.hasChute){ toast(t("toastNoChute")); return; }
     const ripV = chuteSafeV();
     if(Math.abs(F.v) > ripV){
       F.chuteRipped = true;
-      toast("Chute ripped! Deploy below " + ripV + " m/s");
+      toast(t("toastChuteRipped", {v: ripV}));
       sfx("sfx_explode", 0.35);
       updateHud();
       return;
     }
     F.chute = true;
     sfx("sfx_chute", 0.85);
-    toast("Parachute out");
+    toast(t("toastChuteOut"));
     updateHud();
   }
   function reviveFlight(){
@@ -1769,7 +2429,7 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
     showScreen(null);
     $("pauseBtn").classList.remove("hidden");
     $("hudBuild").classList.add("hidden"); $("hudFlight").classList.remove("hidden");
-    toast("Rescue drone has you — gentle descent");
+    toast(t("toastRescue"));
     sfx("sfx_chute", 0.7);
     updateHud();
   }
@@ -1785,7 +2445,7 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
               fx: {debris:F.debris, sparks:F.sparks, smoke:F.smoke, flash:F.flash}};
     F.debris = []; F.sparks = []; F.smoke = []; F.flash = 0;   // clean stage for the replay
     showScreen(null);
-    toast("Replay — tap the view to skip");
+    toast(t("toastReplay"));
   }
   function stopReplay(){
     if(!replay) return;
@@ -2037,8 +2697,8 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
     for(let j=0;j<=ROWS;j++){ c.beginPath(); c.moveTo(GX-8, GY+j*CELL+.5); c.lineTo(GX+COLS*CELL+8, GY+j*CELL+.5); c.stroke(); }
     // side rulers (workshop feel)
     c.fillStyle = "rgba(159,192,224,.35)"; c.font = "9px system-ui,sans-serif"; c.textAlign = "center";
-    c.save(); c.translate(20, H/2); c.rotate(-Math.PI/2); c.fillText("B U I L D   B A Y", 0, 3); c.restore();
-    c.save(); c.translate(W-18, H/2); c.rotate(Math.PI/2); c.fillText("S N A P   G R I D", 0, 3); c.restore();
+    c.save(); c.translate(20, H/2); c.rotate(-Math.PI/2); c.fillText(t("bayBuild"), 0, 3); c.restore();
+    c.save(); c.translate(W-18, H/2); c.rotate(Math.PI/2); c.fillText(t("baySnap"), 0, 3); c.restore();
     // floor
     c.fillStyle = "#0c2034"; c.fillRect(0, H-20, W, 20);
     c.strokeStyle = "rgba(55,199,192,.35)"; c.lineWidth = 1.5;
@@ -2062,7 +2722,7 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
         rr(c, x+2, y+2, CELL-4, CELL-4, 6); c.stroke();
         c.fillStyle = "rgba(8,20,36,.85)"; rr(c, x+4, y+CELL-15, CELL-8, 11, 5); c.fill();
         c.fillStyle = CFG.colors.gold; c.font = "800 8px system-ui,sans-serif"; c.textAlign = "center";
-        c.fillText("LOCKED", x + CELL/2, y + CELL - 6.5);
+        c.fillText(t("lockedTag"), x + CELL/2, y + CELL - 6.5);
         c.restore();
       }
     }
@@ -2106,14 +2766,14 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
     c.fillStyle = "rgba(234,243,255,.75)"; c.font = "600 11px system-ui,sans-serif"; c.textAlign = "center";
     const v = validate();
     c.fillStyle = v.ok ? "rgba(55,199,192,.95)" : "rgba(255,138,61,.95)";
-    if(!tut) c.fillText(v.ok ? "Ready to launch" : v.msg, W/2, GY - 16);
+    if(!tut) c.fillText(v.ok ? t("readyLaunch") : v.msg, W/2, GY - 16);
     if(bayZoom > 1.01){
       c.fillStyle = "rgba(234,243,255,.55)"; c.font = "600 11px system-ui,sans-serif"; c.textAlign = "center";
-      c.fillText(bayZoom.toFixed(1) + "× — two fingers drag to pan", W/2, H - 8);
+      c.fillText(t("zoomPan", {z: bayZoom.toFixed(1)}), W/2, H - 8);
     }
     if(held){
       c.fillStyle = "rgba(255,210,63,.9)";
-      c.fillText("Placing: " + PARTS[held].name + " — tap a cell", W/2, GY - 32);
+      c.fillText(t("placing", {name: partName(held)}), W/2, GY - 32);
     }
   }
 
@@ -2344,7 +3004,7 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
       c.closePath(); c.fill();
       c.strokeStyle = "rgba(8,20,36,.8)"; c.lineWidth = 1.4; c.stroke();
       c.font = "800 10px system-ui,sans-serif"; c.textAlign = "center";
-      const lab = onPad ? "LAND ON PAD" : "LAND " + Math.round(Math.abs(pred.x)) + " m " + (pred.x > 0 ? "right" : "left");
+      const lab = onPad ? t("landOnPad") : t("landDir", {n: Math.round(Math.abs(pred.x)), dir: t(pred.x > 0 ? "dirRight" : "dirLeft")});
       const lw = c.measureText(lab).width + 12;
       c.fillStyle = "rgba(8,20,36,.72)"; rr(c, clamp(mxp - lw/2, 4, W - lw - 4), myp - 34, lw, 17, 8); c.fill();
       c.fillStyle = onPad ? "#7de8e2" : "#ffc59d";
@@ -2356,8 +3016,8 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
       const bw = 168, bx = W/2 - bw/2, by = 58;
       c.fillStyle = "rgba(8,20,36,.55)"; rr(c, bx-4, by-8, bw+8, 30, 9); c.fill();
       c.fillStyle = "rgba(234,243,255,.75)"; c.font = "800 9.5px system-ui,sans-serif"; c.textAlign = "center";
-      const wTxt = Math.abs(wNow) < 0.05 ? "WIND calm" : "WIND " + (wNow > 0 ? ">> " : "<< ") + Math.abs(wNow).toFixed(1);
-      c.fillText("DRIFT " + Math.round(F.x) + " m · " + wTxt, W/2, by + 4);
+      const wTxt = Math.abs(wNow) < 0.05 ? t("windCalm") : t("windDir", {arrow: wNow > 0 ? ">>" : "<<", v: Math.abs(wNow).toFixed(1)});
+      c.fillText(t("drift", {x: Math.round(F.x), wind: wTxt}), W/2, by + 4);
       // pad band
       c.fillStyle = "rgba(55,199,192,.35)";
       c.fillRect(W/2 - (bw/2 - 6), by + 10, bw - 12, 4);
@@ -2377,14 +3037,14 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
     if(replay){
       c.fillStyle = "rgba(8,20,36,.62)"; rr(c, W/2 - 118, 16, 236, 34, 12); c.fill();
       c.fillStyle = CFG.colors.gold; c.font = "800 14px system-ui,sans-serif"; c.textAlign = "center";
-      c.fillText("REPLAY · slow motion", W/2, 31);
+      c.fillText(t("replayBanner"), W/2, 31);
       c.fillStyle = "rgba(234,243,255,.35)"; c.fillRect(W/2 - 100, 40, 200, 4);
       c.fillStyle = "#37c7c0"; c.fillRect(W/2 - 100, 40, 200 * clamp(replay.u || 0, 0, 1), 4);
     }
     // orbit banner
     if(F.status === "orbit"){
       c.fillStyle = "rgba(255,210,63,.95)"; c.font = "800 20px system-ui,sans-serif"; c.textAlign = "center";
-      c.fillText("ORBIT LINE · 100 km", W/2, 100);
+      c.fillText(t("orbitBanner"), W/2, 100);
     }
   }
 
@@ -2415,7 +3075,7 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
   }
   let lastBayKey = "", bayDirty = true, drawCount = 0;
   function bayKey(){
-    let k = state + "|" + sel + "|" + held + "|" + S_eco.tech + "|" + bayZoom.toFixed(3) + "|" + Math.round(viewX) + "," + Math.round(viewY) + "|" + tut;
+    let k = state + "|" + LANG + "|" + sel + "|" + held + "|" + S_eco.tech + "|" + bayZoom.toFixed(3) + "|" + Math.round(viewX) + "," + Math.round(viewY) + "|" + tut;
     for(const p of parts) k += "|" + p.id + p.x + "," + p.y + "," + p.rot + (p.li ? "L" : "");
     return k;
   }
@@ -2567,7 +3227,7 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
         bounce = {id: p.id, rot: p.rot, fx: drag.px, fy: drag.py,
                   tx: GX + drag.fromX*CELL + CELL/2, ty: GY + drag.fromY*CELL + CELL/2, t: 0};
         p.x = drag.fromX; p.y = drag.fromY;
-        toast("No room there — part bounced back");
+        toast(t("toastNoRoom"));
         sfx("sfx_click", 0.3);
       }
     }
@@ -2577,18 +3237,19 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
   cv.addEventListener("pointercancel", endDrag);
   cv.addEventListener("pointerleave", e=>{ if(e.buttons === 0) endDrag(e); });
 
+  function showLock(id){
+    lockPart = id;
+    $("lockTitle").textContent = t("lockTitleFmt", {name: partName(id)});
+    $("lockDesc").textContent = t("lockDesc", {n: PARTS[id].unlock, ladder: ladderName(PARTS[id].unlock - 1)});
+    showScreen("ovLock");
+  }
+
   /* ---------- input: buttons & keys ---------- */
   $("startBtn").addEventListener("click", startBuild);
   $("pal").addEventListener("click", e=>{
     const b = e.target.closest(".pbtn"); if(!b || state !== "build") return;
     const id = b.dataset.part;
-    if(!isUnlocked(id)){
-      lockPart = id;
-      $("lockTitle").textContent = PARTS[id].name + " is locked";
-      $("lockDesc").textContent = "Reach step " + PARTS[id].unlock + " (" + LADDER[PARTS[id].unlock-1].name + ") to unlock it — or watch a short ad to unlock it now.";
-      showScreen("ovLock");
-      return;
-    }
+    if(!isUnlocked(id)){ showLock(id); return; }
     held = (held === id) ? null : id; sel = -1; clearShelf();
     sfx("sfx_click", 0.4);
     updatePalette();
@@ -2613,10 +3274,10 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
       if(S.earlyUnlocks.indexOf(id) < 0) S.earlyUnlocks.push(id);
       persistAll(); updatePalette();
       held = id; showScreen(null); lockPart = null;
-      toast(PARTS[id].name + " unlocked!"); sfx("sfx_unlock", 0.8);
+      toast(t("toastUnlocked", {name: partName(id)})); sfx("sfx_unlock", 0.8);
     }, (rewarded)=>{
       $("unlockAdBtn").disabled = false;
-      if(!rewarded) toast("Ad not finished — part still locked");
+      if(!rewarded) toast(t("toastAdLocked"));
     });
   });
   $("rotBtn").addEventListener("click", ()=>{
@@ -2629,34 +3290,34 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
     // the confirm is bound to THIS part: arm on part A, select part B -> B needs its own confirm
     if(!armDel || armDel.idx !== sel || armDel.id !== cur.id || Date.now() - armDel.t > 2600){
       armDel = {idx: sel, id: cur.id, t: Date.now()};
-      $("delBtn").textContent = "Sure? Delete";
-      toast("Tap Delete again to remove " + PARTS[cur.id].name);
+      $("delBtn").textContent = t("delSure");
+      toast(t("toastDelAgain", {name: partName(cur.id)}));
       setTimeout(()=>{ if(armDel && Date.now() - armDel.t >= 2500) disarm(); }, 2650);
       return;
     }
-    armDel = null; $("delBtn").textContent = "Delete";
+    armDel = null; $("delBtn").textContent = t("delBtn");
     parts.splice(sel, 1); sel = -1; sfx("sfx_click", 0.4);
   });
   $("clearBtn").addEventListener("click", ()=>{
     if(state !== "build" || !parts.length) return;
     if(!armClear || Date.now() - armClear > 2600){
       armClear = Date.now();
-      $("clearBtn").textContent = "Sure? Clear all";
-      toast("Tap Clear again to scrap the whole rocket");
-      setTimeout(()=>{ if(armClear && Date.now() - armClear >= 2500){ armClear = false; $("clearBtn").textContent = "Clear"; } }, 2650);
+      $("clearBtn").textContent = t("clearSure");
+      toast(t("toastClearAgain"));
+      setTimeout(()=>{ if(armClear && Date.now() - armClear >= 2500){ armClear = false; $("clearBtn").textContent = t("clearBtn"); } }, 2650);
       return;
     }
-    armClear = false; $("clearBtn").textContent = "Clear";
+    armClear = false; $("clearBtn").textContent = t("clearBtn");
     parts = []; sel = -1; held = null; updatePalette(); sfx("sfx_click", 0.4);
   });
   $("exampleBtn").addEventListener("click", ()=>{
     if(state !== "build") return;
-    parts = exampleRocket(); sel = -1; held = null; updatePalette(); toast("Example rocket loaded"); sfx("sfx_click", 0.4);
+    parts = exampleRocket(); sel = -1; held = null; updatePalette(); toast(t("toastExample")); sfx("sfx_click", 0.4);
   });
   $("saveBtn").addEventListener("click", ()=>{
     if(state !== "build") return;
-    if(!parts.length){ toast("Nothing to save yet"); return; }
-    saveActiveSlot(); toast("Saved to design " + (activeSlot + 1)); sfx("sfx_click", 0.5);
+    if(!parts.length){ toast(t("toastNothingSave")); return; }
+    saveActiveSlot(); toast(t("toastSavedDesign", {n: activeSlot + 1})); sfx("sfx_click", 0.5);
   });
   document.querySelectorAll(".slotBtn").forEach(b=>{
     b.addEventListener("click", ()=>{
@@ -2664,22 +3325,22 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
       const i = +b.dataset.slot;
       if(S.slots[i] && S.slots[i].length){
         activeSlot = i; parts = cloneParts(S.slots[i]); sel = -1; held = null;
-        updateSlots(); updatePalette(); toast("Loaded design " + (i + 1)); sfx("sfx_click", 0.5);
+        updateSlots(); updatePalette(); toast(t("toastLoadedDesign", {n: i + 1})); sfx("sfx_click", 0.5);
       } else {
-        activeSlot = i; saveActiveSlot(); toast("Saved to design " + (i + 1)); sfx("sfx_click", 0.5);
+        activeSlot = i; saveActiveSlot(); toast(t("toastSavedDesign", {n: i + 1})); sfx("sfx_click", 0.5);
       }
     });
   });
   $("launchBtn").addEventListener("click", launch);
   $("fuelAdBtn").addEventListener("click", ()=>{
     if(state !== "build") return;
-    if(extraFuel){ toast("Extra fuel already loaded"); return; }
+    if(extraFuel){ toast(t("toastFuelAlready")); return; }
     $("fuelAdBtn").disabled = true;
     adapter.adReward(CFG.ads.extraFuel, ()=>{
-      extraFuel = true; updateFuelAdBtn(); toast("Extra fuel +30% for the next launch");
+      extraFuel = true; updateFuelAdBtn(); toast(t("toastFuelLoaded"));
     }, (rewarded)=>{
       $("fuelAdBtn").disabled = false;
-      if(!rewarded) toast("Ad not finished — no extra fuel");
+      if(!rewarded) toast(t("toastAdNoFuel"));
     });
   });
   $("throttle").addEventListener("input", e=>{
@@ -2700,6 +3361,8 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
   }
   rcsBtn("leftBtn", -1); rcsBtn("rightBtn", 1);
   $("pauseBtn").addEventListener("click", ()=>togglePause());
+  $("langEnBtn").addEventListener("click", ()=>{ setLang("en"); sfx("sfx_click", 0.4); });
+  $("langZhBtn").addEventListener("click", ()=>{ setLang("zh"); sfx("sfx_click", 0.4); });
   $("pauseResumeBtn").addEventListener("click", ()=>togglePause());
   $("pauseBayBtn").addEventListener("click", ()=>{ goBuild(); });
   $("nextBtn").addEventListener("click", ()=>{
@@ -2718,16 +3381,16 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
       reviveFlight();
     }, (rewarded)=>{
       $("reviveBtn").disabled = false;
-      if(!rewarded) toast("Ad not finished — rocket still on the ground");
+      if(!rewarded) toast(t("toastAdNoRevive"));
     });
   });
   $("zoomInBtn").addEventListener("click", ()=>{ bayZoom = clamp(bayZoom + 0.25, 1, 1.9); clampView(); sfx("sfx_click", 0.35); });
   $("zoomOutBtn").addEventListener("click", ()=>{ bayZoom = clamp(bayZoom - 0.25, 1, 1.9); clampView(); sfx("sfx_click", 0.35); });
   $("dailyChip").addEventListener("click", ()=>{
-    const t = dailyTask();
-    toast(t.text + " · same for everyone, resets 00:00 UTC · reward: " + t.title +
-      (dailyDoneToday() ? " (done today)" : "") +
-      (S.streak.count ? " · streak " + S.streak.count + "d" : ""));
+    const task = dailyTask();
+    toast(t("dailyToast", {text: dailyText(task), title: dailyTitle(task),
+      done: dailyDoneToday() ? t("dailyToastDone") : "",
+      streak: S.streak.count ? t("dailyToastStreak", {n: S.streak.count}) : ""}));
   });
   $("tutSkip").addEventListener("click", ()=>{ if(tut) tutFinish(); });
   $("shareBtnEnd").addEventListener("click", openShare);
@@ -2735,18 +3398,18 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
   $("shareCloseBtn").addEventListener("click", ()=>{ showScreen(shareReturn); });
   $("copyShareBtn").addEventListener("click", async ()=>{
     const ok = await copyText(lastShareText || "");
-    $("copyShareBtn").textContent = ok ? "Copied!" : "Copy failed — long-press the text";
-    setTimeout(()=>{ $("copyShareBtn").textContent = "Copy text + link"; }, 2200);
+    $("copyShareBtn").textContent = ok ? t("copied") : t("copyShareFail");
+    setTimeout(()=>{ $("copyShareBtn").textContent = t("copyShareBtn"); }, 2200);
   });
   /* v3: design-code copy / import, failure replay + copy, fast-forward */
   $("copyCodeBtn").addEventListener("click", async ()=>{
     if(state !== "build") return;
-    if(!parts.length){ toast("Build something first — then copy its code"); return; }
+    if(!parts.length){ toast(t("toastBuildFirst")); return; }
     const code = encodeDesign(parts);
     const ok = await copyText(code);
-    $("copyCodeBtn").textContent = ok ? "Code copied!" : code;
-    toast(ok ? ("Design code copied: " + code) : ("Copy failed — your code: " + code));
-    setTimeout(()=>{ $("copyCodeBtn").textContent = "Copy"; }, 2600);
+    $("copyCodeBtn").textContent = ok ? t("codeCopiedBtn") : code;
+    toast(ok ? t("toastCodeCopied", {code}) : t("toastCodeFail", {code}));
+    setTimeout(()=>{ $("copyCodeBtn").textContent = t("copyCodeBtn"); }, 2600);
     sfx("sfx_click", 0.4);
   });
   $("importCodeBtn").addEventListener("click", ()=>{
@@ -2764,29 +3427,29 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
     const lockedNames = [];
     for(const p of res.parts){
       p.li = !isUnlocked(p.id);
-      if(p.li && lockedNames.indexOf(PARTS[p.id].name) < 0) lockedNames.push(PARTS[p.id].name);
+      if(p.li && lockedNames.indexOf(partName(p.id)) < 0) lockedNames.push(partName(p.id));
     }
     parts = res.parts; sel = -1; held = null; drag = null;
     disarm(); updatePalette(); saveActiveSlot(); bayDirty = true;
     showScreen(null);
     toast(lockedNames.length
-      ? ("Imported! Locked parts marked: " + lockedNames.join(", ") + " — unlock to fly")
-      : "Design imported — ready to launch");
+      ? t("toastImportedLocked", {names: lockedNames.join(LANG === "zh" ? "、" : ", ")})
+      : t("toastImported"));
     sfx("sfx_unlock", 0.6);
   });
   $("replayBtn").addEventListener("click", ()=>{ startReplay(); });
   $("copyFailBtn").addEventListener("click", async ()=>{
     if(!lastFailText) return;
     const ok = await copyText(lastFailText);
-    $("copyFailBtn").textContent = ok ? "Copied!" : "Copy failed";
-    setTimeout(()=>{ $("copyFailBtn").textContent = "Copy fail line"; }, 2200);
+    $("copyFailBtn").textContent = ok ? t("copied") : t("copyFailFail");
+    setTimeout(()=>{ $("copyFailBtn").textContent = t("copyFailBtn"); }, 2200);
   });
   $("ffBtn").addEventListener("click", ()=>{
     if(!F) return;
     /* v6: tap to take over from AUTO; cycle manual 1x/2x/4x, then back to AUTO */
-    if(!F.ffManual){ F.ffManual = true; F.ff = 1; toast("Manual speed 1x — tap again for 2x / 4x / AUTO"); }
+    if(!F.ffManual){ F.ffManual = true; F.ff = 1; toast(t("toastManualSpeed")); }
     else if(F.ff < 4){ F.ff *= 2; }
-    else { F.ffManual = false; F.ff = 1; toast("Auto fast-forward on"); }
+    else { F.ffManual = false; F.ff = 1; toast(t("toastAutoOn")); }
     updateHud();
     sfx("sfx_click", 0.35);
   });
@@ -2802,8 +3465,8 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
       document.body.appendChild(a); a.click(); a.remove();
       ok = true;
     }catch(e){}
-    $("saveShareBtn").textContent = ok ? "Saved!" : "Save failed";
-    setTimeout(()=>{ $("saveShareBtn").textContent = "Save image"; }, 1900);
+    $("saveShareBtn").textContent = ok ? t("savedBtn") : t("saveFailBtn");
+    setTimeout(()=>{ $("saveShareBtn").textContent = t("saveShareBtn"); }, 1900);
   });
   $("muteBtn").addEventListener("click", ()=>{
     S.muted = !S.muted; persistAll(); soundRefresh();
@@ -2850,7 +3513,8 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
     audioInit();
     parts = exampleRocket();
     applyDeviceUI();
-    updatePalette(); updateSlots(); updateHud(); updateFuelAdBtn(); fitLayout();
+    applyLang();   // browser-language first paint; saved lang token re-applies after loadSave
+    updateSlots(); fitLayout();
     $("muteBtn").style.opacity = S.muted ? "0.45" : "1";
     showScreen("ovTitle");
     state = "title";
@@ -2860,7 +3524,7 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
       loadSave();
       applyDeviceUI();
       $("muteBtn").style.opacity = S.muted ? "0.45" : "1";
-      updatePalette(); updateSlots(); updateHud(); fitLayout();
+      applyLang(); updateSlots(); fitLayout();
       if(adapter && adapter.markBooted) adapter.markBooted();
     }).catch(()=>{});
   }
@@ -2891,6 +3555,8 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
     get shareBox(){ return shareBox; },
     get sharePng(){ try{ return $("shareCv").toDataURL("image/png").length; }catch(e){ return 0; } },
     get shareUrl(){ return CFG.shareUrl; },
+    get lang(){ return LANG; }, setLang,
+    get i18n(){ return {en: Object.keys(I18N.en), zh: Object.keys(I18N.zh)}; },
     get config(){ return CFG; },
     get armState(){ return {del: armDel ? armDel.idx : -1, clear: !!armClear}; },
     get daily(){ const t = dailyTask(); return {id:t.id, text:t.text, title:t.title, done:dailyDoneToday(), date:utcKey(), streak:S.streak.count}; },
@@ -2925,6 +3591,7 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
     qaPlace(id, x, y, rot){ parts.push({id, x, y, rot: rot||0}); updatePalette(); },
     qaClear(){ parts = []; sel = -1; held = null; updatePalette(); },
     qaSetStep(n){ S.step = clamp(n|0, 0, LADDER.length); persistAll(); updatePalette(); updateHud(); },
+    qaEndFlight(status, maxAlt){ if(!F) return; F.maxAlt = maxAlt || 0; F.maxV = Math.max(F.maxV, 120); F.t = Math.max(F.t, 10); F.v = status === "crashed" ? -160 : 0; endFlight(status); },
     qaShare(){ openShare(); },   // QA: open the share overlay without a flight (does not post anything)
     qaSeedStreak(count, lastOffset, freezeWeek){   // QA staging: yesterday / day-before streak states
       S.streak = {count: count|0, last: utcKeyOffset(lastOffset|0), freezeWeek: freezeWeek || ""};
