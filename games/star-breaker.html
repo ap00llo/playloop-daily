@@ -3,6 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Star Breaker</title>
 <meta name="description" content="Break numbered bricks, plan your route, draft a new power after every level. A fresh wall every run, three stars per level.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20width%3D%2224%22%20height%3D%2224%22%20rx%3D%225%22%20fill%3D%22%230b1020%22%2F%3E%3Cpath%20d%3D%22M12%202.6l2.9%205.9%206.5.9-4.7%204.6%201.1%206.5L12%2017.4%206.2%2020.5l1.1-6.5L2.6%209.4l6.5-.9z%22%20fill%3D%22%23ffb84d%22%2F%3E%3C%2Fsvg%3E">
 <style>
 :root{--bg:#0b1020;--card:#151c33;--line:#28335c;--txt:#eef2ff;--mut:#aab6d8;--acc:#37e0a0;--acc2:#ffb84d}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -127,7 +128,9 @@ h1{margin:2px 0 0;font-size:clamp(24px,5vw,36px)}
 </main><footer><span data-i18n="footer_1">PlayLoop Daily</span> · <span data-i18n="footer_2">Original browser game</span> · <span data-i18n="footer_3">Scores stay on your device</span></footer>
 <script>
 "use strict";
-/* ================= PlayLoop Daily — Star Breaker v7 (numbers & gears, EN/中文) =================
+/* ================= PlayLoop Daily — Star Breaker v8 (numbers & gears, EN/中文) =================
+   v8 (next-batch, Publish: No): vertical dead-loop rescue (rescueVx), telemetry
+   "levels" actually reported from wallCleared(), favicon link in all builds.
    v3 adds: numbered bricks, level chain with draft, 100 procedural walls, daily wall,
    star ratings, state machine, versioned save, telemetry hooks and ad-break framework.
    Ad break p() is a no-op in the plain build; the Playgama build injects a real hook. */
@@ -421,6 +424,19 @@ function draw(){
 }
 function burst(cx,cy,color){for(let i=0;i<20;i++){const a=Math.random()*6.28,v=1+Math.random()*2.4;
  parts.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1,life:1,color})}}
+/* anti-stall rescue (v8): launch and magnet catch start at vx=0, a dead-centre
+   paddle hit gives vx~0, and bounces only flip signs -- so a near-vertical ball
+   could loop paddle<->brick/top forever. At bounce points only, floor |vx| at
+   sin(10deg) of the ball's current speed and renormalise vy so |v| (speed/feel)
+   is unchanged. Direction keeps the existing vx sign; a dead-zero vx is nudged
+   toward mid-field. Trajectories >=10deg from vertical are bit-identical to v7. */
+function rescueVx(b){
+ const sp=Math.hypot(b.vx,b.vy);if(!sp)return;
+ const min=sp*.17365;
+ if(Math.abs(b.vx)>=min)return;
+ b.vx=(b.vx!==0?Math.sign(b.vx):(b.x<W/2?1:-1))*min;
+ b.vy=(b.vy<0?-1:1)*Math.sqrt(Math.max(0,sp*sp-b.vx*b.vx));
+}
 function launch(){if(serving&&state==="playing"&&!paused){serving=false;playSfx("launch")}}
 
 /* ---------- draft ---------- */
@@ -528,6 +544,7 @@ function gameOver(){
 function wallCleared(){
  const s=lives>=3?3:lives===2?2:1;
  starsByLevel[level]=Math.max(starsByLevel[level]||0,s);
+ telemetry("levels");/* v8: was never reported -- counter sat at its 0 default */
  const dur=Math.floor((Date.now()-sessionStart)/1000);if(dur>180)telemetry("over3");if(dur>300)telemetry("over5");
  toast(()=>t("wall_cleared_toast",{stars:ico("star").repeat(s),n:level}));
  offerDraft();
@@ -546,15 +563,16 @@ function step(ts){
   const sub=3;
   for(let s=0;s<sub;s++)for(const b of balls){
    b.x+=b.vx*dt/sub;b.y+=b.vy*dt/sub;
-   if(b.x<b.r){b.x=b.r;b.vx=Math.abs(b.vx);playSfx("wall",.9+Math.random()*.2)}
-   if(b.x>W-b.r){b.x=W-b.r;b.vx=-Math.abs(b.vx);playSfx("wall",.9+Math.random()*.2)}
-   if(b.y<b.r){b.y=b.r;b.vy=Math.abs(b.vy);playSfx("wall",.9+Math.random()*.2)}
+   if(b.x<b.r){b.x=b.r;b.vx=Math.abs(b.vx);rescueVx(b);playSfx("wall",.9+Math.random()*.2)}
+   if(b.x>W-b.r){b.x=W-b.r;b.vx=-Math.abs(b.vx);rescueVx(b);playSfx("wall",.9+Math.random()*.2)}
+   if(b.y<b.r){b.y=b.r;b.vy=Math.abs(b.vy);rescueVx(b);playSfx("wall",.9+Math.random()*.2)}
    if(b.vy>0&&b.y+b.r>=paddle.y&&b.y<paddle.y+paddle.h+6&&
       b.x>paddle.x-b.r&&b.x<paddle.x+paddle.w+b.r){
     if(gears.magnet){b.x=paddle.x+paddle.w/2;b.y=paddle.y-b.r;b.vx=0;b.vy=-effSpeed();playSfx("paddle",1.15);combo=1;hud()}
     else{const rel=Math.max(-1,Math.min(1,(b.x-(paddle.x+paddle.w/2))/(paddle.w/2)));
      const sp=effSpeed();b.vx=rel*sp*.88;b.vy=-Math.sqrt(Math.max(6,sp*sp-b.vx*b.vx));
      b.y=paddle.y-b.r;combo=1;hud();playSfx("paddle")}
+    rescueVx(b);
    }
    const dmg=1+gears.heavy;
    for(const k of bricks){
@@ -562,7 +580,7 @@ function step(ts){
     if(b.x>k.x-b.r&&b.x<k.x+k.w+b.r&&b.y>k.y-b.r&&b.y<k.y+k.h+b.r){
      const ox=Math.min(b.x-(k.x-b.r),(k.x+k.w+b.r)-b.x);
      const oy=Math.min(b.y-(k.y-b.r),(k.y+k.h+b.r)-b.y);
-     if(ox<oy)b.vx*=-1;else b.vy*=-1;
+     if(ox<oy)b.vx*=-1;else b.vy*=-1;rescueVx(b);
      if(k.hp!==Infinity){k.hp-=dmg;combo=Math.min(9,combo+1);
       if(k.hp<=0){score+=k.max*10*combo;burst(k.x+k.w/2,k.y+k.h/2,k.color);
        shakeUntil=Date.now()+110;

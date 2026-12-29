@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="description" content="Rocket Yard — snap parts together, light the engine and chase the sky.">
+<link rel="icon" href="https://game.218060.xyz/favicon.ico">
 <title>Rocket Yard</title>
 </head>
 <body>
@@ -290,7 +291,7 @@ body.lab-on .labbtn svg{width:17px;height:17px}
     '<div class="topRow"><h1>Rocket <span class="dot"></span>Yard</h1>',
     '<p class="sub" id="topSub">Snap parts together, light the engine, chase the sky.</p></div>',
     '<div class="hud" id="hudBuild">',
-      '<span class="chip"><span id="hudStepLbl">Step</span> <b id="hudStep">1/5</b></span>',
+      '<span class="chip"><span id="hudStepLbl">Step</span> <b id="hudStep">1/6</b></span>',
       '<span class="chip"><span id="hudBestLbl">Best</span> <b id="hudBest">0 m</b></span>',
       '<span class="chip optChip"><span id="hudFlightsLbl">Flights</span> <b id="hudFlights">0</b></span>',
       '<span class="chip" id="dailyChip"><span id="dailyLbl">Daily:</span> <b id="dailyTxt">—</b></span>',
@@ -318,7 +319,7 @@ body.lab-on .labbtn svg{width:17px;height:17px}
           '<h2>Rocket Yard</h2>',
           '<p id="titleHelp">Tap parts to snap a rocket together, then hit Launch. Climb higher to unlock new parts.</p>',
           '<button id="startBtn" class="big">Start building</button>',
-          '<p class="sub" id="titleProgress">Step 1/5</p>',
+          '<p class="sub" id="titleProgress">Step 1/6 · Liftoff — Climb 300 m</p>',
         '</div>',
         '<div class="overlay hidden" id="ovLock">',
           '<h2 id="lockTitle">Part locked</h2>',
@@ -375,7 +376,7 @@ body.lab-on .labbtn svg{width:17px;height:17px}
           '<h2 id="labTitle">R&amp;D Lab</h2>',
           '<p id="labBal">0 credits</p>',
           '<div id="labTree"></div>',
-          '<p id="labNote">Every launch pays credits — even a crash. Research is optional: the original 9 parts still clear all 5 steps.</p>',
+          '<p id="labNote">Every launch pays credits — a crash pays half. Research is optional: the original 9 parts still clear all 6 steps.</p>',
           '<div class="rowBtns"><button id="labCloseBtn" class="big">Close</button></div>',
         '</div>',
         '<div class="overlay hidden" id="ovPause">',
@@ -433,7 +434,7 @@ body.lab-on .labbtn svg{width:17px;height:17px}
         '</div>',
       '</div>',
     '</div>',
-    '<p class="footNote" id="footNote">Rocket Yard v7 · original procedural art &amp; audio · part of the playloopdaily game set</p>'
+    '<p class="footNote" id="footNote">Rocket Yard v8 · original procedural art &amp; audio · part of the playloopdaily game set</p>'
   ].join("");
   document.body.appendChild(main);
 
@@ -529,7 +530,12 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
 
 </script>
 <script>
-/* Rocket Yard v7 — build bay, flight physics, canvas art, UI wiring.
+/* Rocket Yard v8 — build bay, flight physics, canvas art, UI wiring.
+   v8: 6-step ladder 300 m -> 3/8/20/45/100 km (safe recovery leaves the ladder,
+   landing still pays its bonus), crash flight pay halved with the reason on the
+   settlement line, favicon link in all builds. Unlock part indices unchanged
+   from v7 so saved steps keep the same parts; step 6 awards the Orbit Veteran
+   title instead of a part.
    v7: full EN/中文 i18n (lang token in early_unlocks) + More games entry (plain only).
    v6: chute-speed warning, coast auto fast-forward, per-build shareUrl, single-stage STAGE greyed,
    predicted-landing marker + wind readout + one-time first-landing grace, compact small-screen HUD,
@@ -603,7 +609,7 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
       "importHelp": "Paste a design code (RY3-...) from a friend. Your current rocket stays untouched until the code checks out.",
       "importBtn": "Import", "importCancelBtn": "Cancel",
       "labTitle": "R&D Lab",
-      "labNote": "Every launch pays credits — even a crash. Research is optional: the original 9 parts still clear all 5 steps.",
+      "labNote": "Every launch pays credits — a crash pays half. Research is optional: the original 9 parts still clear all 6 steps.",
       "labCloseBtn": "Close",
       "pauseTitle": "Paused", "pauseResumeBtn": "Resume", "pauseBayBtn": "Back to bay",
       "langLbl": "Language",
@@ -618,11 +624,11 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
       "ffLabel": "Flight speed: auto or manual",
       "ffTitle": "Tap to take over speed: AUTO, 1x, 2x, 4x",
       "leftLabel": "Nudge left", "rightLabel": "Nudge right",
-      "footNote": "Rocket Yard v7 · original procedural art & audio · part of the playloopdaily game set",
+      "footNote": "Rocket Yard v8 · original procedural art & audio · part of the playloopdaily game set",
       "adBadge": "AD", "slotLabel": "Design {n}",
-      "stepDone": "5/5 done",
-      "titleProgressAll": "All 5 steps cleared — free build!",
-      "titleProgress": "Step {n}/5 · {name} — {desc}",
+      "stepDone": "6/6 done",
+      "titleProgressAll": "All 6 steps cleared — free build!",
+      "titleProgress": "Step {n}/6 · {name} — {desc}",
       "hudStages": "Stages <b>{n}</b>",
       "stageBtnName": "STAGE", "chuteBtnName": "CHUTE",
       "stageUrgentSub": "tank dry — drop it",
@@ -646,13 +652,12 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
       "dailyChipTitle": "{text} (same task for everyone, resets 00:00 UTC) — earn the title {title}{streak}",
       "dailyChipStreak1": " · streak {n} day",
       "dailyChipStreakN": " · streak {n} days",
-      "tut1": "Tap Launch and see how high it goes.",
+      "tut1": "Tap Launch — first goal: climb 300 m.",
       "tut2": "Watch it fly — open CHUTE only below {v} m/s.",
-      "tut3": "Add one more fuel tank, then launch.",
+      "tut3": "Add one more fuel tank, then chase the next goal.",
       "tut4": "Tank added — tap Launch.",
       "shelfPtr": "New part on the shelf: {name} — tap it to build with it.",
-      "gapAll": "All 5 steps cleared — free build!",
-      "gapLand": "Next: {name} — land softly on the pad after 1 km.",
+      "gapAll": "All 6 steps cleared — free build!",
       "gapToGo": "Next: {name} ({alt}) — {diff} to go.",
       "gapReached": "Next: {name} ({alt}) — reached!",
       "miniNone": "Fewest-parts record for {name}: none yet — title \"{title}\" at {max} parts or fewer.",
@@ -680,21 +685,21 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
       "labNeeds": " · needs {names}", "labDone": "Done", "labCost": "{n} cr",
       "shareTopAlt": "top altitude",
       "shareSlogan": "Snap it. Launch it. Chase the sky.",
-      "shareStep": "Step {n}/5 · {date} UTC{streak}",
+      "shareStep": "Step {n}/6 · {date} UTC{streak}",
       "shareStreak": " · streak {n}",
       "shareText": "Rocket Yard {date} (UTC) — I flew {alt} with {parts} parts ({title}){streak}, R&D {a}/{b}. Beat my design: {code} · {url}",
       "shareTextStreak": ", daily streak {n}",
       "doneOrbit": "Orbit line reached!", "doneLadder": "Ladder climbed!",
       "doneMission": "Mission complete!", "doneCrashed": "Crashed — but the goal counts!",
       "doneCleared": "Cleared: {names}",
-      "newPart": "New part: {name}",
+      "newPart": "New part: {name}", "newTitle": "New title: {name}",
       "flightStats": "Top altitude {alt} · top speed {v} m/s · {s} s{grace}",
       "graceNote": " · first-landing grace: the ground crew caught you (one time)",
       "dailyDoneLine": "Daily task complete — title earned: {title} · streak {n}{freeze}",
       "dailyFreeze": " (freeze saved it)",
       "miniNewTitle": " New title: {titles}.",
       "payFlight": "Flight pay +{pay} credits · balance {bal} (tap the cr chip to research)",
-      "paySalvage": "Salvage pay +{pay} credits · balance {bal} (tap the cr chip to research)",
+      "payCrash": "Crashed: flight pay halved +{pay} credits (full {full}) · balance {bal} (tap the cr chip to research)",
       "endCrashed": "Crashed!", "endOrbit": "Orbit!", "endLanded": "Touched down",
       "quoteOrbit": "Welcome to the quiet part of the sky.",
       "quoteLanded": "Safe landing — now go higher!",
@@ -785,12 +790,13 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
       "tech.r3.name": "Guidance package", "tech.r3.desc": "+35% side thrust, -15% wind drift",
       "tech.apex.name": "Reusable kit", "tech.apex.desc": "+10% tank fuel + Chief Engineer title",
       "ladder.0.name": "Liftoff", "ladder.0.desc": "Climb 300 m",
-      "ladder.1.name": "18 km club", "ladder.1.desc": "Reach 18 km",
-      "ladder.2.name": "45 km club", "ladder.2.desc": "Reach 45 km",
-      "ladder.3.name": "Orbit line", "ladder.3.desc": "Reach 100 km",
-      "ladder.4.name": "Safe recovery", "ladder.4.desc": "Land softly on the pad",
-      "daily.feather.text": "Daily: 18 km with 5 parts or fewer",
-      "daily.feather.short": "18 km with 5 parts or fewer",
+      "ladder.1.name": "3 km club", "ladder.1.desc": "Reach 3 km",
+      "ladder.2.name": "8 km club", "ladder.2.desc": "Reach 8 km",
+      "ladder.3.name": "20 km club", "ladder.3.desc": "Reach 20 km",
+      "ladder.4.name": "45 km club", "ladder.4.desc": "Reach 45 km",
+      "ladder.5.name": "Orbit line", "ladder.5.desc": "Reach 100 km",
+      "daily.feather.text": "Daily: 20 km with 5 parts or fewer",
+      "daily.feather.short": "20 km with 5 parts or fewer",
       "daily.feather.title": "Featherweight",
       "daily.gentle.text": "Daily: land softly on the pad",
       "daily.gentle.short": "land softly on the pad",
@@ -801,12 +807,13 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
       "daily.high.text": "Daily: reach 45 km",
       "daily.high.short": "reach 45 km",
       "daily.high.title": "Sky Scraper",
-      "daily.big.text": "Daily: 18 km with 7+ parts",
-      "daily.big.short": "18 km with 7+ parts",
+      "daily.big.text": "Daily: 20 km with 7+ parts",
+      "daily.big.short": "20 km with 7+ parts",
       "daily.big.title": "Big Builder",
       "title.mini0": "Pocket Rocket", "title.mini1": "Light Climber",
-      "title.mini2": "Lean Machine", "title.mini3": "Orbit Minimalist",
-      "title.mini4": "Feather Landing", "title.chief": "Chief Engineer",
+      "title.mini2": "Lean Machine", "title.mini3": "High Flyer",
+      "title.mini4": "Sky Piercer", "title.mini5": "Orbit Minimalist",
+      "title.featherLanding": "Feather Landing", "title.chief": "Chief Engineer",
       "title.orbitVeteran": "Orbit Veteran", "title.rookie": "Rookie",
       "quip.0": "The pad is fine. The rocket, less so.",
       "quip.1": "Gravity: 1 — Rocket: 0.",
@@ -860,7 +867,7 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
       "importHelp": "粘贴朋友的设计码（RY3-…）。代码验证通过前，你现在的火箭不会被动。",
       "importBtn": "导入", "importCancelBtn": "取消",
       "labTitle": "研发实验室",
-      "labNote": "每次发射都得点数 — 坠毁也有。研发可选：最初的 9 个零件就能过全部 5 阶段。",
+      "labNote": "每次发射都得点数 — 坠毁减半。研发可选：最初的 9 个零件就能过全部 6 阶段。",
       "labCloseBtn": "关闭",
       "pauseTitle": "已暂停", "pauseResumeBtn": "继续", "pauseBayBtn": "回建造区",
       "langLbl": "语言",
@@ -875,11 +882,11 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
       "ffLabel": "飞行速度：自动或手动",
       "ffTitle": "点按接管速度：AUTO、1x、2x、4x",
       "leftLabel": "向左推", "rightLabel": "向右推",
-      "footNote": "Rocket Yard v7 · 原创程序化美术与音效 · playloopdaily 游戏集",
+      "footNote": "Rocket Yard v8 · 原创程序化美术与音效 · playloopdaily 游戏集",
       "adBadge": "广告", "slotLabel": "设计 {n}",
-      "stepDone": "5/5 完成",
-      "titleProgressAll": "5 个阶段全过 — 自由建造！",
-      "titleProgress": "阶段 {n}/5 · {name} — {desc}",
+      "stepDone": "6/6 完成",
+      "titleProgressAll": "6 个阶段全过 — 自由建造！",
+      "titleProgress": "阶段 {n}/6 · {name} — {desc}",
       "hudStages": "级数 <b>{n}</b>",
       "stageBtnName": "分离", "chuteBtnName": "开伞",
       "stageUrgentSub": "油箱干了 — 丢掉它",
@@ -903,13 +910,12 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
       "dailyChipTitle": "{text}（全员同题，00:00 UTC 重置）— 赢得称号「{title}」{streak}",
       "dailyChipStreak1": " · 连签 {n} 天",
       "dailyChipStreakN": " · 连签 {n} 天",
-      "tut1": "点发射，看看能飞多高。",
+      "tut1": "点发射 — 第一个目标：爬升 300 m。",
       "tut2": "看着它飞 — 速度低于 {v} m/s 才能开伞。",
-      "tut3": "再加一个燃料箱，然后发射。",
+      "tut3": "再加一个燃料箱，冲下一个目标。",
       "tut4": "燃料箱加好了 — 点发射。",
       "shelfPtr": "架子上有新零件：{name} — 点它就能用。",
-      "gapAll": "5 个阶段全过 — 自由建造！",
-      "gapLand": "下一阶段：{name} — 飞过 1 km 后轻落发射台。",
+      "gapAll": "6 个阶段全过 — 自由建造！",
       "gapToGo": "下一阶段：{name}（{alt}）— 还差 {diff}。",
       "gapReached": "下一阶段：{name}（{alt}）— 已达成！",
       "miniNone": "{name}最少零件纪录：暂无 — {max} 个零件以内赢得称号「{title}」。",
@@ -937,21 +943,21 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
       "labNeeds": " · 需要{names}", "labDone": "已研发", "labCost": "{n} 点",
       "shareTopAlt": "最高高度",
       "shareSlogan": "拼好它。发射它。冲向天空。",
-      "shareStep": "阶段 {n}/5 · {date} UTC{streak}",
+      "shareStep": "阶段 {n}/6 · {date} UTC{streak}",
       "shareStreak": " · 连签 {n}",
       "shareText": "Rocket Yard {date}（UTC）— 我用 {parts} 个零件飞到了 {alt}（{title}）{streak}，研发 {a}/{b}。来挑战我的设计：{code} · {url}",
       "shareTextStreak": "，每日连签 {n}",
       "doneOrbit": "到达轨道线！", "doneLadder": "连过数关！",
       "doneMission": "任务完成！", "doneCrashed": "坠毁了 — 但目标达成！",
       "doneCleared": "已过：{names}",
-      "newPart": "新零件：{name}",
+      "newPart": "新零件：{name}", "newTitle": "新称号：{name}",
       "flightStats": "最高高度 {alt} · 最高速度 {v} m/s · {s} 秒{grace}",
       "graceNote": " · 首次着陆宽限：地勤接住了你（仅此一次）",
       "dailyDoneLine": "每日任务完成 — 赢得称号：{title} · 连签 {n}{freeze}",
       "dailyFreeze": "（冻结保住了连签）",
       "miniNewTitle": " 新称号：{titles}。",
-      "payFlight": "飞行收入 +{pay} 点 · 余额 {bal}（点点数芯片去研发）",
-      "paySalvage": "残骸回收 +{pay} 点 · 余额 {bal}（点点数芯片去研发）",
+      "payFlight": "飞行工资 +{pay} 点 · 余额 {bal}（点点数芯片去研发）",
+      "payCrash": "坠毁：飞行工资减半 +{pay} 点（全额 {full}）· 余额 {bal}（点点数芯片去研发）",
       "endCrashed": "坠毁了！", "endOrbit": "入轨！", "endLanded": "平稳着陆",
       "quoteOrbit": "欢迎来到天空安静的那一部分。",
       "quoteLanded": "安全着陆 — 接下来飞更高！",
@@ -1042,12 +1048,13 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
       "tech.r3.name": "制导包", "tech.r3.desc": "侧推 +35%，风漂 -15%",
       "tech.apex.name": "可回收套件", "tech.apex.desc": "燃料箱燃料 +10% + 总工程师称号",
       "ladder.0.name": "升空", "ladder.0.desc": "爬升 300 m",
-      "ladder.1.name": "18 km 俱乐部", "ladder.1.desc": "到达 18 km",
-      "ladder.2.name": "45 km 俱乐部", "ladder.2.desc": "到达 45 km",
-      "ladder.3.name": "轨道线", "ladder.3.desc": "到达 100 km",
-      "ladder.4.name": "安全回收", "ladder.4.desc": "轻落发射台",
-      "daily.feather.text": "每日：5 个零件以内到 18 km",
-      "daily.feather.short": "5 个零件以内到 18 km",
+      "ladder.1.name": "3 km 俱乐部", "ladder.1.desc": "到达 3 km",
+      "ladder.2.name": "8 km 俱乐部", "ladder.2.desc": "到达 8 km",
+      "ladder.3.name": "20 km 俱乐部", "ladder.3.desc": "到达 20 km",
+      "ladder.4.name": "45 km 俱乐部", "ladder.4.desc": "到达 45 km",
+      "ladder.5.name": "轨道线", "ladder.5.desc": "到达 100 km",
+      "daily.feather.text": "每日：5 个零件以内到 20 km",
+      "daily.feather.short": "5 个零件以内到 20 km",
       "daily.feather.title": "轻如羽毛",
       "daily.gentle.text": "每日：轻落发射台",
       "daily.gentle.short": "轻落发射台",
@@ -1058,12 +1065,13 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
       "daily.high.text": "每日：到达 45 km",
       "daily.high.short": "到达 45 km",
       "daily.high.title": "摩天者",
-      "daily.big.text": "每日：7+ 个零件到 18 km",
-      "daily.big.short": "7+ 个零件到 18 km",
+      "daily.big.text": "每日：7+ 个零件到 20 km",
+      "daily.big.short": "7+ 个零件到 20 km",
       "daily.big.title": "大建造师",
       "title.mini0": "口袋火箭", "title.mini1": "轻装登高者",
-      "title.mini2": "精干机器", "title.mini3": "轨道极简者",
-      "title.mini4": "羽毛着陆", "title.chief": "总工程师",
+      "title.mini2": "精干机器", "title.mini3": "高空飞手",
+      "title.mini4": "穿云者", "title.mini5": "轨道极简者",
+      "title.featherLanding": "羽毛着陆", "title.chief": "总工程师",
       "title.orbitVeteran": "轨道老手", "title.rookie": "新手",
       "quip.0": "发射台没事。火箭就难说了。",
       "quip.1": "重力 1 — 火箭 0。",
@@ -1114,14 +1122,16 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
   function dailyShort(task){ return t("daily." + task.id + ".short"); }
   function dailyTitle(task){ return t("daily." + task.id + ".title"); }
   const TITLE_KEYS = { "Pocket Rocket":"title.mini0", "Light Climber":"title.mini1",
-    "Lean Machine":"title.mini2", "Orbit Minimalist":"title.mini3",
-    "Feather Landing":"title.mini4", "Chief Engineer":"title.chief",
+    "Lean Machine":"title.mini2", "High Flyer":"title.mini3",
+    "Sky Piercer":"title.mini4", "Orbit Minimalist":"title.mini5",
+    "Feather Landing":"title.featherLanding", "Chief Engineer":"title.chief",
     "Orbit Veteran":"title.orbitVeteran", "Rookie":"title.rookie",
     "Featherweight":"daily.feather.title", "Gentle Giant":"daily.gentle.title",
     "Minimalist":"daily.minimal.title", "Sky Scraper":"daily.high.title",
     "Big Builder":"daily.big.title",
-    "Liftoff":"ladder.0.name", "18 km club":"ladder.1.name", "45 km club":"ladder.2.name",
-    "Orbit line":"ladder.3.name", "Safe recovery":"ladder.4.name" };
+    "Liftoff":"ladder.0.name", "3 km club":"ladder.1.name", "8 km club":"ladder.2.name",
+    "20 km club":"ladder.3.name", "45 km club":"ladder.4.name",
+    "Orbit line":"ladder.5.name" };
   function titleName(enTitle){ const k = TITLE_KEYS[enTitle]; return k ? t(k) : String(enTitle || ""); }
   function setLang(l){
     if(l !== "en" && l !== "zh") return;
@@ -1214,14 +1224,20 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
   ];
   const TECH_BY_ID = {}; TECH.forEach(n=>TECH_BY_ID[n.id] = n);
   const TECH_MASK = {}; TECH.forEach((n,i)=>TECH_MASK[n.id] = 1 << i);
+  /* v8 ladder: smooth altitude staircase 300 m -> 3/8/20/45/100 km. Part
+     unlock indices are unchanged from v7 (tank_b 1, fin 2, decoupler 3,
+     land 4, strut 5) so a saved step keeps the same parts; the final orbit
+     step awards the Orbit Veteran title, not a part (null). The old
+     landing step leaves the ladder: landing still pays its bonus and the gentle daily. */
   const LADDER = [
-    {name:"Liftoff",       desc:"Climb 300 m",             alt:300},
-    {name:"18 km club",    desc:"Reach 18 km",             alt:18000},
-    {name:"45 km club",    desc:"Reach 45 km",             alt:45000},
-    {name:"Orbit line",    desc:"Reach 100 km",            alt:100000},
-    {name:"Safe recovery", desc:"Land softly on the pad",  alt:1000, land:true}
+    {name:"Liftoff",    desc:"Climb 300 m",  alt:300},
+    {name:"3 km club",  desc:"Reach 3 km",   alt:3000},
+    {name:"8 km club",  desc:"Reach 8 km",   alt:8000},
+    {name:"20 km club", desc:"Reach 20 km",  alt:20000},
+    {name:"45 km club", desc:"Reach 45 km",  alt:45000},
+    {name:"Orbit line", desc:"Reach 100 km", alt:100000}
   ];
-  const UNLOCK = ["tank_b","fin","decoupler","land","strut"];   // step i+1 unlocks UNLOCK[i]
+  const UNLOCK = ["tank_b","fin","decoupler","land","strut",null];   // step i+1 unlocks UNLOCK[i]
   const QUIPS = [
     "The pad is fine. The rocket, less so.",
     "Gravity: 1 — Rocket: 0.",
@@ -1238,11 +1254,11 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
   };
   /* daily task: ONE task for everyone, seeded by the UTC date (Wordle-style same puzzle) */
   const DAILY_TASKS = [
-    {id:"feather", text:"Daily: 18 km with 5 parts or fewer", title:"Featherweight", test:F=>F.launchParts <= 5 && F.maxAlt >= 18000},
+    {id:"feather", text:"Daily: 20 km with 5 parts or fewer", title:"Featherweight", test:F=>F.launchParts <= 5 && F.maxAlt >= 20000},
     {id:"gentle", text:"Daily: land softly on the pad", title:"Gentle Giant", test:F=>F.status === "landed" && F.maxAlt >= 300},
     {id:"minimal", text:"Daily: 5 km with 4 parts or fewer", title:"Minimalist", test:F=>F.launchParts <= 4 && F.maxAlt >= 5000},
     {id:"high", text:"Daily: reach 45 km", title:"Sky Scraper", test:F=>F.maxAlt >= 45000},
-    {id:"big", text:"Daily: 18 km with 7+ parts", title:"Big Builder", test:F=>F.launchParts >= 7 && F.maxAlt >= 18000}
+    {id:"big", text:"Daily: 20 km with 7+ parts", title:"Big Builder", test:F=>F.launchParts >= 7 && F.maxAlt >= 20000}
   ];
   const pad2 = n => (n < 10 ? "0" : "") + n;
   function utcKey(d){ d = d || new Date(); return d.getUTCFullYear() + "-" + pad2(d.getUTCMonth()+1) + "-" + pad2(d.getUTCDate()); }
@@ -1270,12 +1286,16 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
     return froze;
   }
   /* minimalist records: fewest parts per ladder tier + a title at the threshold */
+  /* v8 thresholds = part counts of the sim-verified intended build per gate
+     (example 4 / example 4 / big-tank x1 4 / x2 5 / x3 6 / lean 2-stage 11),
+     so flying the natural build earns the title; trimming below it is the record. */
   const MINI = [
     {max:4,  title:"Pocket Rocket"},
     {max:4,  title:"Light Climber"},
-    {max:6,  title:"Lean Machine"},
-    {max:11, title:"Orbit Minimalist"},
-    {max:6,  title:"Feather Landing"}
+    {max:4,  title:"Lean Machine"},
+    {max:5,  title:"High Flyer"},
+    {max:6,  title:"Sky Piercer"},
+    {max:11, title:"Orbit Minimalist"}
   ];
 
   /* ---------- state ---------- */
@@ -1387,6 +1407,13 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
       if(sk && typeof sk === "object") S.streak = {count: Math.max(0, sk.count|0), last: String(sk.last||""), freezeWeek: String(sk.freezeWeek||"")};
       const mn = adapter.saveGet("mini_records");
       if(mn && typeof mn === "object"){ S.mini = {}; for(const k of Object.keys(mn)){ const v = mn[k]|0; if(v > 0 && v <= 63) S.mini[k] = v; } }
+      /* v8 ladder migration: a v7 save's step meant different gates, but its
+         best_alt is ground truth — advance step to every v8 gate that altitude
+         already cleared, so nobody re-earns a gate they have flown past.
+         Part unlock indices are unchanged, so unlocked parts never regress.
+         No-op for v8 saves (step and best_alt advance together in endFlight). */
+      while(S.step < LADDER.length && S.bestAlt >= LADDER[S.step].alt) S.step++;
+      if(S.step >= LADDER.length && S.titles.indexOf("Orbit Veteran") < 0) S.titles.push("Orbit Veteran");
     }catch(e){}
   }
 
@@ -1463,16 +1490,35 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
       extra: n.id === "p2" ? t("researchedBooster") : n.id === "r2" ? t("researchedGyro") : ""}));
     return true;
   }
-  /* payout on every flight, including crashes (salvage); bounded to keep the economy readable */
-  function flightPay(F){
+  /* v8 flight pay: every launch pays; a crash pays HALF the flight wage
+     (altitude + daily + new-step bonuses, before the landed/orbit bonus a
+     crash by definition did not earn) and the settlement line says so.
+     Reaching a ladder step while crashing still advances the step and
+     unlocks the part — only the wage is halved. flightPayFull is the
+     pre-halving amount shown on the settlement line. */
+  function flightPayFull(F){
     const alt = Math.max(0, F.maxAlt || 0);
     let pay = 6 + Math.floor(Math.log10(1 + alt) * 9);
     if(F.status === "landed") pay += 22;
     if(F.status === "orbit") pay += 18;
     if(F.dailyWon) pay += 15;
     if(F.newly && F.newly.length) pay += 25 * F.newly.length;
-    if(F.status === "crashed") pay = Math.min(34, Math.round(pay * 0.65));
-    return clamp(pay, 4, 110);
+    return pay;
+  }
+  function flightPay(F){
+    const full = flightPayFull(F);
+    const pay = F.status === "crashed" ? Math.round(full / 2) : full;
+    /* Crash floor is 3, not 4: the smallest full wage is 6 (alt ~0, no
+       bonuses), whose exact half is 3 — a floor of 4 would pay 4 and make
+       the "halved +4 (full 6)" settlement line contradict itself.
+       Landed/orbit keep the old floor of 4 (their bonuses put them far
+       above it anyway). */
+    return clamp(pay, F.status === "crashed" ? 3 : 4, 110);
+  }
+  function payLine(){
+    return F.status === "crashed"
+      ? t("payCrash", {pay: F.pay, full: F.payFull, bal: S_eco.credits})
+      : t("payFlight", {pay: F.pay, bal: S_eco.credits});
   }
   function isUnlocked(id){
     const d = PARTS[id]; if(!d) return false;
@@ -1797,7 +1843,7 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
   }
   function updateHud(){
     const stepN = Math.min(S.step + 1, LADDER.length);
-    $("hudStep").textContent = (S.step >= LADDER.length ? t("stepDone") : stepN + "/5");
+    $("hudStep").textContent = (S.step >= LADDER.length ? t("stepDone") : stepN + "/" + LADDER.length);
     $("hudBest").textContent = fmtM(S.bestAlt);
     $("hudFlights").textContent = String(S.flights);
     $("hudStreak").textContent = String(S.streak.count);
@@ -1881,7 +1927,6 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
   function gapText(){
     if(S.step >= LADDER.length) return t("gapAll");
     const L = LADDER[S.step];
-    if(L.land) return t("gapLand", {name: ladderName(S.step)});
     const diff = L.alt - (F ? F.maxAlt : 0);
     return diff > 0 ? t("gapToGo", {name: ladderName(S.step), alt: fmtM(L.alt), diff: fmtM(diff)})
                     : t("gapReached", {name: ladderName(S.step), alt: fmtM(L.alt)});
@@ -1901,7 +1946,7 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
     if(step === 1 || step === 4) $("launchBtn").classList.add("tutPulse");
     if(step === 3){
       tutStep3Visible = true;
-      const b = document.querySelector('.pbtn[data-part="tank_s"]');
+      const b = document.querySelector('.pbtn[data-part="' + (isUnlocked("tank_b") ? "tank_b" : "tank_s") + '"]');
       if(b) b.classList.add("tutPulse");
     }
     fitLayout();
@@ -2242,8 +2287,9 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
   }
 
   function achieved(stepIdx, status, maxAlt){
+    /* v8: every step is an altitude gate; reaching it while crashing still
+       counts (step + unlock kept, wage halved — see flightPay). */
     const L = LADDER[stepIdx]; if(!L) return false;
-    if(L.land) return status === "landed" && maxAlt >= L.alt;
     return maxAlt >= L.alt;
   }
   function endFlight(status){
@@ -2267,6 +2313,7 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
     const newly = [];
     while(S.step < LADDER.length && achieved(S.step, status, F.maxAlt)){ newly.push(UNLOCK[S.step]); S.step++; }
     F.newly = newly;
+    if(newly.indexOf(null) >= 0 && S.titles.indexOf("Orbit Veteran") < 0) S.titles.push("Orbit Veteran");
     if(F.maxAlt > S.bestAlt){ S.bestAlt = F.maxAlt; }
     const dtask = dailyTask();
     if(!dailyDoneToday() && dtask.test(F)){
@@ -2286,10 +2333,11 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
     }
     // near miss: within 10% of the next altitude tier
     F.nearMiss = false;
-    if(crashed && S.step < LADDER.length && !LADDER[S.step].land){
+    if(crashed && S.step < LADDER.length){
       const target = LADDER[S.step].alt;
       F.nearMiss = F.maxAlt >= target * 0.9 && F.maxAlt < target;
     }
+    F.payFull = flightPayFull(F);
     F.pay = flightPay(F);
     S_eco.credits += F.pay; S_eco.earned += F.pay;
     persistAll();
@@ -2312,6 +2360,8 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
     $("doneTitle").textContent = doneTitleText();
     $("doneDesc").textContent = t("doneCleared", {names: names.join(" · ")});
     $("doneUnlock").innerHTML = F.newly.map(id=>{
+      if(!id)   // final orbit step: title card instead of a part
+        return '<div class="unlockCard"><span><b>' + t("newTitle", {name: titleName("Orbit Veteran")}) + '</b><i>' + ladderDesc(LADDER.length - 1) + '</i></span></div>';
       const ico = window.__RYIcon && window.__RYIcon[id] ? window.__RYIcon[id] : "";
       return '<div class="unlockCard">' + ico + '<span><b>' + t("newPart", {name: partName(id)}) + '</b><i>' + partDesc(id) + '</i></span></div>';
     }).join("");
@@ -2324,7 +2374,7 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
       : "";
     $("doneMini").textContent = miniText() +
       (F.miniWon && F.miniWon.length ? t("miniNewTitle", {titles: F.miniWon.map(titleName).join(LANG === "zh" ? "、" : ", ")}) : "");
-    $("donePay").textContent = t("payFlight", {pay: F.pay, bal: S_eco.credits});
+    $("donePay").textContent = payLine();
     $("nextBtn").disabled = false;
     showScreen("ovDone");
     if(F.status !== "crashed") celebrate();
@@ -2357,7 +2407,7 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
       : "";
     $("endMini").textContent = miniText() +
       (F.miniWon && F.miniWon.length ? t("miniNewTitle", {titles: F.miniWon.map(titleName).join(LANG === "zh" ? "、" : ", ")}) : "");
-    $("endPay").textContent = t(crashed ? "paySalvage" : "payFlight", {pay: F.pay, bal: S_eco.credits});
+    $("endPay").textContent = payLine();
     $("replayBtn").classList.toggle("hidden", !(crashed && F.traj && F.traj.length >= 4));
     $("copyFailBtn").classList.toggle("hidden", !crashed);
     lastFailText = crashed
@@ -3370,7 +3420,7 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
     const newly = (F && F.newly) ? F.newly.slice() : [];
     adapter.adBreak(CFG.ads.missionComplete, ()=>{
       goBuild();
-      if(newly.length) pointAtShelf(newly[newly.length-1]);
+      const shelfId = newly.filter(Boolean).pop(); if(shelfId) pointAtShelf(shelfId);
     });
   });
   $("backBayBtn").addEventListener("click", ()=>{ goBuild(); });
@@ -3543,7 +3593,7 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
         chute:F.chute, chuteRipped:F.chuteRipped, reviving:F.reviving, reviveUsed:F.reviveUsed,
         maxAlt:F.maxAlt, maxV:F.maxV, status:F.status, newly:(F.newly||[]).slice(), parts:F.parts.map(p=>p.id),
         drops:F.drops.length, debris:F.debris.length, sparks:F.sparks.length, smoke:F.smoke.length,
-        failType:F.failType, launchParts:F.launchParts, dailyWon:F.dailyWon, nearMiss:!!F.nearMiss, freezeUsed:!!F.freezeUsed, miniWon:(F.miniWon||[]).slice(), ff:F.ff||1, ffManual:!!F.ffManual, autoWarp:autoWarp(), chuteSafeV:chuteSafeV(), wind:windNow(), predX:(predictedLanding()||{}).x, grace:!!F.grace, traj:F.traj?F.traj.length:0};
+        failType:F.failType, launchParts:F.launchParts, pay:F.pay, payFull:F.payFull, dailyWon:F.dailyWon, nearMiss:!!F.nearMiss, freezeUsed:!!F.freezeUsed, miniWon:(F.miniWon||[]).slice(), ff:F.ff||1, ffManual:!!F.ffManual, autoWarp:autoWarp(), chuteSafeV:chuteSafeV(), wind:windNow(), predX:(predictedLanding()||{}).x, grace:!!F.grace, traj:F.traj?F.traj.length:0};
     },
     get validate(){ return validate(); },
     get tut(){ return tut; },

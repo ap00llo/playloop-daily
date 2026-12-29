@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="description" content="Cat Market - run a cozy little market as a cat. Stock shelves, serve animal customers, hire helper cats and grow your shop.">
+<link rel="icon" href="https://game.218060.xyz/favicon.ico">
 <title>Cat Market</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -31,6 +32,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .modal.top{z-index:9}
 .card{background:#3a2650;border:2px solid #6d4c9e;border-radius:18px;padding:18px 20px;max-width:min(92vw,440px);text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.5)}
 .offline-teaser{background:#4c3370;border:1px solid #ffd23f;border-radius:10px;padding:8px 10px;color:#ffd23f;font-weight:700}
+#btnDailyGoal{width:100%;background:#4c3370;color:#ffd23f;border:1px solid #ffd23f;line-height:1.35}
 .card h2{margin:0 0 8px;color:#ffd23f}
 .card p{margin:6px 0;line-height:1.45}
 .card .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
@@ -94,6 +96,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
       <p id="startHow"></p>
       <p id="startCredits" style="font-size:12px;color:#d8cdea"></p>
       <p id="startOffline" class="offline-teaser" style="display:none"></p>
+      <div class="row"><button id="btnDailyGoal"></button></div>
       <div class="row"><button id="btnStart"></button></div>
     </div></div>
     <div class="modal" id="modalDay"><div class="card">
@@ -128,11 +131,12 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 <script>
 "use strict";
 const CFG = {
-  "version": "2.3.0",
+  "version": "2.4.0",
   "shareUrl": "https://game.218060.xyz/games/cat-market.html",
   "daySeconds": 240,
   "startCoins": 20,
   "offlineCapHours": 4,
+  "daily": {"baseTarget": 6, "perDay": 2, "maxTarget": 24, "rewardPerCustomer": 5, "maxReward": 80},
   "fix": {
     "banner": {"w": 320, "h": 50},
     "noStartAd": true,
@@ -221,6 +225,7 @@ const I18N = {
   "startHow": "Drag or click to walk (or hold WASD / arrow keys). Grow the shop, hire helper cats, and make every day a good day.",
   "startCredits": "A cozy market run by cats.",
   "btnStart": "Open the shop",
+  "dailyTitleEntry": "Today's goal: serve {a}/{b} customers - reward +{reward} coins{done}",
   "dayComplete": "Day complete!",
   "btnDoublePlain": "Watch ad: double income",
   "btnNextDay": "Next day",
@@ -297,11 +302,12 @@ const I18N = {
   "tutCompleteToast": "Tutorial complete - your market is yours!",
   "carryMilkHint": "Carry {milk} from the crate to the shelf!",
   "questProgress": "Quest {n}/6: {text} (+{reward})",
-  "freePlayDaily": "Free play - Daily: serve {a}/{b}{done}",
+  "freePlayDaily": "Free play - Daily: serve {a}/{b} (+{reward}){done}",
+  "dailyHud": " - Daily {a}/{b} (+{reward}){done}",
   "dailyDoneMark": " done",
   "questCompleteToast": "Quest complete! +{n} coins",
   "dailyCompleteToast": "Daily task complete! +{n} coins",
-  "gapAllDone": "All 6 chapters done - free play. Daily goal: serve {n} customers.",
+  "gapAllDone": "All 6 chapters done - free play. Daily goal: serve {n} customers (+{reward}).",
   "gapServeMore": "Serve {n} more customer(s)",
   "gapBreadUnlocked": "{bread} unlocked",
   "gapUnlockBread": "Unlock {bread} ({cost}c)",
@@ -404,6 +410,7 @@ const I18N = {
   "startHow": "拖动或点击移动（也可以按住 WASD / 方向键）。扩大小店、雇帮手猫，每天都过得热热闹闹。",
   "startCredits": "一家由猫咪经营的温馨小店。",
   "btnStart": "开店",
+  "dailyTitleEntry": "今日目标：服务 {a}/{b} 位客人 · 奖励 +{reward} 金币{done}",
   "dayComplete": "今天打烊啦！",
   "btnDoublePlain": "看广告：收入双倍",
   "btnNextDay": "下一天",
@@ -480,11 +487,12 @@ const I18N = {
   "tutCompleteToast": "玩法学会啦，小店交给你了！",
   "carryMilkHint": "把{milk}从配送箱搬到货架上！",
   "questProgress": "任务 {n}/6：{text}（+{reward}）",
-  "freePlayDaily": "自由经营 · 每日挑战：服务 {a}/{b}{done}",
+  "freePlayDaily": "自由经营 · 每日挑战：服务 {a}/{b}（+{reward}）{done}",
+  "dailyHud": " · 今日 {a}/{b}（+{reward}）{done}",
   "dailyDoneMark": " 已完成",
   "questCompleteToast": "任务完成！+{n} 金币",
   "dailyCompleteToast": "每日挑战完成！+{n} 金币",
-  "gapAllDone": "6 章任务全部完成，自由经营。每日目标：服务 {n} 位客人。",
+  "gapAllDone": "6 章任务全部完成，自由经营。每日目标：服务 {n} 位客人（+{reward}）。",
   "gapServeMore": "再服务 {n} 位客人",
   "gapBreadUnlocked": "{bread}已解锁",
   "gapUnlockBread": "解锁{bread}（{cost}c）",
@@ -622,7 +630,7 @@ function applyI18n(){
   } else {
     const d=$("btnDouble"); if(d) d.textContent=t("btnDoublePlain");
   }
-  syncOfflineTeaser(); tutSync(); syncHud();
+  syncDailyGoalEntry(); syncOfflineTeaser(); tutSync(); syncHud();
 }
 
 /*STORE_PLAIN*/
@@ -652,7 +660,7 @@ const S = {
     greeter:{x:410,y:470,tx:470,ty:470,state:"patrol",path:[],face:1,walk:0,stuck:0,lastX:410,lastY:470,repath:0,dir:1}
   },
   spawnT:1.2, deliveryT:0, carrierT:0, cashierT:0, checkoutT:0,
-  daily:{date:"",target:20,progress:0,done:false},
+  daily:{date:"",target:CFG.daily.baseTarget,progress:0,done:false},
   tut:{step:0,done:false,active:false},
   adCounts:{}, lastDayIncome:0, offlineGain:0, earlyDone:false
 };
@@ -802,9 +810,33 @@ function load(){
   }
   return true;
 }
+// v2.4 每日目标台阶: target(day)=min(24, 6+2*(day-1))，day 为店内天数(首日6, 次日8, 第10天起封顶24);
+// 奖励 reward=min(80, 5*target): 首日+30(与任务1同档), 目标16起封顶+80(保晚期节奏)。参数单源 CFG.daily。
+function dailyTargetForDay(day){
+  const d=CFG.daily, n=Math.max(1,Math.floor(day)||1);
+  return Math.min(d.maxTarget, d.baseTarget + d.perDay*(n-1));
+}
+function dailyRewardForTarget(target){
+  const d=CFG.daily;
+  return Math.min(d.maxReward, d.rewardPerCustomer*Math.max(0,Math.floor(target)||0));
+}
+function dailyReward(){ return dailyRewardForTarget(S.daily.target); }
+function dailyParams(){
+  return {a:Math.min(S.daily.progress,S.daily.target), b:S.daily.target,
+          reward:dailyReward(), done:S.daily.done?t("dailyDoneMark"):""};
+}
+function syncDailyGoalEntry(){
+  const e=$("btnDailyGoal"); if(e) e.textContent=t("dailyTitleEntry",dailyParams());
+}
 function dailyCheck(){
   const today=new Date().toISOString().slice(0,10);
-  if(S.daily.date!==today){ S.daily={date:today,target:20+((S.day*7)%20),progress:0,done:false}; }
+  if(S.daily.date!==today){
+    S.daily={date:today,target:dailyTargetForDay(S.day),progress:0,done:false};
+  } else if(!S.daily.done && S.daily.target>dailyTargetForDay(S.day)){
+    // v2.3 同日旧档迁移: 旧公式目标(20-39)压回新台阶, 已达标则立即发奖(与金币同存档, 不重复发)
+    S.daily.target=dailyTargetForDay(S.day);
+    if(S.daily.progress>=S.daily.target){ S.daily.done=true; S.coins+=dailyReward(); }
+  }
 }
 // P0-2：首屏离线收益显式化（金额与双倍收益直接标注在按钮上，不新增存档键）
 function syncOfflineTeaser(){
@@ -878,17 +910,20 @@ function checkQuests(){
     toast(t("questCompleteToast",{n:q.reward})); sfx("heart"); save();
   }
   if(!S.daily.done && S.daily.progress>=S.daily.target){
-    S.daily.done=true; S.coins+=80; toast(t("dailyCompleteToast",{n:80})); sfx("heart"); save();
+    const reward=dailyReward();
+    S.daily.done=true; S.coins+=reward; toast(t("dailyCompleteToast",{n:reward})); sfx("heart"); save();
   }
 }
 function questText(){
-  if(S.quest<CFG.quests.length) return t("questProgress",{n:S.quest+1,text:questTextOf(S.quest),reward:CFG.quests[S.quest].reward});
-  return t("freePlayDaily",{a:Math.min(S.daily.progress,S.daily.target),b:S.daily.target,done:S.daily.done?t("dailyDoneMark"):""});
+  if(S.quest<CFG.quests.length)
+    return t("questProgress",{n:S.quest+1,text:questTextOf(S.quest),reward:CFG.quests[S.quest].reward})
+           + t("dailyHud",dailyParams());
+  return t("freePlayDaily",dailyParams());
 }
 // 结算页「距下一章还差什么」与明日预告（与 CFG.quests / goods / helpers 链一致）
 function questGapText(){
   const qi=S.quest;
-  if(qi>=CFG.quests.length) return t("gapAllDone",{n:S.daily.target});
+  if(qi>=CFG.quests.length) return t("gapAllDone",{n:S.daily.target,reward:dailyReward()});
   const q=CFG.quests[qi];
   let detail="";
   const np=questNameParams();
@@ -1675,6 +1710,7 @@ $("btnStart").onclick=()=>{
   if(!S.tut.active) toast(t("carryMilkHint",{milk:t("good_milk")}));
   save();
 };
+$("btnDailyGoal").onclick=()=>{ $("btnStart").click(); };
 $("btnSkipTut").onclick=tutSkip;
 $("btnShop").onclick=()=>{ const p=$("panel"); const open=p.style.display!=="block"; p.style.display=open?"block":"none"; if(open)renderPanel(); else syncHud(); };
 $("btnRush").onclick=()=>showAd("rush_delivery",()=>{ unlockedGoods().forEach(g=>S.crate[g.id]=Math.max(S.crate[g.id],14)); toast(t("crateRefilledToast")); });
@@ -1769,6 +1805,7 @@ window.__CM = {
     syncOfflineTeaser, triggerEarlyFrenzy, startFrenzy,
     syncBanner, syncHomeLinks, clickMove, movePlayerBy, simFreeze,
     save, load, setLang, detectLang, applyI18n, t,
+    dailyCheck, dailyTargetForDay, dailyRewardForTarget, dailyReward, questText, syncDailyGoalEntry,
     getLang(){ return LANG; }, i18nKeys(){ return Object.keys(I18N.en); }
   }
 };

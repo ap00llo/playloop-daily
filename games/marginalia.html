@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="description" content="Marginalia - merge books, furniture and relics to restore the library, the archive and the garden room by room.">
 <title>Marginalia</title>
+<link rel="icon" href="https://game.218060.xyz/favicon.ico">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;height:100%;overscroll-behavior:none;background:#241d2c;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#f6ecd8;user-select:none;-webkit-user-select:none;touch-action:none}
@@ -88,7 +89,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
       <h2>Marginalia</h2>
       <p data-i18n="start.body1">The old library has fallen quiet. Merge booklets, furniture and relics on the 7x7 board, fill orders for readers, and earn stars to restore the Reading Room, the Archive Room and the Garden Room.</p>
       <p data-i18n="start.body2">Tap a generator to spend 1 energy. Drag two matching items together to merge. Discover rare items to unlock original collector cards.</p>
-      <div class="row"><button data-i18n="start.open" id="btnStart">Open the library</button></div>
+      <div class="gap" id="startDaily"></div>
+      <div class="row"><button data-i18n="start.open" id="btnStart">Open the library</button><button id="btnStartDaily" class="ghost">Start today's goal</button></div>
       <div class="row"><span data-i18n="lang.label" style="align-self:center;font-size:13px">Language</span><button data-i18n="lang.en" id="btnLangEn2" class="ghost">EN</button><button data-i18n="lang.zh" id="btnLangZh2" class="ghost">中文</button></div>
     </div></div>
     <div class="modal" id="modalEnergy"><div class="card">
@@ -122,7 +124,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 <script>
 "use strict";
 const CFG = {
-  "version": "2.2.0",
+  "version": "2.3.0",
   "shareUrl": "https://game.218060.xyz/games/marginalia.html",
   "board": 7,
   "chains": [
@@ -139,9 +141,9 @@ const CFG = {
   "orders": {"slots":3,"refreshCd":600,"coinBase":10,"starBase":2,"starGrowth":1.75,"coinGrowth":2.05,"energyBonus":8},
   "openingOrders": [{"chain":"books","tier":2,"qty":1,"urgent":false},{"chain":"books","tier":1,"qty":1,"urgent":false},{"chain":"furniture","tier":1,"qty":1,"urgent":false}],
   "rooms": [
-    {"id":"reading","name":"Reading Room","steps":[{"name":"Sweep the dust","stars":32},{"name":"Repair the shelves","stars":36},{"name":"Replace the lamp","stars":40},{"name":"Restore the desks","stars":40},{"name":"Rebind the ledgers","stars":45},{"name":"Polish the windows","stars":50}]},
-    {"id":"archive","name":"Archive Room","steps":[{"name":"Clear the cobwebs","stars":40},{"name":"Mend the cabinets","stars":46},{"name":"Relight the sconces","stars":52},{"name":"Sort the folios","stars":58},{"name":"Repair the clock","stars":64},{"name":"Unveil the dome","stars":70}]},
-    {"id":"garden","name":"Garden Room","steps":[{"name":"Clear the vines","stars":30},{"name":"Repair the fountain","stars":36},{"name":"Plant the flowerbed","stars":42},{"name":"Build the gazebo","stars":48},{"name":"Hang the wind chimes","stars":54},{"name":"Light the garden lamps","stars":60}]}
+    {"id":"reading","name":"Reading Room","steps":[{"name":"Sweep the dust","stars":9},{"name":"Repair the shelves","stars":36},{"name":"Replace the lamp","stars":40},{"name":"Restore the desks","stars":40},{"name":"Rebind the ledgers","stars":45},{"name":"Polish the windows","stars":50}]},
+    {"id":"archive","name":"Archive Room","steps":[{"name":"Clear the cobwebs","stars":40},{"name":"Mend the cabinets","stars":46},{"name":"Relight the sconces","stars":52},{"name":"Sort the folios","stars":58},{"name":"Repair the clock","stars":70},{"name":"Unveil the dome","stars":80}]},
+    {"id":"garden","name":"Garden Room","steps":[{"name":"Clear the vines","stars":30},{"name":"Repair the fountain","stars":36},{"name":"Plant the flowerbed","stars":42},{"name":"Build the gazebo","stars":48},{"name":"Hang the wind chimes","stars":60},{"name":"Light the garden lamps","stars":72}]}
   ],
   "cards": [
     {"id":"b5","chain":"books","tier":5,"name":"Fog Harbour Notes","desc":"An unprinted journal left by an anonymous copyist between two tides."},
@@ -393,6 +395,9 @@ const I18N = {
   "start.body1": "The old library has fallen quiet. Merge booklets, furniture and relics on the 7x7 board, fill orders for readers, and earn stars to restore the Reading Room, the Archive Room and the Garden Room.",
   "start.body2": "Tap a generator to spend 1 energy. Drag two matching items together to merge. Discover rare items to unlock original collector cards.",
   "start.open": "Open the library",
+  "start.daily": "Today's goal: {task} ({done}/{target}) · Reward +{coins} coins, +{stars} stars, +{energy} energy",
+  "start.dailyDone": "Today's goal complete — reward claimed. A new goal arrives tomorrow.",
+  "start.dailyBtn": "Start today's goal",
   "energy.title": "Out of energy",
   "energy.body": "Energy returns 1 point every {sec} seconds. Orders and daily quests also restore energy.",
   "energy.next": "Next point in",
@@ -458,7 +463,7 @@ const I18N = {
   "cv.stepStars": "{stars} stars",
   "cv.done": "DONE",
   "cv.restore": "RESTORE",
-  "cv.restoreMissing": "RESTORE -{missing}",
+  "cv.restoreMissing": "Need {missing} more stars",
   "cv.locked": "LOCKED",
   "cv.codexTitle": "Collector Codex  ·  {n}/18 unlocked",
   "cv.cardMeta": "{chain} · tier {tier}",
@@ -470,6 +475,7 @@ const I18N = {
   "toast.tutorialComplete": "Tutorial complete - your library is yours!",
   "toast.chapterComplete": "Chapter {n} complete: +{stars} stars",
   "toast.dailyComplete": "Daily quest complete: +{stars} stars",
+  "toast.dailyGoal": "Today's goal: {task} ({done}/{target})",
   "toast.mergeUndone": "Merge undone",
   "toast.cardUnlocked": "Collector card unlocked: {name}",
   "toast.recycledMany": "Recycled {n} low-tier items",
@@ -689,6 +695,9 @@ const I18N = {
   "start.body1": "老图书馆安静了下来。在7×7合成板上合成小册子、家具与文物，为读者完成订单，赚取星星，逐间修复阅览室、档案室与花园房。",
   "start.body2": "点生成器花1点能量。把两件相同的物品拖到一起合成。发现稀有物品，解锁原创藏品卡。",
   "start.open": "打开图书馆",
+  "start.daily": "今日目标：{task}（{done}/{target}）· 奖励 +{coins}金币、+{stars}星星、+{energy}能量",
+  "start.dailyDone": "今日目标已完成，奖励已领取。明天有新目标。",
+  "start.dailyBtn": "开始今日目标",
   "energy.title": "能量不足",
   "energy.body": "能量每{sec}秒恢复1点。完成订单和每日任务也能恢复能量。",
   "energy.next": "下一点还需",
@@ -754,7 +763,7 @@ const I18N = {
   "cv.stepStars": "{stars} 星星",
   "cv.done": "完成",
   "cv.restore": "修复",
-  "cv.restoreMissing": "修复 还差{missing}",
+  "cv.restoreMissing": "修复 还差{missing}星",
   "cv.locked": "未解锁",
   "cv.codexTitle": "藏品图鉴  ·  已解锁 {n}/18",
   "cv.cardMeta": "{chain} · {tier}阶",
@@ -766,6 +775,7 @@ const I18N = {
   "toast.tutorialComplete": "教程完成——图书馆交给你了！",
   "toast.chapterComplete": "第{n}章完成：+{stars}星星",
   "toast.dailyComplete": "每日任务完成：+{stars}星星",
+  "toast.dailyGoal": "今日目标：{task}（{done}/{target}）",
   "toast.mergeUndone": "已撤销合成",
   "toast.cardUnlocked": "解锁藏品卡：{name}",
   "toast.recycledMany": "回收了{n}件低阶物品",
@@ -822,6 +832,7 @@ function applyLang(){
   if($("modalAd").style.display==="flex") $("adText").textContent=t("ad.reward");
   if($("toast").style.display==="block" && lastToast) $("toast").textContent=toastText(lastToast.key,lastToast.params);
   if(loadTipIdx>=0 && $("loading").style.display!=="none") $("loadTip").textContent=t("load.tip"+(loadTipIdx+1));
+  renderStartDaily();
 }
 /* 切换即时生效且不重置进度；lang 并入 mg_settings 既有字段一起存（不新增存档键、不整对象覆写进度字段） */
 function setLang(lang){
@@ -1592,6 +1603,17 @@ function applyUnlock(){
     }
   }
 }
+/* 开场卡每日目标入口 (v2.3): 今日目标+奖励一键进; 文案走字典, 切换/预载后由 applyLang/syncHud 重绘 */
+function renderStartDaily(){
+  const box=$("startDaily"), btn=$("btnStartDaily"); if(!box||!btn) return;
+  if(S.daily.date!==todayStr()) dailyCheck();
+  const d=S.daily;
+  const task=t(d.type==="merge"?"daily.merge":"daily.deliver",{n:CFG.daily.target});
+  box.textContent=d.claimed?t("start.dailyDone")
+    :t("start.daily",{task:task,done:Math.min(d.done,CFG.daily.target),target:CFG.daily.target,
+      coins:CFG.daily.coins,stars:CFG.daily.stars,energy:CFG.energy.dailyBonus});
+  btn.textContent=d.claimed?t("start.open"):t("start.dailyBtn");
+}
 function syncHud(){
   $("hEnergy").textContent=Math.floor(S.energy);
   $("hCoins").textContent=S.coins;
@@ -1616,6 +1638,7 @@ function syncHud(){
     });
   }
   const panel=$("panel"); panel.style.display="none";
+  renderStartDaily();
   tutSync();
 }
 
@@ -1744,11 +1767,17 @@ window.addEventListener("keydown",e=>{
 });
 function toggleFull(){ try{ if(document.fullscreenElement){ const p=document.exitFullscreen(); if(p&&p.catch)p.catch(()=>{}); } else { const p=document.documentElement.requestFullscreen(); if(p&&p.catch)p.catch(()=>{}); } }catch(e){} }
 /* ---------- buttons ---------- */
-$("btnStart").onclick=()=>{
-  S.started=true; $("modalStart").style.display="none"; bgm(true); initAudio(); bgm(true);
-  toastKey("toast.startHint");
+function startGame(daily){
+  S.started=true; S.view="board"; $("modalStart").style.display="none"; bgm(true); initAudio(); bgm(true);
+  if(daily && !S.daily.claimed){
+    const d=S.daily;
+    toastKey("toast.dailyGoal",{task:()=>t(d.type==="merge"?"daily.merge":"daily.deliver",{n:CFG.daily.target}),
+      done:Math.min(d.done,CFG.daily.target),target:CFG.daily.target});
+  }else toastKey("toast.startHint");
   syncHud();
-};
+}
+$("btnStart").onclick=()=>startGame(false);
+$("btnStartDaily").onclick=()=>startGame(true);
 $("btnBoard").onclick=()=>{ S.view="board"; syncHud(); };
 $("btnRooms").onclick=()=>{ S.view=S.rooms[0]>=3?"rooms_b":"rooms_a"; syncHud(); };
 $("btnCodex").onclick=()=>{ S.view="codex"; sfx("page"); syncHud(); };
