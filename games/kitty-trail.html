@@ -3,10 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="description" content="Kitty Trail — chase fish, dodge yarn tangles, chain rounds and draft perks.">
+<meta name="description" content="Kitty Trail — chase fish, dodge yarn tangles, chain rounds and draft perks. 追小鱼、躲毛线团，一轮轮选技能。">
 <title>Kitty Trail</title>
 </head>
 <body>
+<script>
+window.__KT_MORE_GAMES = "https://game.218060.xyz/";
+
+</script>
 <script>
 /* Kitty Trail page shell: injects CSS + DOM (no static HTML, no emoji icons). */
 "use strict";
@@ -43,7 +47,7 @@ canvas{display:block;width:100%;height:auto;border-radius:14px;border:2px solid 
 .overlay h2{margin:0;font-size:24px;color:#ffd23f}
 .overlay p{color:var(--dim);margin:0;line-height:1.4;max-width:360px;font-size:13px}
 .hidden{display:none!important}
-button{background:#3a1a2c;color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:9px 15px;font-size:14px;cursor:pointer;touch-action:manipulation}
+button{max-width:100%;background:#3a1a2c;color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:9px 15px;font-size:14px;cursor:pointer;touch-action:manipulation}
 button:hover{border-color:var(--acc);color:#ffd23f}
 .big{background:var(--acc);color:#2b0f1e;border-color:var(--acc);font-weight:800;font-size:18px;padding:11px 30px}
 .big:hover{color:#2b0f1e;filter:brightness(1.08)}
@@ -56,6 +60,13 @@ button:hover{border-color:var(--acc);color:#ffd23f}
 .rowBtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 #muteBtn{position:absolute;top:8px;right:8px;z-index:25;padding:6px 8px;border-radius:12px;background:rgba(58,26,44,.92)}
 #wrapBtn{font-size:12px;padding:6px 12px}
+.langRow{display:flex;gap:0;justify-content:center}
+.langBtn{font-size:12px;padding:5px 14px;border-radius:0}
+.langBtn:first-child{border-radius:999px 0 0 999px}
+.langBtn:last-child{border-radius:0 999px 999px 0;border-left:none}
+.langBtn.on{background:var(--acc);color:#2b0f1e;border-color:var(--acc);font-weight:800}
+.moreGames{color:var(--dim);font-size:12.5px;text-decoration:underline;text-underline-offset:3px;padding:4px 8px}
+.moreGames:hover{color:#ffd23f}
 .hint{position:absolute;left:50%;transform:translateX(-50%);bottom:8px;z-index:15;max-width:92%;
  background:rgba(255,109,63,.95);color:#2b0f1e;font-weight:700;font-size:12.5px;padding:7px 12px;border-radius:12px;line-height:1.35;pointer-events:none}
 .pad{display:grid;grid-template-columns:repeat(3,62px);grid-template-rows:repeat(2,52px);gap:8px;justify-content:center;align-items:center;margin:10px auto 0;user-select:none;touch-action:none}
@@ -82,6 +93,13 @@ body.desktop-ui .touchOnly{display:none!important}
   .overlay p{font-size:12px}
   button{padding:8px 12px;font-size:13px}
   .big{font-size:16px;padding:10px 24px}
+  /* narrow screens are usually touch: keep tap targets >=44px tall */
+  body.touch-ui button{min-height:44px}
+  body.touch-ui .langBtn{padding:8px 16px}
+  body.touch-ui #muteBtn{min-width:44px;min-height:44px}
+  body.touch-ui .moreGames{display:inline-block;padding:10px 8px}
+  .pad{grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,54px)}
+  .pad button{width:64px;height:54px}
 }
 @media (orientation:landscape) and (max-height:600px){
   main{padding:4px 8px}
@@ -104,6 +122,8 @@ body.desktop-ui .touchOnly{display:none!important}
   .big{font-size:15px;padding:8px 22px}
   button{padding:6px 11px;font-size:12px}
   #wrapBtn{font-size:11px;padding:4px 10px}
+  .langBtn{font-size:11px;padding:3px 10px}
+  .moreGames{font-size:11px;padding:2px 6px}
 }
 `;
 
@@ -116,63 +136,67 @@ body.desktop-ui .touchOnly{display:none!important}
   const main = el("main");
   main.innerHTML = [
     '<h1>Kitty <span class="yarnDot"></span>Trail</h1>',
-    '<p class="sub" id="topSub">Chase fish, draft perks, cozy wrap-around walls.</p>',
+    '<p class="sub" id="topSub"></p>',
     '<div class="hud">',
-      '<span class="chip">'+svgCat+' Round <b id="hudRound">1</b></span>',
-      '<span class="chip">'+svgFish("#c99b76","#8a5f43")+' Fish <b id="hudFish">0/5</b></span>',
-      '<span class="chip">'+svgYarn("#ffd23f")+' Score <b id="hudScore">0</b></span>',
+      '<span class="chip">'+svgCat+' <span id="hudRoundLabel"></span> <b id="hudRound">1</b></span>',
+      '<span class="chip">'+svgFish("#c99b76","#8a5f43")+' <span id="hudFishLabel"></span> <b id="hudFish">0/5</b></span>',
+      '<span class="chip">'+svgYarn("#ffd23f")+' <span id="hudScoreLabel"></span> <b id="hudScore">0</b></span>',
     '</div>',
     '<div class="hud" id="hudPerks"></div>',
     '<div class="goalBar"><i id="goalFill"></i></div>',
     '<div class="stageWrap" id="stageWrap"><div id="stage">',
-      '<canvas id="cv" width="476" height="420" aria-label="Kitty Trail playfield"></canvas>',
-      '<button id="muteBtn" title="Mute"></button>',
+      '<canvas id="cv" width="476" height="420"></canvas>',
+      '<button id="muteBtn"></button>',
       '<div class="overlay" id="ovTitle">',
         '<h2>Kitty Trail</h2>',
-        '<p id="titleHelp">Eat dried fish to grow your kitten parade and clear each round, then draft a perk. Tap Play or swipe to begin.</p>',
+        '<p id="titleHelp"></p>',
         '<p id="titleRound" class="sub"></p>',
-        '<button id="playBtn" class="big">Play</button>',
-        '<button id="wrapBtn" type="button">Walls: Wrap-around</button>',
+        '<button id="playBtn" class="big"></button>',
+        '<button id="wrapBtn" type="button"></button>',
+        '<div class="langRow" role="group"><button type="button" class="langBtn" data-lang="en">EN</button><button type="button" class="langBtn" data-lang="zh">中文</button></div>',
       '</div>',
       '<div class="overlay hidden" id="ovDead">',
-        '<h2>Oh no, kitty!</h2>',
-        '<p>Death cause: <b id="deadCause">—</b></p>',
+        '<h2 id="deadTitle"></h2>',
+        '<p><span id="deadCauseLabel"></span><b id="deadCause">—</b></p>',
         '<p id="deadProg">—</p>',
         '<div class="rowBtns">',
-          '<button id="againBtn" class="big">Restart round (free)</button>',
-          '<button id="reviveBtn">'+svgAd+'Watch ad · revive in place</button>',
+          '<button id="againBtn" class="big"></button>',
+          '<button id="reviveBtn">'+svgAd+'<span id="reviveLabel"></span></button>',
         '</div>',
         '<p id="reviveState" class="sub"></p>',
-        '<p id="deadKeyNote" class="sub">Space / Enter always restarts free — an ad revive is never triggered by keys.</p>',
-        '<button id="menuBtn">Back to menu</button>',
+        '<p id="deadKeyNote" class="sub"></p>',
+        '<button id="menuBtn"></button>',
+        '<a id="moreGamesDead" class="moreGames hidden" target="_blank" rel="noopener"></a>',
       '</div>',
       '<div class="overlay hidden" id="ovDraft">',
-        '<h2 id="draftTitle">Round cleared! Pick a perk</h2>',
+        '<h2 id="draftTitle"></h2>',
         '<div class="draftRow" id="draftRow"></div>',
         '<div class="rowBtns">',
-          '<button id="doubleBtn">'+svgAd+'Watch ad · double round bonus</button>',
-          '<button id="rerollBtn">'+svgAd+'Watch ad · reroll perks</button>',
-          '<button id="skipBtn">Skip perk</button>',
+          '<button id="doubleBtn">'+svgAd+'<span id="doubleLabel"></span></button>',
+          '<button id="rerollBtn">'+svgAd+'<span id="rerollLabel"></span></button>',
+          '<button id="skipBtn"></button>',
         '</div>',
       '</div>',
       '<div class="overlay hidden" id="ovPause">',
-        '<h2>Paused</h2>',
+        '<h2 id="pauseTitle"></h2>',
         '<p id="pauseInfo">—</p>',
         '<div class="rowBtns">',
-          '<button id="pauseResumeBtn" class="big">Resume</button>',
-          '<button id="pauseRestartBtn">Restart round (perks kept)</button>',
-          '<button id="pauseMenuBtn">Menu</button>',
+          '<button id="pauseResumeBtn" class="big"></button>',
+          '<button id="pauseRestartBtn"></button>',
+          '<button id="pauseMenuBtn"></button>',
         '</div>',
-        '<p class="sub kbdOnly">Press Space or P to resume</p>',
+        '<div class="langRow" role="group"><button type="button" class="langBtn" data-lang="en">EN</button><button type="button" class="langBtn" data-lang="zh">中文</button></div>',
+        '<a id="moreGamesPause" class="moreGames hidden" target="_blank" rel="noopener"></a>',
+        '<p class="sub kbdOnly" id="pauseKeyNote"></p>',
       '</div>',
     '</div>',
     '<div class="pad hidden" id="dpad">',
-      '<button data-dir="up" aria-label="Up">&#9650;</button>',
-      '<button data-dir="left" aria-label="Left">&#9664;</button>',
-      '<button data-dir="down" aria-label="Down">&#9660;</button>',
-      '<button data-dir="right" aria-label="Right">&#9654;</button>',
+      '<button data-dir="up">&#9650;</button>',
+      '<button data-dir="left">&#9664;</button>',
+      '<button data-dir="down">&#9660;</button>',
+      '<button data-dir="right">&#9654;</button>',
     '</div></div>',
-    '<p class="footNote">Kitty Trail v14 · original procedural art &amp; audio · part of the playloopdaily game set</p>'
+    '<p class="footNote" id="footNote"></p>'
   ].join("");
   document.body.appendChild(main);
 })();
@@ -199,18 +223,22 @@ window.__KTAUDIO = {"bgm_kitty_trail.ogg":"data:audio/ogg;base64,T2dnUwACAAAAAAA
   window.__KTAUDIO = window.__KTAUDIO || {};
 
   // tiny stub overlay shown during a fake ad so the break is visible in QA
+  function tr(key, params, fallback){
+    try{ return window.__KT_T ? window.__KT_T(key, params) : fallback; }catch(e){ return fallback; }
+  }
   function stubOverlay(text, done){
     const o = document.createElement("div");
     o.className = "overlay";
     o.style.zIndex = "40";
-    o.innerHTML = '<h2>[AD STUB]</h2><p>'+text+'</p><p class="sub">Plain/itch build: ads are stubs — nothing is loaded, no real ad.</p>';
+    o.innerHTML = '<h2>'+tr("adStubTitle", null, "[AD STUB]")+'</h2><p>'+text+'</p><p class="sub">'+
+      tr("adStubNote", null, "Plain/itch build: ads are stubs — nothing is loaded, no real ad.")+'</p>';
     document.getElementById("stage").appendChild(o);
     setTimeout(()=>{ o.remove(); done(); }, 1100);
   }
 
   function detectTouch(){
     if(window.__KT_FORCE_TOUCH !== undefined) return !!window.__KT_FORCE_TOUCH;
-    try{ if(window.matchMedia && window.matchMedia("(pointer: coarse)").matches) return true; }catch(e){}
+    try{ if(window.matchMedia && (window.matchMedia("(pointer: coarse)").matches || window.matchMedia("(any-pointer: coarse)").matches)) return true; }catch(e){}
     return (navigator.maxTouchPoints || 0) > 0 || "ontouchstart" in window;
   }
 
@@ -226,12 +254,12 @@ window.__KTAUDIO = {"bgm_kitty_trail.ogg":"data:audio/ogg;base64,T2dnUwACAAAAAAA
     adBreak(placement, done){
       this.adLog.push({kind:"interstitial", placement, t:Date.now()});
       this.adShowing = true; soundRefreshSafe();
-      stubOverlay("Interstitial stub · placement: "+placement, ()=>{ this.adShowing=false; soundRefreshSafe(); done && done(); });
+      stubOverlay(tr("adStubInterstitial", {placement:placement}, "Interstitial stub · placement: "+placement), ()=>{ this.adShowing=false; soundRefreshSafe(); done && done(); });
     },
     adReward(placement, onReward, onClose){
       this.adLog.push({kind:"rewarded", placement, t:Date.now()});
       this.adShowing = true; soundRefreshSafe();
-      stubOverlay("Rewarded stub · placement: "+placement, ()=>{
+      stubOverlay(tr("adStubRewarded", {placement:placement}, "Rewarded stub · placement: "+placement), ()=>{
         this.adShowing=false; soundRefreshSafe();
         onReward && onReward();     // stub always grants, so the ad path is testable offline
         onClose && onClose(true);
@@ -247,7 +275,7 @@ window.__KTAUDIO = {"bgm_kitty_trail.ogg":"data:audio/ogg;base64,T2dnUwACAAAAAAA
 </script>
 <script>
 /* =========================================================================
-   Kitty Trail v10 (cozy wrap-around walls + difficulty/UX pass + Playgama compliance)
+   Kitty Trail v15 (v14 + full EN/ZH i18n + More games entry on plain build)
    Grid movement, food growth,
    obstacle collisions). All icons are canvas-drawn or inline SVG. NO emoji.
    Ad/saves go through window.__KTAdapter (stub adapter or Playgama bridge).
@@ -265,6 +293,220 @@ const store = {
   get(k, d){ const v = window.__KTAdapter.saveGet(k); return v===null||v===undefined ? d : v; },
   set(k, v){ window.__KTAdapter.saveSet(k, v); }
 };
+
+/* ---------- i18n (v15): EN/ZH dictionary; every player-visible string goes through t() ----------
+   Language persists in the existing hint_steer save key as a bitmask:
+   bit0 = steer hint seen, bit1 = Chinese. Absent key = never chosen -> auto-detect
+   from navigator.language (zh* -> zh, else en). No new save keys (still 7). */
+const I18N = {
+  en: {
+    subWrap: "Mama leads her kittens — edges wrap you around.",
+    subClassic: "Mama leads her kittens — classic solid walls!",
+    hudRound: "Round",
+    hudFish: "Fish",
+    hudScore: "Score",
+    titleHelpTouch: "Eat dried fish to clear each round, then draft a perk. Tap Play or swipe to begin. Walls wrap around!",
+    titleHelpDesktop: "Eat dried fish to clear each round, then draft a perk. Click Play or press Space. Walls wrap around in cozy mode.",
+    play: "Play",
+    wrapWrap: "Walls: Wrap-around (cozy)",
+    wrapClassic: "Walls: Classic (lethal)",
+    titleBest: "Best round: {round}   ·   Best score: {score}",
+    deadTitle: "Oh no, kitty!",
+    deadCauseLabel: "Death cause: ",
+    againBtn: "Restart round (free)",
+    reviveBtn: "Watch ad · revive in place",
+    deadKeyNote: "Space / Enter always restarts free — an ad revive is never triggered by keys.",
+    menuBtn: "Back to menu",
+    draftTitle: "Round cleared! Pick a perk",
+    doubleBtn: "Watch ad · double round bonus",
+    rerollBtn: "Watch ad · reroll perks",
+    skipBtn: "Skip perk",
+    pauseTitle: "Paused",
+    pauseResume: "Resume",
+    pauseRestart: "Restart round (perks kept)",
+    pauseMenu: "Menu",
+    pauseKeyNote: "Press Space or P to resume",
+    footNote: "Kitty Trail v15 · original procedural art & audio · part of the playloopdaily game set",
+    mute: "Mute",
+    unmute: "Unmute",
+    moreGames: "More games",
+    langLabel: "Language",
+    langEn: "EN",
+    langZh: "中文",
+    canvasLabel: "Kitty Trail playfield",
+    dirUp: "Up",
+    dirDown: "Down",
+    dirLeft: "Left",
+    dirRight: "Right",
+    causeWall: "Hit the wall",
+    causeTail: "Bumped into your own kittens",
+    causeTangle: "Crashed into a yarn tangle",
+    deadProg: "Round {round}: fish {fish}/{goal} — restart is free",
+    reviveUsed: "Revive already used this round (free restart is always open)",
+    praise1: "Purr-fect! Round cleared!",
+    praise2: "Pawsome! Pick a perk",
+    praise3: "Nice chase! Round cleared",
+    praise4: "Whisker-sharp! Pick a perk",
+    pauseInfo: "Round {round} · fish {fish}/{goal} · perks kept on restart",
+    perkNextLv: " (lv {n})",
+    perkTagLv: "lv{n}",
+    shieldArmed: "Shield armed",
+    hintSteerTouch: "Swipe on the board or tap the <b>arrow pad</b> — eat fish to clear the round",
+    hintSteerDesktop: "Arrow keys or <b>WASD</b> to steer · Space / P to pause — eat fish to clear the round",
+    hintDraft: "Pick a perk — dying only restarts the current round and <b>keeps your perks</b>",
+    perk_shield_name: "Shield",
+    perk_shield_desc: "Absorbs one tangle or kitten bump. Re-arms every round.",
+    perk_magnet_name: "Magnet",
+    perk_magnet_desc: "Nearby fish drift toward you. Stacks to level 2.",
+    perk_slow_name: "Slow",
+    perk_slow_desc: "Slows the kitty down. Stacks to level 2.",
+    perk_double_name: "Double",
+    perk_double_desc: "Fish count extra toward goal: lv1 = 2x, lv2 = 3x, lv3 = 4x.",
+    adStubTitle: "[AD STUB]",
+    adStubInterstitial: "Interstitial stub · placement: {placement}",
+    adStubRewarded: "Rewarded stub · placement: {placement}",
+    adStubNote: "Plain/itch build: ads are stubs — nothing is loaded, no real ad."
+  },
+  zh: {
+    subWrap: "猫妈妈带着小猫队——穿过边缘会绕回来。",
+    subClassic: "猫妈妈带着小猫队——经典实墙，撞上就出局！",
+    hudRound: "轮次",
+    hudFish: "小鱼",
+    hudScore: "分数",
+    titleHelpTouch: "吃小鱼过关，再选一个技能。点「开始」或滑动即可出发，墙壁可以穿过去！",
+    titleHelpDesktop: "吃小鱼过关，再选一个技能。点「开始」或按空格出发，轻松模式下墙壁可以穿过去。",
+    play: "开始",
+    wrapWrap: "墙壁：环绕（轻松）",
+    wrapClassic: "墙壁：经典（撞墙出局）",
+    titleBest: "最高纪录：第 {round} 轮 · 最高分 {score}",
+    deadTitle: "哎呀，小猫！",
+    deadCauseLabel: "出局原因：",
+    againBtn: "重开本轮（免费）",
+    reviveBtn: "看广告 · 原地复活",
+    deadKeyNote: "空格 / 回车永远免费重开——按键绝不会触发广告复活。",
+    menuBtn: "返回菜单",
+    draftTitle: "过关啦！选一个技能",
+    doubleBtn: "看广告 · 本轮奖励双倍",
+    rerollBtn: "看广告 · 换一批技能",
+    skipBtn: "跳过技能",
+    pauseTitle: "暂停",
+    pauseResume: "继续",
+    pauseRestart: "重开本轮（保留技能）",
+    pauseMenu: "菜单",
+    pauseKeyNote: "按空格或 P 继续",
+    footNote: "Kitty Trail v15 · 原创程序化美术与音频 · playloopdaily 游戏集",
+    mute: "静音",
+    unmute: "取消静音",
+    moreGames: "更多游戏",
+    langLabel: "语言",
+    langEn: "EN",
+    langZh: "中文",
+    canvasLabel: "Kitty Trail 游戏区",
+    dirUp: "上",
+    dirDown: "下",
+    dirLeft: "左",
+    dirRight: "右",
+    causeWall: "撞到墙了",
+    causeTail: "撞到自己的小猫队了",
+    causeTangle: "撞上毛线团了",
+    deadProg: "第 {round} 轮：小鱼 {fish}/{goal} — 重开免费",
+    reviveUsed: "本轮已用过复活（免费重开随时可用）",
+    praise1: "太棒了！过关啦！",
+    praise2: "爪爪点赞！选个技能",
+    praise3: "追得漂亮！过关啦",
+    praise4: "胡须都竖起来了！选个技能",
+    pauseInfo: "第 {round} 轮 · 小鱼 {fish}/{goal} · 重开保留技能",
+    perkNextLv: "（{n} 级）",
+    perkTagLv: "{n} 级",
+    shieldArmed: "护盾已就绪",
+    hintSteerTouch: "在棋盘上滑动或点<b>方向键</b>——吃小鱼过关",
+    hintSteerDesktop: "方向键或 <b>WASD</b> 转向 · 空格 / P 暂停——吃小鱼过关",
+    hintDraft: "选个技能——出局只重开本轮，<b>技能会保留</b>",
+    perk_shield_name: "护盾",
+    perk_shield_desc: "挡下一次毛线团或小猫碰撞，每轮自动恢复。",
+    perk_magnet_name: "磁铁",
+    perk_magnet_desc: "附近的小鱼会飘向你，可叠到 2 级。",
+    perk_slow_name: "慢速",
+    perk_slow_desc: "让小猫慢下来，可叠到 2 级。",
+    perk_double_name: "双倍",
+    perk_double_desc: "小鱼计入目标翻倍：1 级 2 倍，2 级 3 倍，3 级 4 倍。",
+    adStubTitle: "[广告占位]",
+    adStubInterstitial: "插屏广告占位 · 广告位：{placement}",
+    adStubRewarded: "激励广告占位 · 广告位：{placement}",
+    adStubNote: "单文件/itch 版：广告为占位，不加载任何真实广告。"
+  }
+};
+function detectLang(){
+  try{ return /^zh/i.test(navigator.language || "") ? "zh" : "en"; }catch(e){ return "en"; }
+}
+let lang = detectLang();
+function t(key, params){
+  let s = (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
+  if(params) s = s.replace(/\{(\w+)\}/g, (m, k)=> params[k]===undefined ? m : String(params[k]));
+  return s;
+}
+window.__KT_T = t;   // adapter-stub ad overlay copy goes through the same dictionary
+function hintSteerBits(){
+  const v = store.get("hint_steer", null);
+  return (v===null || v===undefined) ? null : (Number(v) || 0);
+}
+function initLang(){
+  const bits = hintSteerBits();
+  lang = (bits === null) ? detectLang() : ((bits & 2) ? "zh" : "en");
+}
+function setLang(next){
+  lang = (next === "zh") ? "zh" : "en";
+  const bits = hintSteerBits() || 0;
+  store.set("hint_steer", (bits & 1) | (lang === "zh" ? 2 : 0));   // keep hint-seen bit
+  applyLang();
+}
+const CAUSE_KEYS = { wall:"causeWall", tail:"causeTail", tangle:"causeTangle" };
+function refreshTitleRound(){
+  const n = $("titleRound"); if(!n) return;
+  n.textContent = bestRound > 1 ? t("titleBest", {round:bestRound, score:bestScore}) : "";
+}
+/* Repaint every visible string in the current language; never resets a run in progress. */
+function applyLang(){
+  document.documentElement.lang = (lang === "zh") ? "zh-CN" : "en";
+  const set = (id, key)=>{ const n = $(id); if(n) n.textContent = t(key); };
+  set("hudRoundLabel","hudRound"); set("hudFishLabel","hudFish"); set("hudScoreLabel","hudScore");
+  set("playBtn","play"); set("deadTitle","deadTitle"); set("deadCauseLabel","deadCauseLabel");
+  set("againBtn","againBtn"); set("reviveLabel","reviveBtn"); set("deadKeyNote","deadKeyNote");
+  set("menuBtn","menuBtn"); set("doubleLabel","doubleBtn"); set("rerollLabel","rerollBtn");
+  set("skipBtn","skipBtn"); set("pauseTitle","pauseTitle"); set("pauseResumeBtn","pauseResume");
+  set("pauseRestartBtn","pauseRestart"); set("pauseMenuBtn","pauseMenu");
+  set("pauseKeyNote","pauseKeyNote"); set("footNote","footNote");
+  if(state !== "draft") set("draftTitle","draftTitle");
+  document.querySelectorAll(".langRow").forEach(r=>r.setAttribute("aria-label", t("langLabel")));
+  document.querySelectorAll(".langBtn").forEach(b=>{
+    const on = b.dataset.lang === lang;
+    b.textContent = t(b.dataset.lang === "zh" ? "langZh" : "langEn");
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+    b.classList.toggle("on", on);
+  });
+  // More games: plain build only (build injects __KT_MORE_GAMES); itch/Playgama stay link-free
+  const moreUrl = window.__KT_MORE_GAMES || "";
+  ["moreGamesPause","moreGamesDead"].forEach(id=>{
+    const a = $(id); if(!a) return;
+    a.textContent = t("moreGames");
+    if(moreUrl){ a.href = moreUrl; a.classList.remove("hidden"); }
+    else { a.removeAttribute("href"); a.classList.add("hidden"); }
+  });
+  const cvEl = $("cv"); if(cvEl) cvEl.setAttribute("aria-label", t("canvasLabel"));
+  document.querySelectorAll("#dpad button[data-dir]").forEach(b=>{
+    b.setAttribute("aria-label", t("dir" + b.dataset.dir[0].toUpperCase() + b.dataset.dir.slice(1)));
+  });
+  applyDeviceUI(); updateWrapBtn(); applyMuteUI(); updateHud(); refreshTitleRound();
+  if(steerHint) steerHint.innerHTML = t(isTouchUI() ? "hintSteerTouch" : "hintSteerDesktop");
+  if(draftHint) draftHint.innerHTML = t("hintDraft");
+  if(deathInfo){
+    deathInfo.causeText = t(CAUSE_KEYS[deathInfo.cause] || "causeTangle");
+    if(state === "dead") showDead();
+  }
+  if(state === "draft") showDraft();
+  if(state === "paused") $("pauseInfo").textContent =
+    t("pauseInfo", {round:round, fish:fishCount, goal:fishGoal});
+}
 
 /* ---------- audio ---------- */
 const AUDIO_SRC = window.__KTAUDIO;           // {name: url} injected per build
@@ -304,7 +546,7 @@ function applyMuteUI(){
   b.innerHTML = (muted || platformMuted)
     ? '<svg viewBox="0 0 24 24" width="15" height="15"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/><path d="M16 8l6 8M22 8l-6 8" stroke="currentColor" stroke-width="2" fill="none"/></svg>'
     : '<svg viewBox="0 0 24 24" width="15" height="15"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/><path d="M16 7c1.5 1.2 1.5 8.8 0 10M19 5c2.5 2 2.5 12 0 14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
-  b.title = (muted || platformMuted) ? "Unmute" : "Mute";
+  b.title = (muted || platformMuted) ? t("unmute") : t("mute");
 }
 function setMute(v){
   muted = v; store.set("muted", muted); applyMuteUI(); soundRefresh();
@@ -330,12 +572,7 @@ const COLS = 17, ROWS = 15, CELL = 28;
 const W = COLS*CELL, H = ROWS*CELL;
 const DIRS = { up:{x:0,y:-1}, down:{x:0,y:1}, left:{x:-1,y:0}, right:{x:1,y:0} };
 
-const PERKS = {
-  shield: { name:"Shield",  desc:"Absorbs one tangle or kitten bump. Re-arms every round." },
-  magnet: { name:"Magnet",  desc:"Nearby fish drift toward you. Stacks to level 2." },
-  slow:   { name:"Slow",    desc:"Slows the kitty down. Stacks to level 2." },
-  double: { name:"Double",  desc:"Fish count extra toward goal: lv1 = 2x, lv2 = 3x, lv3 = 4x." }
-};
+const PERKS = { shield:{}, magnet:{}, slow:{}, double:{} };   // names/descs live in I18N (perk_<id>_name/desc)
 function perkSvgIcon(id){
   // inline SVG icons, no emoji anywhere
   if(id==="shield") return '<svg viewBox="0 0 24 24" width="30" height="30"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5l8-3z" fill="#3ec6c0" stroke="#1d7d7a" stroke-width="1.5"/><path d="M8.5 12l2.4 2.4 4.6-4.8" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
@@ -456,15 +693,16 @@ function persistHintIfVerified(h){
   const heldMs = Date.now() - (+h.dataset.shownAt || 0);
   if(visible && heldMs >= 800){
     // hint was really rendered on screen; safe to remember it
-    if(h.id==="hintSteer") store.set("hint_steer", 1);
+    if(h.id==="hintSteer") store.set("hint_steer", 1 | (lang === "zh" ? 2 : 0));   // keep language bit
     if(h.id==="hintDraft") store.set("hint_draft", 1);
   }
 }
 let steerHint = null, draftHint = null;
 function maybeShowSteerHint(){
-  if(store.get("hint_steer", 0) || steerHint) return;
+  const bits = hintSteerBits();
+  if((bits !== null && (bits & 1)) || steerHint) return;   // bit0 = hint already seen
   if(!steerHint){
-    steerHint = makeHint(isTouchUI() ? 'Swipe on the board or tap the <b>arrow pad</b> — eat fish to clear the round' : 'Arrow keys or <b>WASD</b> to steer · Space / P to pause — eat fish to clear the round');
+    steerHint = makeHint(t(isTouchUI() ? "hintSteerTouch" : "hintSteerDesktop"));
     steerHint.id = "hintSteer";
   }
 }
@@ -474,7 +712,7 @@ function dismissSteerHint(){
 }
 function maybeShowDraftHint(){
   if(store.get("hint_draft", 0) || draftHint) return;
-  draftHint = makeHint('Pick a perk — dying only restarts the current round and <b>keeps your perks</b>');
+  draftHint = makeHint(t("hintDraft"));
   draftHint.id = "hintDraft";
 }
 function dismissDraftHint(){
@@ -562,9 +800,7 @@ function die(cause){
   state = "dead";
   deathInfo = {
     cause,
-    causeText: cause==="wall" ? "Hit the wall"
-             : cause==="tail" ? "Bumped into your own kittens"
-             : "Crashed into a yarn tangle",
+    causeText: t(CAUSE_KEYS[cause] || "causeTangle"),
     fish: fishCount, goal: fishGoal, round
   };
   deathFx();
@@ -683,14 +919,30 @@ function showScreen(which){
   window.__KTAdapter.banner(idle, idle ? "menu" : null);
   fitLayout();
 }
-function isTouchUI(){ try{ return !!(window.__KTAdapter.isTouchDevice && window.__KTAdapter.isTouchDevice()); }catch(e){ return false; } }
+let touchSeen = false;   // latched by a real touch event (see below)
+function isTouchUI(){ if(touchSeen) return true;
+  try{ return !!(window.__KTAdapter.isTouchDevice && window.__KTAdapter.isTouchDevice()); }catch(e){ return false; } }
+/* Playtest fix: device classification can miss real touch (desktop browser
+   narrowed to phone width, bridge device.type="desktop" in a touch iframe,
+   hybrid hardware). Swipe steering + D-pad already exist; the moment an
+   actual touch input arrives, switch to the touch UI for the session.
+   Mouse/pen input never triggers this, so desktop play is unchanged. */
+function noteTouchInput(e){
+  if(touchSeen) return;
+  if(e && e.type !== "touchstart" && e.pointerType !== "touch") return;
+  touchSeen = true;
+  applyDeviceUI();
+  if(steerHint) steerHint.innerHTML = t("hintSteerTouch");
+  const pad = $("dpad"); if(pad) pad.classList.toggle("hidden", state !== "playing");
+  fitLayout();
+}
+document.addEventListener("pointerdown", noteTouchInput, true);
+document.addEventListener("touchstart", noteTouchInput, { capture:true, passive:true });
 function applyDeviceUI(){
   const touch = isTouchUI();
   document.body.classList.toggle("touch-ui", touch);
   document.body.classList.toggle("desktop-ui", !touch);
-  $("titleHelp").textContent = touch
-    ? "Eat dried fish to clear each round, then draft a perk. Tap Play or swipe to begin. Walls wrap around!"
-    : "Eat dried fish to clear each round, then draft a perk. Click Play or press Space. Walls wrap around in cozy mode.";
+  $("titleHelp").textContent = t(touch ? "titleHelpTouch" : "titleHelpDesktop");
   const note = $("deadKeyNote");
   if(note) note.classList.toggle("kbdOnly", touch);
 }
@@ -721,27 +973,26 @@ function showTitle(){
   dir = "right"; nextDir = "right";
   obstacles = [{x:13,y:4},{x:3,y:11}];
   fish = {x:13, y:11, gold:true, bob:0};
-  $("titleRound").textContent = bestRound>1 ? ("Best round: "+bestRound+"   ·   Best score: "+bestScore) : "";
+  refreshTitleRound();
   showScreen("ovTitle");
   draw();
 }
 function showDead(){
   const d = deathInfo;
   $("deadCause").textContent = d.causeText;
-  $("deadProg").textContent = "Round "+d.round+": fish "+d.fish+"/"+d.goal+" — restart is free";
+  $("deadProg").textContent = t("deadProg", {round:d.round, fish:d.fish, goal:d.goal});
   $("reviveBtn").classList.toggle("hidden", reviveUsedRound === round || !window.__KTAdapter.rewardedAvailable());
-  $("reviveState").textContent = reviveUsedRound === round ? "Revive already used this round (free restart is always open)" : "";
+  $("reviveState").textContent = reviveUsedRound === round ? t("reviveUsed") : "";
   showScreen("ovDead");
   draw();
 }
 function showDraft(){
-  const praise = ["Purr-fect! Round cleared!", "Pawsome! Pick a perk", "Nice chase! Round cleared", "Whisker-sharp! Pick a perk"][(round - 1) % 4];
-  $("draftTitle").textContent = praise;
+  $("draftTitle").textContent = t(["praise1","praise2","praise3","praise4"][(round - 1) % 4]);
   const row = $("draftRow");
   row.innerHTML = "";
   draftOffer.forEach((p, i)=>{
     const card = el("button","dcard");
-    card.innerHTML = perkSvgIcon(p) + '<span class="nm">'+PERKS[p].name+(perks[p]>0?" (lv "+(perks[p]+1)+")":"")+'</span><span class="ds">'+PERKS[p].desc+'</span>';
+    card.innerHTML = perkSvgIcon(p) + '<span class="nm">'+t("perk_"+p+"_name")+(perks[p]>0?t("perkNextLv",{n:perks[p]+1}):"")+'</span><span class="ds">'+t("perk_"+p+"_desc")+'</span>';
     card.addEventListener("click", debounced(()=>{ if(state==="draft") pickPerk(p); }));
     row.appendChild(card);
   });
@@ -754,7 +1005,7 @@ function showPause(){
   state = "paused";
   clearInterval(tickTimer); tickTimer = null;
   stopMusic();
-  $("pauseInfo").textContent = "Round "+round+" · fish "+fishCount+"/"+fishGoal+" · perks kept on restart";
+  $("pauseInfo").textContent = t("pauseInfo", {round:round, fish:fishCount, goal:fishGoal});
   showScreen("ovPause");
   draw();
 }
@@ -784,16 +1035,16 @@ function updateHud(){
   const box = $("hudPerks");
   const parts = [];
   for(const p of Object.keys(PERKS)){
-    if(perks[p] > 0) parts.push('<span class="pTag">'+PERKS[p].name+' <b>lv'+perks[p]+'</b></span>');
+    if(perks[p] > 0) parts.push('<span class="pTag">'+t("perk_"+p+"_name")+' <b>'+t("perkTagLv",{n:perks[p]})+'</b></span>');
   }
-  if(shieldCharges > 0) parts.push('<span class="pTag shieldOn">Shield armed</span>');
+  if(shieldCharges > 0) parts.push('<span class="pTag shieldOn">'+t("shieldArmed")+'</span>');
   box.innerHTML = parts.join("");
   const gf = $("goalFill"); if(gf) gf.style.width = Math.min(100, (fishCount / Math.max(1, fishGoal)) * 100) + "%";
 }
 function updateWrapBtn(){
   const b = $("wrapBtn"); if(!b) return;
-  b.textContent = wrapWalls ? "Walls: Wrap-around (cozy)" : "Walls: Classic (lethal)";
-  $("topSub").textContent = wrapWalls ? "Mama leads her kittens — edges wrap you around." : "Mama leads her kittens — classic solid walls!";
+  b.textContent = t(wrapWalls ? "wrapWrap" : "wrapClassic");
+  $("topSub").textContent = t(wrapWalls ? "subWrap" : "subClassic");
 }
 
 /* ---------- drawing (v11: living cat) ---------- */
@@ -1643,6 +1894,7 @@ $("pauseMenuBtn").addEventListener("click", debounced(()=>{ if(state==="paused")
 $("rerollBtn").addEventListener("click", debounced(()=>{ if(state==="draft") rerollDraft(); }));
 $("skipBtn").addEventListener("click", debounced(()=>{ if(state==="draft") skipDraft(); }));
 $("muteBtn").addEventListener("click", debounced(()=>{ setMute(!muted); playSfx("click", 0.3); }));
+document.querySelectorAll(".langBtn").forEach(b=>b.addEventListener("click", debounced(()=>setLang(b.dataset.lang))));
 $("wrapBtn").addEventListener("click", debounced(()=>{
   wrapWalls = !wrapWalls;
   store.set("wrap_walls", wrapWalls ? 1 : 0);
@@ -1679,6 +1931,7 @@ window.__kt = {
   get hintSteer(){ return steerHint ? {visible: steerHint.offsetParent!==null} : null; },
   get dirQueue(){ return dirQueue.slice(); },
   get wrapWalls(){ return wrapWalls; },
+  get lang(){ return lang; },
   get obstacles(){ return obstacles.map(o=>({x:o.x,y:o.y})); },
   get hintDraft(){ return draftHint ? {visible: draftHint.offsetParent!==null} : null; },
   // cat-life telemetry (read-only) + QA pose helpers (cleared by resetVis on every screen change)
@@ -1700,9 +1953,8 @@ async function boot(){
   try{ platformMuted = !(window.__KTAdapter.platformAudioEnabled ? window.__KTAdapter.platformAudioEnabled() : true); }catch(e){}
   bestRound = store.get("best_round", 1) || 1;
   bestScore = store.get("best_score", 0) || 0;
-  updateWrapBtn();
-  applyMuteUI();
-  updateHud();
+  initLang();
+  applyLang();
   fitLayout();
   draw();
   showTitle();

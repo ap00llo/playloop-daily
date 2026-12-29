@@ -46,7 +46,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   canvas{box-shadow:0 10px 40px rgba(36,29,44,.28);border-radius:6px}
 }
 @media (max-height:800px){#hud{padding:4px 8px;font-size:12px}button{padding:5px 9px}}
-@media (max-width:640px){#hud{font-size:11px}#quest{order:5;flex-basis:100%}#panel{width:196px}}
+@media (max-width:640px){#hud{font-size:11px;gap:4px;padding:4px 6px}.chip{padding:2px 7px}button{padding:5px 8px;font-size:11px}#quest{order:5;flex-basis:100%;padding:2px 8px;min-width:0}#panel{width:196px}}
 </style>
 </head>
 <body>
@@ -58,70 +58,72 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 </div>
 <div id="wrap">
   <div id="hud">
-    <span class="chip">Energy <b id="hEnergy">100</b>/100 <span id="hEnergyNext" style="font-size:11px;color:#8a7762"></span></span>
-    <span class="chip">Coins <b id="hCoins">0</b></span>
-    <span class="chip">Stars <b id="hStars">0</b></span>
-    <span class="chip">Cards <b id="hCards">0</b>/18</span>
-    <div id="quest">Quest</div>
-    <button id="btnBoard">Board</button>
-    <button id="btnRooms">Rooms</button>
-    <button id="btnCodex">Codex</button>
-    <button id="btnAdEnergy" class="ghost">Refill</button>
-    <button id="btnAdDouble" class="ghost">2x Order</button>
-    <button id="btnAdRush" class="ghost">Rush</button>
-    <button id="btnAdSlot" class="ghost">+4 Slots</button>
-    <button id="btnRefresh" class="ghost">Refresh</button>
-    <button id="btnRecycle" class="ghost">Recycle</button>
-    <button id="btnShare" class="ghost" style="display:none">Share</button>
-    <button id="btnMute" class="ghost">Sound</button>
-    <button id="btnPause" class="ghost">Pause</button>
-    <button id="btnFull" class="ghost">Full</button>
+    <span class="chip"><span data-i18n="ui.energy">Energy</span> <b id="hEnergy">100</b>/100 <span id="hEnergyNext" style="font-size:11px;color:#8a7762"></span></span>
+    <span class="chip"><span data-i18n="ui.coins">Coins</span> <b id="hCoins">0</b></span>
+    <span class="chip"><span data-i18n="ui.stars">Stars</span> <b id="hStars">0</b></span>
+    <span class="chip"><span data-i18n="ui.cards">Cards</span> <b id="hCards">0</b>/18</span>
+    <div id="quest" data-i18n="ui.quest">Quest</div>
+    <button data-i18n="ui.board" id="btnBoard">Board</button>
+    <button data-i18n="ui.rooms" id="btnRooms">Rooms</button>
+    <button data-i18n="ui.codex" id="btnCodex">Codex</button>
+    <button data-i18n="ui.refill" id="btnAdEnergy" class="ghost">Refill</button>
+    <button data-i18n="ui.doubleOrder" id="btnAdDouble" class="ghost">2x Order</button>
+    <button data-i18n="ui.rush" id="btnAdRush" class="ghost">Rush</button>
+    <button data-i18n="ui.extraSlotsBtn" id="btnAdSlot" class="ghost">+4 Slots</button>
+    <button data-i18n="ui.refresh" id="btnRefresh" class="ghost">Refresh</button>
+    <button data-i18n="ui.recycle" id="btnRecycle" class="ghost">Recycle</button>
+    <button data-i18n="ui.share" id="btnShare" class="ghost" style="display:none">Share</button>
+    <button data-i18n="ui.sound" id="btnMute" class="ghost">Sound</button>
+    <button data-i18n="ui.pause" id="btnPause" class="ghost">Pause</button>
+    <button data-i18n="ui.full" id="btnFull" class="ghost">Full</button>
   </div>
   <div id="stage">
     <canvas id="cv" width="960" height="540"></canvas>
     <div id="breath"></div>
     <div id="tabs"></div>
     <div id="toast"></div>
-    <div id="tutBar"><span id="tutText"></span><button id="btnSkipTut" class="ghost">Skip</button></div>
+    <div id="tutBar"><span id="tutText"></span><button data-i18n="ui.skip" id="btnSkipTut" class="ghost">Skip</button></div>
     <div id="panel"></div>
     <div class="modal" id="modalStart"><div class="card">
       <h2>Marginalia</h2>
-      <p>The old library has fallen quiet. Merge booklets, furniture and relics on the 7x7 board, fill orders for readers, and earn stars to restore the Reading Room, the Archive Room and the Garden Room.</p>
-      <p>Tap a generator to spend 1 energy. Drag two matching items together to merge. Discover rare items to unlock original collector cards.</p>
-      <div class="row"><button id="btnStart">Open the library</button></div>
+      <p data-i18n="start.body1">The old library has fallen quiet. Merge booklets, furniture and relics on the 7x7 board, fill orders for readers, and earn stars to restore the Reading Room, the Archive Room and the Garden Room.</p>
+      <p data-i18n="start.body2">Tap a generator to spend 1 energy. Drag two matching items together to merge. Discover rare items to unlock original collector cards.</p>
+      <div class="row"><button data-i18n="start.open" id="btnStart">Open the library</button></div>
+      <div class="row"><span data-i18n="lang.label" style="align-self:center;font-size:13px">Language</span><button data-i18n="lang.en" id="btnLangEn2" class="ghost">EN</button><button data-i18n="lang.zh" id="btnLangZh2" class="ghost">中文</button></div>
     </div></div>
     <div class="modal" id="modalEnergy"><div class="card">
-      <h2>Out of energy</h2><p id="energyText">Energy returns 1 point every 2 minutes. Orders and daily quests also restore energy.</p><div id="energyRegen" style="margin:8px 0;font-size:13px;color:#d8cdea">Next point in <b id="regenText">2:00</b></div>
+      <h2 data-i18n="energy.title">Out of energy</h2><p id="energyText" data-i18n="energy.body">Energy returns 1 point every 110 seconds. Orders and daily quests also restore energy.</p><div id="energyRegen" style="margin:8px 0;font-size:13px;color:#d8cdea"><span data-i18n="energy.next">Next point in</span> <b id="regenText">2:00</b></div>
       <div class="row">
-        <button id="btnAdEnergy2">Watch ad: refill energy</button>
-        <button id="btnEnergyClose" class="ghost">Wait</button>
+        <button data-i18n="energy.watchAd" id="btnAdEnergy2">Watch ad: refill energy</button>
+        <button data-i18n="energy.wait" id="btnEnergyClose" class="ghost">Wait</button>
       </div>
     </div></div>
     <div class="modal" id="modalRoom"><div class="card">
       <h2 id="roomTitle">Room restored</h2><p id="roomStats"></p>
       <div class="gap" id="roomGap"></div>
-      <div class="row"><button id="btnRoomNext">Continue</button><button id="btnRoomShare" class="ghost">Share</button></div>
-      <div class="homelinks"><a href="https://ap00llo.github.io/playloop-daily/" target="_blank" rel="noopener">PlayLoop Daily</a><a href="https://ap00llo.github.io/playloop-daily/games/cat-market.html" target="_blank" rel="noopener">Cat Market</a><a href="https://ap00llo.github.io/playloop-daily/games/pocket-terra.html" target="_blank" rel="noopener">Pocket Terra</a></div>
+      <div class="row"><button data-i18n="room.continue" id="btnRoomNext">Continue</button><button data-i18n="ui.share" id="btnRoomShare" class="ghost">Share</button></div>
+      <div class="homelinks"><a href="https://game.218060.xyz/" target="_blank" rel="noopener">PlayLoop Daily</a><a href="https://game.218060.xyz/games/cat-market.html" target="_blank" rel="noopener">Cat Market</a><a href="https://game.218060.xyz/games/pocket-terra.html" target="_blank" rel="noopener">Pocket Terra</a></div>
     </div></div>
     <div class="modal" id="modalFinal"><div class="card">
-      <h2>All three rooms shine again</h2><p id="finalText">The garden gate swings open. Free merging and daily quests remain open, and your collection stays for the next visit.</p>
-      <div class="row"><button id="btnFinalClose">Keep exploring</button></div>
+      <h2 data-i18n="final.title">All three rooms shine again</h2><p id="finalText" data-i18n="final.body">The garden gate swings open. Free merging and daily quests remain open, and your collection stays for the next visit.</p>
+      <div class="row"><button data-i18n="final.keep" id="btnFinalClose">Keep exploring</button></div>
     </div></div>
     <div class="modal" id="modalPause"><div class="card">
-      <h2>Paused</h2><p>The library is waiting for you.</p>
-      <div class="row"><button id="btnResume">Resume</button><button id="btnPauseMute" class="ghost">Sound</button><button id="btnPauseShare" class="ghost">Share</button><button id="btnRestart" class="ghost">New library</button></div>
-      <div class="homelinks"><a href="https://ap00llo.github.io/playloop-daily/" target="_blank" rel="noopener">PlayLoop Daily</a><a href="https://ap00llo.github.io/playloop-daily/games/cat-market.html" target="_blank" rel="noopener">Cat Market</a><a href="https://ap00llo.github.io/playloop-daily/games/pocket-terra.html" target="_blank" rel="noopener">Pocket Terra</a></div>
+      <h2 data-i18n="pause.title">Paused</h2><p data-i18n="pause.body">The library is waiting for you.</p>
+      <div class="row"><button data-i18n="pause.resume" id="btnResume">Resume</button><button data-i18n="ui.sound" id="btnPauseMute" class="ghost">Sound</button><button data-i18n="ui.share" id="btnPauseShare" class="ghost">Share</button><button data-i18n="pause.newLibrary" id="btnRestart" class="ghost">New library</button></div>
+      <div class="row"><span data-i18n="lang.label" style="align-self:center;font-size:13px">Language</span><button data-i18n="lang.en" id="btnLangEn" class="ghost">EN</button><button data-i18n="lang.zh" id="btnLangZh" class="ghost">中文</button></div>
+      <div class="homelinks"><a href="https://game.218060.xyz/" target="_blank" rel="noopener">PlayLoop Daily</a><a href="https://game.218060.xyz/games/cat-market.html" target="_blank" rel="noopener">Cat Market</a><a href="https://game.218060.xyz/games/pocket-terra.html" target="_blank" rel="noopener">Pocket Terra</a></div>
     </div></div>
     <div class="modal" id="modalAd"><div class="card">
-      <h2>Advertisement</h2><p id="adText">Your reward is on its way...</p>
+      <h2 data-i18n="ad.title">Advertisement</h2><p id="adText" data-i18n="ad.body">Your reward is on its way...</p>
     </div></div>
   </div>
 </div>
 <script>
 "use strict";
 const CFG = {
-  "version": "2.1.0",
-  "shareUrl": "ap00llo.github.io/playloop-daily/games/marginalia.html",
+  "version": "2.2.0",
+  "shareUrl": "https://game.218060.xyz/games/marginalia.html",
   "board": 7,
   "chains": [
     {"id":"books","name":"Books","items":["Pamphlet","Paperback","Hardcover","Illustrated","Manuscript","Rare Folio","Collector Edition","Treasury"]},
@@ -198,35 +200,654 @@ const Store = {
 };
 /*STORE_END*/
 const $ = id => document.getElementById(id);
+/* ---------- i18n (v2.2): en/zh dictionaries, keys fully aligned ---------- */
+const I18N = {
+ "en": {
+  "chain.books": "Books",
+  "chain.furniture": "Furniture",
+  "chain.relics": "Relics",
+  "item.books.1": "Pamphlet",
+  "short.books.1": "Pamphlet",
+  "order.books.1": "Pamph.",
+  "item.books.2": "Paperback",
+  "short.books.2": "Paperback",
+  "order.books.2": "Paperb.",
+  "item.books.3": "Hardcover",
+  "short.books.3": "Hardcover",
+  "order.books.3": "Hardc.",
+  "item.books.4": "Illustrated",
+  "short.books.4": "Illustr.",
+  "order.books.4": "Illus.",
+  "item.books.5": "Manuscript",
+  "short.books.5": "Manuscript",
+  "order.books.5": "MS.",
+  "item.books.6": "Rare Folio",
+  "short.books.6": "Rare Folio",
+  "order.books.6": "Folio",
+  "item.books.7": "Collector Edition",
+  "short.books.7": "Coll. Ed.",
+  "order.books.7": "Coll.",
+  "item.books.8": "Treasury",
+  "short.books.8": "Treasury",
+  "order.books.8": "Treas.",
+  "item.furniture.1": "Stool",
+  "short.furniture.1": "Stool",
+  "order.furniture.1": "Stool",
+  "item.furniture.2": "Wooden Chair",
+  "short.furniture.2": "Chair",
+  "order.furniture.2": "Chair",
+  "item.furniture.3": "Desk",
+  "short.furniture.3": "Desk",
+  "order.furniture.3": "Desk",
+  "item.furniture.4": "Bookshelf",
+  "short.furniture.4": "Bookshelf",
+  "order.furniture.4": "Shelf",
+  "item.furniture.5": "Reading Lamp",
+  "short.furniture.5": "Lamp",
+  "order.furniture.5": "Lamp",
+  "item.furniture.6": "Sofa",
+  "short.furniture.6": "Sofa",
+  "order.furniture.6": "Sofa",
+  "item.furniture.7": "Fireplace",
+  "short.furniture.7": "Fireplace",
+  "order.furniture.7": "Fire",
+  "item.furniture.8": "Domed Chandelier",
+  "short.furniture.8": "Chandelier",
+  "order.furniture.8": "Chandel.",
+  "item.relics.1": "Bookmark",
+  "short.relics.1": "Bookmark",
+  "order.relics.1": "Bookmk.",
+  "item.relics.2": "Magnifier",
+  "short.relics.2": "Magnifier",
+  "order.relics.2": "Mag.",
+  "item.relics.3": "Globe",
+  "short.relics.3": "Globe",
+  "order.relics.3": "Globe",
+  "item.relics.4": "Typewriter",
+  "short.relics.4": "Typewriter",
+  "order.relics.4": "Type.",
+  "item.relics.5": "Star Chart",
+  "short.relics.5": "Star Chart",
+  "order.relics.5": "StarMap",
+  "item.relics.6": "Astronomical Clock",
+  "short.relics.6": "Astro Clock",
+  "order.relics.6": "Clock",
+  "item.relics.7": "Library Seal",
+  "short.relics.7": "Library Seal",
+  "order.relics.7": "Seal",
+  "item.relics.8": "Curator Scepter",
+  "short.relics.8": "Scepter",
+  "order.relics.8": "Scept.",
+  "gen.book_crate": "Book Crate",
+  "gen.tool_box": "Tool Box",
+  "gen.archive_case": "Archive Case",
+  "room.reading": "Reading Room",
+  "room.archive": "Archive Room",
+  "room.garden": "Garden Room",
+  "step.reading.1": "Sweep the dust",
+  "stepShort.reading.1": "Sweep",
+  "step.reading.2": "Repair the shelves",
+  "stepShort.reading.2": "Repair",
+  "step.reading.3": "Replace the lamp",
+  "stepShort.reading.3": "Replace",
+  "step.reading.4": "Restore the desks",
+  "stepShort.reading.4": "Restore",
+  "step.reading.5": "Rebind the ledgers",
+  "stepShort.reading.5": "Rebind",
+  "step.reading.6": "Polish the windows",
+  "stepShort.reading.6": "Polish",
+  "step.archive.1": "Clear the cobwebs",
+  "stepShort.archive.1": "Clear",
+  "step.archive.2": "Mend the cabinets",
+  "stepShort.archive.2": "Mend",
+  "step.archive.3": "Relight the sconces",
+  "stepShort.archive.3": "Relight",
+  "step.archive.4": "Sort the folios",
+  "stepShort.archive.4": "Sort",
+  "step.archive.5": "Repair the clock",
+  "stepShort.archive.5": "Repair",
+  "step.archive.6": "Unveil the dome",
+  "stepShort.archive.6": "Unveil",
+  "step.garden.1": "Clear the vines",
+  "stepShort.garden.1": "Clear",
+  "step.garden.2": "Repair the fountain",
+  "stepShort.garden.2": "Repair",
+  "step.garden.3": "Plant the flowerbed",
+  "stepShort.garden.3": "Plant",
+  "step.garden.4": "Build the gazebo",
+  "stepShort.garden.4": "Build",
+  "step.garden.5": "Hang the wind chimes",
+  "stepShort.garden.5": "Hang",
+  "step.garden.6": "Light the garden lamps",
+  "stepShort.garden.6": "Light",
+  "card.b5.name": "Fog Harbour Notes",
+  "card.b5.desc": "An unprinted journal left by an anonymous copyist between two tides.",
+  "card.b6.name": "The Silverleaf Chronicle",
+  "card.b6.desc": "The only surviving annals of a fictional harbour city, edged with star marks.",
+  "card.b7.name": "The Silent Archive Catalogue",
+  "card.b7.desc": "A copper-bound inventory listing a twelfth room that was never opened.",
+  "card.b8.name": "The Key of Ten Thousand Volumes",
+  "card.b8.desc": "A brass clasp said to unlock every page that has never been read.",
+  "card.f5.name": "Everlit Desk Lamp",
+  "card.f5.desc": "A brass shade holding one unbroken pool of warm light.",
+  "card.f6.name": "Cloudvelvet Settee",
+  "card.f6.desc": "The corner of the old library most often borrowed for an afternoon nap.",
+  "card.f7.name": "Ashen Hearth",
+  "card.f7.desc": "Bricks around the firebox carved with the names of former librarians.",
+  "card.f8.name": "Star Dome Chandelier",
+  "card.f8.desc": "Glass stars that turn slowly whenever a draft crosses the hall.",
+  "card.r5.name": "North Window Star Map",
+  "card.r5.desc": "A winter sky drawn on vellum, marked with the library's true bearing.",
+  "card.r6.name": "Perched Crow Clock",
+  "card.r6.desc": "On every hour a copper crow taps the bell once, softly.",
+  "card.r7.name": "Seal of the Closed Door",
+  "card.r7.desc": "Its half-open gate mark certifies a volume as permanently catalogued.",
+  "card.r8.name": "The Keeper's Scepter",
+  "card.r8.desc": "A staff crowned by a book whose pages never quite close.",
+  "card.g_fountain.name": "Fountain Ledger",
+  "card.g_fountain.desc": "Garden Room step 2 - the fountain's repair log, bound in moss-stained vellum.",
+  "card.g_gazebo.name": "Gazebo Blueprint",
+  "card.g_gazebo.desc": "Garden Room step 4 - ink sketch of the pavilion that will shade the reading lawn.",
+  "card.g_lantern.name": "Garden Lantern",
+  "card.g_lantern.desc": "Garden Room step 6 - brass lamp that stays lit long after the last visitor leaves.",
+  "card.r_astrolabe.name": "Brass Astrolabe",
+  "card.r_astrolabe.desc": "High-relic find - measures the angle of stars above the archive eaves.",
+  "card.r_compass.name": "Closed-Room Compass",
+  "card.r_compass.desc": "High-relic find - its needle always points to the twelfth unopened door.",
+  "card.r_sextant.name": "Silver Sextant",
+  "card.r_sextant.desc": "High-relic find - once charted the library's true bearing by the winter sky.",
+  "quest.1": "Complete 5 merges",
+  "quest.2": "Deliver 3 orders",
+  "quest.3": "Restore the first 3 steps of the Reading Room",
+  "quest.4": "Create a tier-5 item and unlock a collector card",
+  "quest.5": "Finish the Reading Room and unlock the Archive Case",
+  "quest.6": "Finish the Archive Room",
+  "quest.7": "Restore the first 3 steps of the Garden Room",
+  "quest.8": "Restore all three rooms",
+  "tut.1": "Step 1/3 - Tap the Book Crate generator to spend 1 energy and make an item",
+  "tut.2": "Step 2/3 - Drag two matching Pamphlets together to merge",
+  "tut.3": "Step 3/3 - Deliver your first order at the order strip",
+  "meta.desc": "Marginalia - merge books, furniture and relics to restore the library, the archive and the garden room by room.",
+  "ui.energy": "Energy",
+  "ui.coins": "Coins",
+  "ui.stars": "Stars",
+  "ui.cards": "Cards",
+  "ui.quest": "Quest",
+  "ui.board": "Board",
+  "ui.rooms": "Rooms",
+  "ui.codex": "Codex",
+  "ui.refill": "Refill (ad)",
+  "ui.doubleOrder": "2x Coins (ad)",
+  "ui.rush": "Rush (ad)",
+  "ui.extraSlotsBtn": "+4 Slots (ad)",
+  "ui.refresh": "Refresh",
+  "ui.recycle": "Recycle",
+  "ui.share": "Share",
+  "ui.sound": "Sound",
+  "ui.muted": "Sound: Off",
+  "ui.pause": "Pause",
+  "ui.full": "Full screen",
+  "ui.skip": "Skip",
+  "ui.energyFull": "(full)",
+  "ui.energyNext": "next {time}",
+  "start.body1": "The old library has fallen quiet. Merge booklets, furniture and relics on the 7x7 board, fill orders for readers, and earn stars to restore the Reading Room, the Archive Room and the Garden Room.",
+  "start.body2": "Tap a generator to spend 1 energy. Drag two matching items together to merge. Discover rare items to unlock original collector cards.",
+  "start.open": "Open the library",
+  "energy.title": "Out of energy",
+  "energy.body": "Energy returns 1 point every {sec} seconds. Orders and daily quests also restore energy.",
+  "energy.next": "Next point in",
+  "energy.watchAd": "Watch ad: refill energy",
+  "energy.wait": "Wait",
+  "room.continue": "Continue",
+  "room.restored": "{room} restored",
+  "room.allSteps": "All {n} repair steps complete.",
+  "room.next": "Next: {room} step {step} \"{name}\" needs {stars} stars.",
+  "room.tomorrow": " Tomorrow: keep merging to earn stars.",
+  "room.allRestored": "All rooms restored.",
+  "final.title": "All three rooms shine again",
+  "final.body": "The garden gate swings open. Free merging and daily quests remain open, and your collection stays for the next visit.",
+  "final.keep": "Keep exploring",
+  "pause.title": "Paused",
+  "pause.body": "The library is waiting for you.",
+  "pause.resume": "Resume",
+  "pause.newLibrary": "New library",
+  "ad.title": "Advertisement",
+  "ad.body": "Your reward is on its way...",
+  "ad.reward": "Advertisement - your reward is on its way...",
+  "lang.label": "Language",
+  "lang.en": "EN",
+  "lang.zh": "中文",
+  "home.moreGames": "More games by PlayLoop Daily",
+  "load.tip1": "Dusting the shelves…",
+  "load.tip2": "Unbinding the ledgers…",
+  "load.tip3": "Lighting the reading lamps…",
+  "load.tip4": "Opening the archive…",
+  "hud.chapter": "Ch {n}/8: {text}",
+  "hud.freeDaily": "Free merge · Daily: {task} ({done}/{target})",
+  "daily.merge": "Merge {n} times",
+  "daily.deliver": "Deliver {n} orders",
+  "unlock.rooms": "Rooms tab unlocked",
+  "unlock.codex": "Codex unlocked",
+  "unlock.refresh": "Order Refresh unlocked",
+  "unlock.recycle": "Recycle unlocked",
+  "unlock.refill": "Refill (ad) unlocked",
+  "unlock.double": "2x Coins (ad) unlocked",
+  "unlock.rush": "Rush (ad) unlocked",
+  "unlock.slots": "+4 Slots (ad) unlocked",
+  "cv.boardTitle": "Merge Board 7x7",
+  "cv.generators": "Generators",
+  "cv.genLockedName": "{name} (locked)",
+  "cv.finishReading": "Finish the Reading Room",
+  "cv.genLevel": "Lv {lv} · high-tier +{pct}%",
+  "cv.cooling": "Cooling {s}s",
+  "cv.tapProduce": "Tap to produce (1 energy)",
+  "cv.upgrade": "Upgrade {cost}",
+  "cv.maxLv": "Max Lv",
+  "cv.extraSlots": "Extra slots {m}m",
+  "cv.orders": "Orders",
+  "cv.orderStars": "T{tier}  +{stars} stars",
+  "cv.orderCoins": "+{coins} coins",
+  "cv.orderCoinsUrgent": "+{coins} coins urgent",
+  "cv.expires": "Expires {s}s",
+  "cv.deliver": "Deliver",
+  "cv.needItem": "Need item",
+  "cv.hint": "Drag to merge · Tap generator to produce · Recycle clears low-tier items",
+  "cv.before": "Before",
+  "cv.after": "After",
+  "cv.roomSteps": "{room}  ·  {done}/{total} steps",
+  "cv.stepStars": "{stars} stars",
+  "cv.done": "DONE",
+  "cv.restore": "RESTORE",
+  "cv.restoreMissing": "RESTORE -{missing}",
+  "cv.locked": "LOCKED",
+  "cv.codexTitle": "Collector Codex  ·  {n}/18 unlocked",
+  "cv.cardMeta": "{chain} · tier {tier}",
+  "cv.mergeTier5": "Merge to tier 5+",
+  "cv.lockedMerge": "Locked - merge higher tiers",
+  "cv.collection": "Collection {pct}% complete",
+  "toast.refreshReady": "Refresh ready in {min} min",
+  "toast.orderRefreshed": "Order refreshed",
+  "toast.tutorialComplete": "Tutorial complete - your library is yours!",
+  "toast.chapterComplete": "Chapter {n} complete: +{stars} stars",
+  "toast.dailyComplete": "Daily quest complete: +{stars} stars",
+  "toast.mergeUndone": "Merge undone",
+  "toast.cardUnlocked": "Collector card unlocked: {name}",
+  "toast.recycledMany": "Recycled {n} low-tier items",
+  "toast.recycledNone": "No low-tier items to recycle",
+  "toast.recycledCoins": "Recycled for {coins} coins",
+  "toast.genLocked": "Restore the Reading Room to unlock this generator",
+  "toast.genCooling": "Generator is cooling down",
+  "toast.boardFull": "Board is full - recycle a low-tier item to make room",
+  "toast.genMax": "Already at max level",
+  "toast.needCoins": "Need {cost} coins",
+  "toast.genUpgraded": "{name} upgraded to Lv {lv}",
+  "toast.needItems": "Need {qty}× {name} ({have}/{qty})",
+  "toast.orderDelivered": "Order delivered: +{coins} coins, +{stars} stars",
+  "toast.orderDeliveredUrgent": "Order delivered: +{coins} coins, +{stars} stars (urgent bonus)",
+  "toast.roomAlready": "Room already restored",
+  "toast.needStars": "Need {stars} stars (have {have}, missing {missing})",
+  "toast.stepDone": "{name} done ({done}/{total})",
+  "toast.urgentRefresh": "Urgent order: tap RF again within 3s to refresh",
+  "toast.needItemRefresh": "Need {qty}x {name} ({have}/{qty}) - tap RF to refresh",
+  "toast.startHint": "Tap a generator to spend 1 energy and make your first item",
+  "toast.energyRefilled": "Energy refilled",
+  "toast.doubleNext": "Next order coins doubled",
+  "toast.rushReady": "Generators ready, order refresh ready",
+  "toast.extraSlots": "4 extra slots for 10 minutes",
+  "toast.newLibrary": "New library opened",
+  "toast.shareCopied": "Share text copied",
+  "share.text": "Marginalia - {cards}/18 collector cards, Reading Room {r0}/6, Archive Room {r1}/6, Garden Room {r2}/6. Play: {url}"
+ },
+ "zh": {
+  "chain.books": "书籍",
+  "chain.furniture": "家具",
+  "chain.relics": "文物",
+  "item.books.1": "小册子",
+  "short.books.1": "小册子",
+  "order.books.1": "小册",
+  "item.books.2": "平装书",
+  "short.books.2": "平装书",
+  "order.books.2": "平装",
+  "item.books.3": "精装书",
+  "short.books.3": "精装书",
+  "order.books.3": "精装",
+  "item.books.4": "插图本",
+  "short.books.4": "插图本",
+  "order.books.4": "插图",
+  "item.books.5": "手稿",
+  "short.books.5": "手稿",
+  "order.books.5": "手稿",
+  "item.books.6": "珍本",
+  "short.books.6": "珍本",
+  "order.books.6": "珍本",
+  "item.books.7": "典藏版",
+  "short.books.7": "典藏版",
+  "order.books.7": "典藏",
+  "item.books.8": "镇馆宝典",
+  "short.books.8": "宝典",
+  "order.books.8": "宝典",
+  "item.furniture.1": "小凳",
+  "short.furniture.1": "小凳",
+  "order.furniture.1": "小凳",
+  "item.furniture.2": "木椅",
+  "short.furniture.2": "木椅",
+  "order.furniture.2": "木椅",
+  "item.furniture.3": "书桌",
+  "short.furniture.3": "书桌",
+  "order.furniture.3": "书桌",
+  "item.furniture.4": "书架",
+  "short.furniture.4": "书架",
+  "order.furniture.4": "书架",
+  "item.furniture.5": "阅读灯",
+  "short.furniture.5": "阅读灯",
+  "order.furniture.5": "阅读灯",
+  "item.furniture.6": "沙发",
+  "short.furniture.6": "沙发",
+  "order.furniture.6": "沙发",
+  "item.furniture.7": "壁炉",
+  "short.furniture.7": "壁炉",
+  "order.furniture.7": "壁炉",
+  "item.furniture.8": "穹顶吊灯",
+  "short.furniture.8": "吊灯",
+  "order.furniture.8": "吊灯",
+  "item.relics.1": "书签",
+  "short.relics.1": "书签",
+  "order.relics.1": "书签",
+  "item.relics.2": "放大镜",
+  "short.relics.2": "放大镜",
+  "order.relics.2": "放大镜",
+  "item.relics.3": "地球仪",
+  "short.relics.3": "地球仪",
+  "order.relics.3": "地球仪",
+  "item.relics.4": "打字机",
+  "short.relics.4": "打字机",
+  "order.relics.4": "打字机",
+  "item.relics.5": "星图",
+  "short.relics.5": "星图",
+  "order.relics.5": "星图",
+  "item.relics.6": "天文钟",
+  "short.relics.6": "天文钟",
+  "order.relics.6": "天文钟",
+  "item.relics.7": "图书馆印章",
+  "short.relics.7": "馆印",
+  "order.relics.7": "馆印",
+  "item.relics.8": "馆长权杖",
+  "short.relics.8": "权杖",
+  "order.relics.8": "权杖",
+  "gen.book_crate": "书箱",
+  "gen.tool_box": "工具箱",
+  "gen.archive_case": "档案柜",
+  "room.reading": "阅览室",
+  "room.archive": "档案室",
+  "room.garden": "花园房",
+  "step.reading.1": "扫去灰尘",
+  "stepShort.reading.1": "扫尘",
+  "step.reading.2": "修理书架",
+  "stepShort.reading.2": "修书架",
+  "step.reading.3": "换上新灯",
+  "stepShort.reading.3": "换灯",
+  "step.reading.4": "修复书桌",
+  "stepShort.reading.4": "修书桌",
+  "step.reading.5": "重新装订账册",
+  "stepShort.reading.5": "订账册",
+  "step.reading.6": "擦亮窗户",
+  "stepShort.reading.6": "擦窗",
+  "step.archive.1": "清除蛛网",
+  "stepShort.archive.1": "清蛛网",
+  "step.archive.2": "修补柜子",
+  "stepShort.archive.2": "修柜子",
+  "step.archive.3": "点亮壁灯",
+  "stepShort.archive.3": "点壁灯",
+  "step.archive.4": "整理珍本",
+  "stepShort.archive.4": "理珍本",
+  "step.archive.5": "修理时钟",
+  "stepShort.archive.5": "修时钟",
+  "step.archive.6": "揭开穹顶",
+  "stepShort.archive.6": "揭穹顶",
+  "step.garden.1": "清除藤蔓",
+  "stepShort.garden.1": "清藤蔓",
+  "step.garden.2": "修理喷泉",
+  "stepShort.garden.2": "修喷泉",
+  "step.garden.3": "种下花坛",
+  "stepShort.garden.3": "种花坛",
+  "step.garden.4": "搭起凉亭",
+  "stepShort.garden.4": "搭凉亭",
+  "step.garden.5": "挂上风铃",
+  "stepShort.garden.5": "挂风铃",
+  "step.garden.6": "点亮庭院灯",
+  "stepShort.garden.6": "点庭灯",
+  "card.b5.name": "雾港手记",
+  "card.b5.desc": "一位无名抄写员在两次潮汐之间留下的未刊日记。",
+  "card.b6.name": "银叶编年史",
+  "card.b6.desc": "一座虚构港口城市仅存的编年史，页边缀着星形标记。",
+  "card.b7.name": "静默档案目录",
+  "card.b7.desc": "铜皮装订的清单，记载着一间从未打开的第十二号房间。",
+  "card.b8.name": "万卷之钥",
+  "card.b8.desc": "据说能打开每一页从未被读过的书的黄铜搭扣。",
+  "card.f5.name": "长明台灯",
+  "card.f5.desc": "黄铜灯罩里盛着一汪不曾熄灭的暖光。",
+  "card.f6.name": "云绒长椅",
+  "card.f6.desc": "老图书馆里最常被借去午睡的角落。",
+  "card.f7.name": "灰烬壁炉",
+  "card.f7.desc": "炉膛周围的砖上刻着历任图书管理员的名字。",
+  "card.f8.name": "星穹吊灯",
+  "card.f8.desc": "每当穿堂风掠过大厅，玻璃星星便缓缓转动。",
+  "card.r5.name": "北窗星图",
+  "card.r5.desc": "绘在羊皮纸上的冬夜星空，标着图书馆的真实方位。",
+  "card.r6.name": "栖鸦时钟",
+  "card.r6.desc": "每到整点，一只铜鸦便轻轻啄一下钟铃。",
+  "card.r7.name": "闭门之印",
+  "card.r7.desc": "半开的门形印记，证明一卷书已永久编目。",
+  "card.r8.name": "守馆人权杖",
+  "card.r8.desc": "杖头是一本永远合不拢的书。",
+  "card.g_fountain.name": "喷泉账册",
+  "card.g_fountain.desc": "花园房第2步——喷泉的维修记录，以苔痕斑驳的羊皮纸装订。",
+  "card.g_gazebo.name": "凉亭图纸",
+  "card.g_gazebo.desc": "花园房第4步——凉亭的墨线草图，将为阅读草坪遮阴。",
+  "card.g_lantern.name": "花园提灯",
+  "card.g_lantern.desc": "花园房第6步——最后一位访客离开后仍久久亮着的黄铜灯。",
+  "card.r_astrolabe.name": "黄铜星盘",
+  "card.r_astrolabe.desc": "高阶文物发现——测量档案室屋檐上方星辰的角度。",
+  "card.r_compass.name": "闭室罗盘",
+  "card.r_compass.desc": "高阶文物发现——指针永远指向第十二扇未打开的门。",
+  "card.r_sextant.name": "白银六分仪",
+  "card.r_sextant.desc": "高阶文物发现——曾借冬夜星空测出图书馆的真实方位。",
+  "quest.1": "完成5次合成",
+  "quest.2": "交付3个订单",
+  "quest.3": "修复阅览室前3步",
+  "quest.4": "合成一件5阶物品并解锁藏品卡",
+  "quest.5": "修完阅览室并解锁档案柜",
+  "quest.6": "修完档案室",
+  "quest.7": "修复花园房前3步",
+  "quest.8": "修好全部三间房",
+  "tut.1": "第1/3步 · 点书箱生成器，花1点能量做一件物品",
+  "tut.2": "第2/3步 · 把两本小册子拖到一起合成",
+  "tut.3": "第3/3步 · 在订单栏交付你的第一个订单",
+  "meta.desc": "Marginalia——合成书籍、家具与文物，逐间修复图书馆、档案室与花园房。",
+  "ui.energy": "能量",
+  "ui.coins": "金币",
+  "ui.stars": "星星",
+  "ui.cards": "藏品卡",
+  "ui.quest": "任务",
+  "ui.board": "合成板",
+  "ui.rooms": "房间",
+  "ui.codex": "图鉴",
+  "ui.refill": "补能量（广告）",
+  "ui.doubleOrder": "双倍金币（广告）",
+  "ui.rush": "加速冷却（广告）",
+  "ui.extraSlotsBtn": "+4格子（广告）",
+  "ui.refresh": "刷新",
+  "ui.recycle": "回收",
+  "ui.share": "分享",
+  "ui.sound": "音效",
+  "ui.muted": "音效：关",
+  "ui.pause": "暂停",
+  "ui.full": "全屏",
+  "ui.skip": "跳过",
+  "ui.energyFull": "（已满）",
+  "ui.energyNext": "下一点 {time}",
+  "start.body1": "老图书馆安静了下来。在7×7合成板上合成小册子、家具与文物，为读者完成订单，赚取星星，逐间修复阅览室、档案室与花园房。",
+  "start.body2": "点生成器花1点能量。把两件相同的物品拖到一起合成。发现稀有物品，解锁原创藏品卡。",
+  "start.open": "打开图书馆",
+  "energy.title": "能量不足",
+  "energy.body": "能量每{sec}秒恢复1点。完成订单和每日任务也能恢复能量。",
+  "energy.next": "下一点还需",
+  "energy.watchAd": "看广告：补满能量",
+  "energy.wait": "等等",
+  "room.continue": "继续",
+  "room.restored": "{room}修好了",
+  "room.allSteps": "全部{n}步修复完成。",
+  "room.next": "下一步：{room}第{step}步「{name}」需要{stars}颗星星。",
+  "room.tomorrow": " 明天继续合成赚星星。",
+  "room.allRestored": "全部房间都修好了。",
+  "final.title": "三间房重焕光彩",
+  "final.body": "花园门缓缓打开。自由合成与每日任务依然开放，你的收藏会留到下次来访。",
+  "final.keep": "继续探索",
+  "pause.title": "已暂停",
+  "pause.body": "图书馆在等你回来。",
+  "pause.resume": "继续",
+  "pause.newLibrary": "新图书馆",
+  "ad.title": "广告",
+  "ad.body": "奖励马上就来……",
+  "ad.reward": "广告——奖励马上就来……",
+  "lang.label": "语言",
+  "lang.en": "EN",
+  "lang.zh": "中文",
+  "home.moreGames": "更多 PlayLoop Daily 游戏",
+  "load.tip1": "掸去书架上的灰……",
+  "load.tip2": "解开账册的绳结……",
+  "load.tip3": "点亮阅读灯……",
+  "load.tip4": "打开档案室……",
+  "hud.chapter": "第{n}/8章：{text}",
+  "hud.freeDaily": "自由合成 · 每日：{task}（{done}/{target}）",
+  "daily.merge": "合成{n}次",
+  "daily.deliver": "交付{n}个订单",
+  "unlock.rooms": "房间页已解锁",
+  "unlock.codex": "图鉴已解锁",
+  "unlock.refresh": "订单刷新已解锁",
+  "unlock.recycle": "回收已解锁",
+  "unlock.refill": "补能量（广告）已解锁",
+  "unlock.double": "双倍金币（广告）已解锁",
+  "unlock.rush": "加速冷却（广告）已解锁",
+  "unlock.slots": "+4格子（广告）已解锁",
+  "cv.boardTitle": "合成板 7x7",
+  "cv.generators": "生成器",
+  "cv.genLockedName": "{name}（未解锁）",
+  "cv.finishReading": "先修完阅览室",
+  "cv.genLevel": "{lv}级 · 高阶概率+{pct}%",
+  "cv.cooling": "冷却 {s}秒",
+  "cv.tapProduce": "点一下产出（1能量）",
+  "cv.upgrade": "升级 {cost}",
+  "cv.maxLv": "已满级",
+  "cv.extraSlots": "额外格子 {m}分钟",
+  "cv.orders": "订单",
+  "cv.orderStars": "T{tier}  +{stars} 星星",
+  "cv.orderCoins": "+{coins} 金币",
+  "cv.orderCoinsUrgent": "+{coins} 金币 加急",
+  "cv.expires": "{s}秒后过期",
+  "cv.deliver": "交付",
+  "cv.needItem": "缺物品",
+  "cv.hint": "拖动合成 · 点生成器产出 · 点「回收」清理低阶物品",
+  "cv.before": "修复前",
+  "cv.after": "修复后",
+  "cv.roomSteps": "{room}  ·  {done}/{total}步",
+  "cv.stepStars": "{stars} 星星",
+  "cv.done": "完成",
+  "cv.restore": "修复",
+  "cv.restoreMissing": "修复 还差{missing}",
+  "cv.locked": "未解锁",
+  "cv.codexTitle": "藏品图鉴  ·  已解锁 {n}/18",
+  "cv.cardMeta": "{chain} · {tier}阶",
+  "cv.mergeTier5": "合成到5阶以上",
+  "cv.lockedMerge": "未解锁——合成更高阶物品",
+  "cv.collection": "收藏完成度 {pct}%",
+  "toast.refreshReady": "刷新还需{min}分钟",
+  "toast.orderRefreshed": "订单已刷新",
+  "toast.tutorialComplete": "教程完成——图书馆交给你了！",
+  "toast.chapterComplete": "第{n}章完成：+{stars}星星",
+  "toast.dailyComplete": "每日任务完成：+{stars}星星",
+  "toast.mergeUndone": "已撤销合成",
+  "toast.cardUnlocked": "解锁藏品卡：{name}",
+  "toast.recycledMany": "回收了{n}件低阶物品",
+  "toast.recycledNone": "没有可回收的低阶物品",
+  "toast.recycledCoins": "回收得{coins}金币",
+  "toast.genLocked": "修完阅览室才能解锁这个生成器",
+  "toast.genCooling": "生成器冷却中",
+  "toast.boardFull": "合成板满了——回收一件低阶物品腾位置",
+  "toast.genMax": "已经满级了",
+  "toast.needCoins": "需要{cost}金币",
+  "toast.genUpgraded": "{name}升到{lv}级",
+  "toast.needItems": "需要{qty}×{name}（{have}/{qty}）",
+  "toast.orderDelivered": "订单交付：+{coins}金币，+{stars}星星",
+  "toast.orderDeliveredUrgent": "订单交付：+{coins}金币，+{stars}星星（加急奖励）",
+  "toast.roomAlready": "这间房已经修好了",
+  "toast.needStars": "需要{stars}星星（现有{have}，还差{missing}）",
+  "toast.stepDone": "{name}完成（{done}/{total}）",
+  "toast.urgentRefresh": "加急订单：3秒内再点一次RF刷新",
+  "toast.needItemRefresh": "需要{qty}x{name}（{have}/{qty}）——点RF可刷新",
+  "toast.startHint": "点一个生成器，花1点能量做出第一件物品",
+  "toast.energyRefilled": "能量已补满",
+  "toast.doubleNext": "下一单金币双倍",
+  "toast.rushReady": "生成器与订单刷新已就绪",
+  "toast.extraSlots": "4个额外格子，持续10分钟",
+  "toast.newLibrary": "新图书馆已打开",
+  "toast.shareCopied": "分享文案已复制",
+  "share.text": "Marginalia——藏品卡{cards}/18，阅览室{r0}/6，档案室{r1}/6，花园房{r2}/6。来玩：{url}"
+ }
+};
+function detectLang(){
+  try{ const se=Store.get("mg_settings"); if(se&&(se.lang==="zh"||se.lang==="en")) return se.lang; }catch(e){}
+  return String((typeof navigator!=="undefined"&&navigator.language)||"").toLowerCase().startsWith("zh")?"zh":"en";
+}
+let LANG = detectLang();
+function t(key,params){
+  const table=I18N[LANG]||I18N.en;
+  let str=table[key]!=null?table[key]:(I18N.en[key]!=null?I18N.en[key]:key);
+  if(params) for(const k in params) str=str.split("{"+k+"}").join(params[k]);
+  return str;
+}
+function applyLang(){
+  document.documentElement.lang = LANG==="zh"?"zh-CN":"en";
+  const meta=document.querySelector('meta[name="description"]'); if(meta) meta.setAttribute("content",t("meta.desc"));
+  document.querySelectorAll("[data-i18n]").forEach(el=>{ el.textContent=t(el.getAttribute("data-i18n")); });
+  $("energyText").textContent=t("energy.body",{sec:CFG.energy.regenSec});
+  $("btnMute").textContent=S.muted?t("ui.muted"):t("ui.sound");
+  $("btnPauseMute").textContent=S.muted?t("ui.muted"):t("ui.sound");
+  $("btnLangEn").className=LANG==="en"?"on":"ghost";
+  $("btnLangZh").className=LANG==="zh"?"on":"ghost";
+  $("btnLangEn2").className=LANG==="en"?"on":"ghost";
+  $("btnLangZh2").className=LANG==="zh"?"on":"ghost";
+  /* 已打开的弹窗/toast/loading 文案随切换回溯重译 */
+  if($("modalRoom").style.display==="flex" && S.roomModalRi!=null) renderRoomModal(S.roomModalRi);
+  if($("modalAd").style.display==="flex") $("adText").textContent=t("ad.reward");
+  if($("toast").style.display==="block" && lastToast) $("toast").textContent=toastText(lastToast.key,lastToast.params);
+  if(loadTipIdx>=0 && $("loading").style.display!=="none") $("loadTip").textContent=t("load.tip"+(loadTipIdx+1));
+}
+/* 切换即时生效且不重置进度；lang 并入 mg_settings 既有字段一起存（不新增存档键、不整对象覆写进度字段） */
+function setLang(lang){
+  if(lang!=="zh"&&lang!=="en") return;
+  LANG=lang; S.lang=lang;
+  applyLang(); save(); syncHud(); draw();
+}
 const cv = $("cv"), ctx = cv.getContext("2d");
 const W = 960, H = 540;
 const N = CFG.board;
 function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
-function todayStr(){ const d=new Date(); return d.getUTCFullYear()+"-"+d.getUTCMonth()+"-"+d.getUTCDate(); }
+function todayStr(){ const d=new Date(); const p2=n=>(n<10?"0":"")+n; return d.getUTCFullYear()+"-"+p2(d.getUTCMonth()+1)+"-"+p2(d.getUTCDate()); }
 function itemKey(chain,tier){ return chain+":"+tier; }
-function itemName(chain,tier){ const c=CFG.chains.find(x=>x.id===chain); return c?c.items[tier-1]:"?"; }
-const SHORT_NAME={
-  "Pamphlet":"Pamphlet","Paperback":"Paperback","Hardcover":"Hardcover","Illustrated":"Illustr.",
-  "Manuscript":"Manuscript","Rare Folio":"Rare Folio","Collector Edition":"Coll. Ed.","Treasury":"Treasury",
-  "Stool":"Stool","Wooden Chair":"Chair","Desk":"Desk","Bookshelf":"Bookshelf","Reading Lamp":"Lamp",
-  "Sofa":"Sofa","Fireplace":"Fireplace","Domed Chandelier":"Chandelier",
-  "Bookmark":"Bookmark","Magnifier":"Magnifier","Globe":"Globe","Typewriter":"Typewriter",
-  "Star Chart":"Star Chart","Astronomical Clock":"Astro Clock","Library Seal":"Library Seal","Curator Scepter":"Scepter"
-};
-function shortName(chain,tier){ const n=itemName(chain,tier); return SHORT_NAME[n]||n; }
-const ORDER_NAME={
-  "Pamphlet":"Pamph.","Paperback":"Paperb.","Hardcover":"Hardc.","Illustrated":"Illus.",
-  "Manuscript":"MS.","Rare Folio":"Folio","Collector Edition":"Coll.","Treasury":"Treas.",
-  "Stool":"Stool","Wooden Chair":"Chair","Desk":"Desk","Bookshelf":"Shelf","Reading Lamp":"Lamp",
-  "Sofa":"Sofa","Fireplace":"Fire","Domed Chandelier":"Chandel.",
-  "Bookmark":"Bookmk.","Magnifier":"Mag.","Globe":"Globe","Typewriter":"Type.",
-  "Star Chart":"StarMap","Astronomical Clock":"Clock","Library Seal":"Seal","Curator Scepter":"Scept."
-};
-function orderName(chain,tier){ const n=itemName(chain,tier); return ORDER_NAME[n]||n; }
+function itemName(chain,tier){ return t("item."+chain+"."+tier); }
+function shortName(chain,tier){ return t("short."+chain+"."+tier); }
+function orderName(chain,tier){ return t("order."+chain+"."+tier); }
+function genName(g){ return t("gen."+g.id); }
+function roomName(ri){ return t("room."+CFG.rooms[ri].id); }
+function stepName(ri,i){ return t("step."+CFG.rooms[ri].id+"."+(i+1)); }
+function stepShort(ri,i){ return t("stepShort."+CFG.rooms[ri].id+"."+(i+1)); }
+function cardName(c){ return t("card."+c.id+".name"); }
+function cardDesc(c){ return t("card."+c.id+".desc"); }
 function cardFor(chain,tier){ return CFG.cards.find(c=>c.chain===chain&&c.tier===tier); }
 
 const S = {
-  started:false, paused:false, pauseStart:0, pausedTotal:0, view:"board", muted:false,
+  started:false, paused:false, lang:LANG, pauseStart:0, pausedTotal:0, view:"board", muted:false,
   energy:CFG.energy.start, energyT:0, coins:0, stars:0,
   board:Array(N*N).fill(null),
   gen:{}, orders:[], orderRefreshT:0,
@@ -236,7 +857,7 @@ const S = {
   drag:null, hover:-1, undo:null, sel:-1, extraSlots:0, extraT:0,
   slider:[0.5,0.5,0.5], lastOrderBonus:0,
   tutorial:{step:0,done:false,active:false},
-  breath:false, urgentEnd:0, recycleHint:0, seenTips:[], refreshConfirm:0, refreshConfirmT:0
+  breath:false, urgentEnd:0, roomModalRi:null, recycleHint:0, seenTips:[], refreshConfirm:0, refreshConfirmT:0
 };
 function freshBoard(){
   S.board = Array(N*N).fill(null);
@@ -273,7 +894,7 @@ function showAd(id, cb){
   }catch(e){}
   // menu 是暂停横幅：不弹全屏遮罩，避免盖住暂停面板（平台暂停事件计数仍保留）
   if(id==="menu"){ if(wasPlaying && !S.paused) bgm(true); if(cb)cb(); return; }
-  $("adText").textContent = "Advertisement ("+id+") - your reward is on its way...";
+  $("adText").textContent = t("ad.reward");
   $("modalAd").style.display="flex";
   setTimeout(done, window.__MG_FAST_AD?60:1100);
 }
@@ -308,7 +929,7 @@ function save(){
   Store.set("mg_quest", {idx:S.quest,prog:S.questProg});
   Store.set("mg_daily", S.daily);
   Store.set("mg_stats", S.stats);
-  Store.set("mg_settings", {muted:S.muted,extraSlots:S.extraSlots,extraT:S.extraT,tutorial:S.tutorial,breath:S.breath,seenTips:S.seenTips});
+  Store.set("mg_settings", {muted:S.muted,extraSlots:S.extraSlots,extraT:S.extraT,tutorial:S.tutorial,breath:S.breath,seenTips:S.seenTips,lang:LANG});
 }
 function load(){
   const b=Store.get("mg_board"); if(!b||b.length!==N*N) return false;
@@ -328,6 +949,8 @@ function load(){
   S.tutorial=Object.assign({step:0,done:false,active:false}, se.tutorial||{});
   S.breath=!!se.breath;
   S.seenTips=Array.isArray(se.seenTips)?se.seenTips:[];
+  if(se.lang==="zh"||se.lang==="en"){ LANG=se.lang; S.lang=LANG; }
+  applyLang();
   if(!S.orders.length) rollOrders(); else ensureDeliverable();
   return true;
 }
@@ -424,10 +1047,10 @@ function urgentTick(){
   if(changed){ ensureDeliverable(); save(); syncHud(); }
 }
 function refreshOrder(i){
-  if(S.orderRefreshT>0){ toast("Refresh ready in "+Math.ceil(S.orderRefreshT/60)+" min"); return; }
+  if(S.orderRefreshT>0){ toastKey("toast.refreshReady",{min:Math.ceil(S.orderRefreshT/60)}); return; }
   S.orders[i]=rollOneOrder(); S.orderRefreshT=CFG.orders.refreshCd;
   ensureDeliverable();
-  toast("Order refreshed"); sfx("page"); save(); syncHud();
+  toastKey("toast.orderRefreshed"); sfx("page"); save(); syncHud();
 }
 if(!S.orders.length) rollOrders();
 
@@ -437,7 +1060,7 @@ function tutSync(){
   const active = S.started && !S.tutorial.done && S.tutorial.step < TUT_STEPS.length;
   S.tutorial.active = active;
   const bar=$("tutBar");
-  if(active){ $("tutText").textContent=TUT_STEPS[S.tutorial.step].text; bar.style.display="block"; }
+  if(active){ $("tutText").textContent=t("tut."+(S.tutorial.step+1)); bar.style.display="block"; }
   else bar.style.display="none";
   $("breath").style.display = S.breath && active?"block":"none";
 }
@@ -446,7 +1069,7 @@ function tutAdvance(event){
   const step=S.tutorial.step;
   if(step===0 && event==="gen") S.tutorial.step=1;
   else if(step===1 && event==="merge") S.tutorial.step=2;
-  else if(step===2 && event==="deliver"){ S.tutorial.step=3; S.tutorial.done=true; toast("Tutorial complete - your library is yours!"); }
+  else if(step===2 && event==="deliver"){ S.tutorial.step=3; S.tutorial.done=true; toastKey("toast.tutorialComplete"); }
   tutSync(); save();
 }
 function tutSkip(){ S.tutorial.done=true; S.tutorial.active=false; tutSync(); save(); }
@@ -471,7 +1094,7 @@ function checkQuest(){
     if(!questDone(q)) break;
     S.coins+=q.coins; S.stars+=q.stars; S.energy=Math.min(CFG.energy.max,S.energy+q.energy);
     S.quest++; S.questProg=0; sfx("celebrate");
-    toast("Chapter "+(S.quest)+" complete: +"+q.stars+" stars");
+    toastKey("toast.chapterComplete",{n:S.quest,stars:q.stars});
   }
 }
 function dailyCheck(){
@@ -482,7 +1105,7 @@ function dailyCheck(){
     S.daily.claimed=true;
     S.coins+=CFG.daily.coins; S.stars+=CFG.daily.stars;
     S.energy=Math.min(CFG.energy.max,S.energy+CFG.energy.dailyBonus);
-    toast("Daily quest complete: +"+CFG.daily.stars+" stars");
+    toastKey("toast.dailyComplete",{stars:CFG.daily.stars});
     sfx("celebrate");
   }
 }
@@ -497,8 +1120,10 @@ function bumpDaily(kind){
 }
 
 /* ---------- helpers ---------- */
-let toastT=0;
-function toast(msg){ const e=$("toast"); e.textContent=msg; e.style.display="block"; toastT=2.4; }
+let toastT=0, lastToast=null, loadTipIdx=-1;
+function toast(msg){ lastToast=null; const e=$("toast"); e.textContent=msg; e.style.display="block"; toastT=2.4; }
+function toastText(key,params){ const r={}; if(params) for(const k in params) r[k]=typeof params[k]==="function"?params[k]():params[k]; return t(key,r); }
+function toastKey(key,params){ lastToast={key,params}; const e=$("toast"); e.textContent=toastText(key,params); e.style.display="block"; toastT=2.4; }
 function boardCap(){ return N*N + (S.extraSlots>0?4:0); }
 function boardFull(){ return S.board.slice(0,boardCap()).every(x=>x!==null); }
 function emptyIdx(){ return S.board.slice(0,boardCap()).indexOf(null); }
@@ -511,7 +1136,7 @@ function undoStep(){
   S.board=u.board.slice(); S.coins=u.coins; S.stars=u.stars;
   S.stats.merges=u.merges; S.questProg=u.questProg; S.energy=u.energy;
   S.cards=u.cards.slice(); S.orders=u.orders.map(o=>Object.assign({},o)); S.undo=null;
-  toast("Merge undone"); sfx("page"); syncHud();
+  toastKey("toast.mergeUndone"); sfx("page"); syncHud();
 }
 function pushUndo(){
   S.undo={board:S.board.slice(),coins:S.coins,stars:S.stars,merges:S.stats.merges,
@@ -525,7 +1150,7 @@ function addItem(idx,key,fromMerge){
     const c=cardFor(chain,tier);
     if(c && !S.cards.includes(c.id)){
       S.cards.push(c.id); S.stats.seenCards=S.cards.length;
-      toast("Collector card unlocked: "+c.name); sfx("page");
+      toastKey("toast.cardUnlocked",{name:()=>cardName(c)}); sfx("page");
       checkQuest(); dailyCheck(); save(); syncHud();
       showCodex(); return;
     }
@@ -560,8 +1185,8 @@ function recycleLowTier(){
       recycled++;
     }
   }
-  if(recycled>0){ toast("Recycled "+recycled+" low-tier items"); sfx("page"); }
-  else toast("No low-tier items to recycle");
+  if(recycled>0){ toastKey("toast.recycledMany",{n:recycled}); sfx("page"); }
+  else toastKey("toast.recycledNone");
   save(); syncHud();
 }
 function sellAt(idx){
@@ -569,7 +1194,7 @@ function sellAt(idx){
   const [chain,tier]=key.split(":"), t=parseInt(tier,10);
   S.board[idx]=null; S.coins+=Math.max(2,t*3);
   S.energy=Math.min(CFG.energy.max,S.energy+1);
-  toast("Recycled for "+Math.max(2,t*3)+" coins"); sfx("page");
+  toastKey("toast.recycledCoins",{coins:Math.max(2,t*3)}); sfx("page");
   save(); syncHud();
 }
 /* 前期冷却阶梯：前 10 次产出 <=5s，之后渐进到设计值，避免开局被迫长等 */
@@ -582,12 +1207,12 @@ function genCd(g){
 function genItem(g){
   const st=S.gen[g.id];
   if(g.unlockRoom>=0 && S.rooms[g.unlockRoom]<CFG.rooms[g.unlockRoom].steps.length){
-    toast("Restore the Reading Room to unlock this generator"); return;
+    toastKey("toast.genLocked"); return;
   }
-  if(st.cd>0){ toast("Generator is cooling down"); return; }
-  if(S.energy<CFG.energy.genCost){ $("energyText").textContent="Energy returns 1 point every "+Math.round(CFG.energy.regenSec/60)+" minutes. Orders and daily quests also restore energy."; $("regenText").textContent=formatRegen(); $("modalEnergy").style.display="flex"; return; }
+  if(st.cd>0){ toastKey("toast.genCooling"); return; }
+  if(S.energy<CFG.energy.genCost){ $("energyText").textContent=t("energy.body",{sec:CFG.energy.regenSec}); $("regenText").textContent=formatRegen(); $("modalEnergy").style.display="flex"; return; }
   const idx=emptyIdx();
-  if(idx<0){ toast("Board is full - recycle a low-tier item to make room"); return; }
+  if(idx<0){ toastKey("toast.boardFull"); return; }
   S.energy-=CFG.energy.genCost;
   const lv=st.level;
   const p2=lv===0?0:(lv===1?.16:(lv===2?.28:(lv===3?.40:.52)));
@@ -601,17 +1226,17 @@ function genItem(g){
 }
 function upgradeGen(g){
   const st=S.gen[g.id];
-  if(st.level>=g.maxLevel){ toast("Already at max level"); return; }
+  if(st.level>=g.maxLevel){ toastKey("toast.genMax"); return; }
   const cost=Math.round(g.levelBase*Math.pow(g.levelGrowth,st.level));
-  if(S.coins<cost){ toast("Need "+cost+" coins"); return; }
+  if(S.coins<cost){ toastKey("toast.needCoins",{cost}); return; }
   S.coins-=cost; st.level++;
-  toast(g.name+" upgraded to Lv "+st.level); sfx("celebrate"); save(); syncHud();
+  toastKey("toast.genUpgraded",{name:()=>genName(g),lv:st.level}); sfx("celebrate"); save(); syncHud();
 }
 function deliverOrder(i){
   const o=S.orders[i]; if(!o) return;
   const key=o.chain+":"+o.tier;
   const have=countItem(key);
-  if(have < o.qty){ toast("Need "+o.qty+"× "+itemName(o.chain,o.tier)+" ("+have+"/"+o.qty+")"); return; }
+  if(have < o.qty){ toastKey("toast.needItems",{qty:o.qty,name:()=>itemName(o.chain,o.tier),have}); return; }
   // consume qty items
   let rem=o.qty;
   for(let idx=0; idx<boardCap() && rem>0; idx++){
@@ -623,7 +1248,7 @@ function deliverOrder(i){
   S.energy=Math.min(CFG.energy.max,S.energy+CFG.orders.energyBonus);
   S.stats.deliveries++; bumpDaily("deliver");
   S.orders[i]=rollOneOrder(); ensureDeliverable();
-  toast("Order delivered: +"+(baseCoins*mult)+" coins, +"+o.stars+" stars"+(o.urgent?" (urgent bonus)":""));
+  toastKey(o.urgent?"toast.orderDeliveredUrgent":"toast.orderDelivered",{coins:baseCoins*mult,stars:o.stars});
   sfx("deliver"); checkQuest(); dailyCheck(); save(); syncHud();
   if(!S.tutorial.done && S.tutorial.step===2) tutAdvance("deliver");
 }
@@ -632,33 +1257,35 @@ function formatRegen(){
   const m=Math.floor(sec/60), s=sec%60;
   return m+":"+String(s).padStart(2,"0");
 }
+function renderRoomModal(ri){
+  const room=CFG.rooms[ri];
+  $("roomTitle").textContent=t("room.restored",{room:roomName(ri)});
+  const nextRoom = ri+1 < CFG.rooms.length && S.rooms[ri+1] < CFG.rooms[ri+1].steps.length;
+  let gap="", preview="";
+  if(nextRoom){
+    const ns=CFG.rooms[ri+1].steps[S.rooms[ri+1]];
+    gap=t("room.next",{room:roomName(ri+1),step:S.rooms[ri+1]+1,name:stepName(ri+1,S.rooms[ri+1]),stars:ns.stars});
+    preview=t("room.tomorrow");
+  } else gap=t("room.allRestored");
+  $("roomStats").textContent=t("room.allSteps",{n:room.steps.length})+" "+gap+preview;
+  $("roomGap").textContent=gap;
+}
 function repairStep(ri){
   const room=CFG.rooms[ri], done=S.rooms[ri];
-  if(done>=room.steps.length){ toast("Room already restored"); return; }
+  if(done>=room.steps.length){ toastKey("toast.roomAlready"); return; }
   const step=room.steps[done];
-  if(S.stars<step.stars){ toast("Need "+step.stars+" stars (have "+S.stars+", missing "+(step.stars-S.stars)+")"); return; }
+  if(S.stars<step.stars){ toastKey("toast.needStars",{stars:step.stars,have:S.stars,missing:step.stars-S.stars}); return; }
   S.stars-=step.stars; S.rooms[ri]++; S.stats.repairs++; S.stats.spent+=step.stars;
   sfx("repair"); checkQuest(); dailyCheck();
   const finished=S.rooms[ri]>=room.steps.length;
   if(finished){
-    $("roomTitle").textContent=room.name+" restored";
-    const nextRoom = ri+1 < CFG.rooms.length && S.rooms[ri+1] < CFG.rooms[ri+1].steps.length;
-    let gap="", preview="";
-    if(nextRoom){
-      const nr=CFG.rooms[ri+1], ns=nr.steps[S.rooms[ri+1]];
-      gap="Next: "+nr.name+" step "+(S.rooms[ri+1]+1)+" \""+ns.name+"\" needs "+ns.stars+" stars.";
-      preview=" Tomorrow: keep merging to earn stars.";
-    } else {
-      gap="All rooms restored.";
-    }
-    $("roomStats").textContent="All "+room.steps.length+" repair steps complete. "+gap+preview;
-    $("roomGap").textContent=gap;
+    S.roomModalRi=ri; renderRoomModal(ri);
     $("modalRoom").style.display="flex";
     if(S.rooms.every((v,i)=>v>=CFG.rooms[i].steps.length)){
       showAd("room_complete",()=>{});
       setTimeout(()=>{ $("modalRoom").style.display="none"; $("modalFinal").style.display="flex"; },1400);
     }else showAd("room_complete",()=>{});
-  }else toast(step.name+" done ("+S.rooms[ri]+"/"+room.steps.length+")");
+  }else toastKey("toast.stepDone",{name:()=>stepName(ri,done),done:S.rooms[ri],total:room.steps.length});
   save(); syncHud();
 }
 
@@ -711,29 +1338,29 @@ function drawBoard(){
   ctx.fillStyle="#efe3cc"; ctx.fillRect(0,0,W,H);
   ctx.fillStyle="#d7c8ad"; ctx.fillRect(0,0,W,44);
   ctx.fillStyle="#3d3049"; ctx.font="bold 18px system-ui"; ctx.textAlign="left";
-  ctx.fillText("Merge Board 7x7",16,29);
+  ctx.fillText(t("cv.boardTitle"),16,29);
   const gx=W-286;
-  ctx.fillStyle="#3d3049"; ctx.font="bold 15px system-ui"; ctx.fillText("Generators",gx,26);
+  ctx.fillStyle="#3d3049"; ctx.font="bold 15px system-ui"; ctx.fillText(t("cv.generators"),gx,26);
   CFG.generators.forEach((g,gi)=>{
     const st=S.gen[g.id], locked=g.unlockRoom>=0&&S.rooms[g.unlockRoom]<CFG.rooms[g.unlockRoom].steps.length;
     const bx=gx, by=52+gi*112, bw=268, bh=100;
     ctx.fillStyle=locked?"#c8bfae":"#5a4668"; ctx.strokeStyle="#3d3049"; ctx.lineWidth=2;
     ctx.beginPath(); ctx.roundRect(bx,by,bw,bh,12); ctx.fill(); ctx.stroke();
     ctx.fillStyle=locked?"#6d6458":"#f6ecd8"; ctx.font="bold 14px system-ui"; ctx.textAlign="left";
-    ctx.fillText(g.name+(locked?" (locked)":""),bx+12,by+22);
+    ctx.fillText(locked?t("cv.genLockedName",{name:genName(g)}):genName(g),bx+12,by+22);
     ctx.font="12px system-ui";
-    ctx.fillText(locked?"Finish the Reading Room":"Lv "+st.level+" · high-tier +"+(st.level*16)+"%",bx+12,by+42);
+    ctx.fillText(locked?t("cv.finishReading"):t("cv.genLevel",{lv:st.level,pct:st.level*16}),bx+12,by+42);
     if(!locked){
       ctx.fillStyle="#3d3049"; ctx.fillRect(bx+12,by+52,bw-24,6);
       ctx.fillStyle=st.cd>0?"#e0a96d":"#f2c96b";
       ctx.fillRect(bx+12,by+52,(bw-24)*(st.cd>0?(1-st.cd/genCd(g)):1),6);
-      if(st.cd>0){ ctx.fillStyle="#3d3049"; ctx.fillText("Cooling "+st.cd.toFixed(1)+"s",bx+12,by+78); }
+      if(st.cd>0){ ctx.fillStyle="#3d3049"; ctx.fillText(t("cv.cooling",{s:st.cd.toFixed(1)}),bx+12,by+78); }
       else{
         const cost=st.level>=g.maxLevel?0:Math.round(g.levelBase*Math.pow(g.levelGrowth,st.level));
         const glow = S.breath && st.cd<=0 && S.energy>=CFG.energy.genCost ? breathPulse(now) : 1;
         ctx.globalAlpha=glow;
-        ctx.fillStyle="#f6ecd8"; ctx.fillText("Tap to produce (1 energy)",bx+12,by+72);
-        ctx.fillStyle="#f2c96b"; ctx.fillText(cost?"Upgrade "+cost:"Max Lv",bx+12,by+90);
+        ctx.fillStyle="#f6ecd8"; ctx.fillText(t("cv.tapProduce"),bx+12,by+72);
+        ctx.fillStyle="#f2c96b"; ctx.fillText(cost?t("cv.upgrade",{cost}):t("cv.maxLv"),bx+12,by+90);
         ctx.globalAlpha=1;
       }
     }
@@ -761,7 +1388,7 @@ function drawBoard(){
   // temporary extra slots (+4 via rewarded ad)
   if(S.extraSlots>0){
     ctx.fillStyle="#3d3049"; ctx.font="bold 13px system-ui"; ctx.textAlign="left";
-    ctx.fillText("Extra slots "+Math.ceil(S.extraT/60)+"m",W-286,386);
+    ctx.fillText(t("cv.extraSlots",{m:Math.ceil(S.extraT/60)}),W-286,386);
     for(let j=0;j<4;j++){
       const er=extraRect(j), idx=N*N+j;
       ctx.fillStyle="#f7e2b0"; ctx.strokeStyle="#d8a53c"; ctx.lineWidth=2;
@@ -773,7 +1400,7 @@ function drawBoard(){
   // orders strip
   const oy=r.y+r.size+14;
   ctx.fillStyle="#3d3049"; ctx.font="bold 15px system-ui"; ctx.textAlign="left";
-  ctx.fillText("Orders",r.x,oy+14);
+  ctx.fillText(t("cv.orders"),r.x,oy+14);
   const nowMs=pauseAdjustedNow();
   S.orders.forEach((o,i)=>{
     const c=orderCardRect(i), bx=c.x, by=c.y, bw=c.w, bh=c.h;
@@ -787,9 +1414,9 @@ function drawBoard(){
     ctx.fillStyle=have?"#3d3049":"#f6ecd8"; ctx.font="bold 9px system-ui"; ctx.textAlign="left";
     ctx.fillText(orderName(o.chain,o.tier)+(o.qty>1?" x"+o.qty:""),bx+36,by+20);
     ctx.font="10px system-ui";
-    ctx.fillText("T"+o.tier+"  +"+o.stars+" stars",bx+8,by+48);
-    ctx.fillText("+"+o.coins+" coins"+(urgent?" urgent":""),bx+8,by+62);
-    if(urgent){ ctx.fillStyle="rgba(255,90,90,.25)"; ctx.fillRect(bx,by,bw,14); ctx.fillStyle="#ff5a5a"; ctx.font="bold 10px system-ui"; ctx.fillText("Expires "+left+"s",bx+8,by+12); }
+    ctx.fillText(t("cv.orderStars",{tier:o.tier,stars:o.stars}),bx+8,by+48);
+    ctx.fillText(t(urgent?"cv.orderCoinsUrgent":"cv.orderCoins",{coins:o.coins}),bx+8,by+62);
+    if(urgent){ ctx.fillStyle="rgba(255,90,90,.25)"; ctx.fillRect(bx,by,bw,14); ctx.fillStyle="#ff5a5a"; ctx.font="bold 10px system-ui"; ctx.fillText(t("cv.expires",{s:left}),bx+8,by+12); }
     // 角落独立 Refresh 小按钮（与交付点击区分离）
     const q=orderRefreshRect(i);
     ctx.fillStyle=S.orderRefreshT>0?"#6d6378":"#473657"; ctx.strokeStyle="#f2c96b"; ctx.lineWidth=1;
@@ -799,7 +1426,7 @@ function drawBoard(){
     // 底部交付条：只负责交付/查看，绝不触发刷新
     ctx.fillStyle=have?"#2f7d5b":"#8a7762"; ctx.fillRect(bx+8,by+bh-26,bw-16,22);
     ctx.fillStyle="#fff"; ctx.font="bold 12px system-ui"; ctx.textAlign="center";
-    ctx.fillText(have?"Deliver":"Need item",bx+bw/2,by+bh-11);
+    ctx.fillText(have?t("cv.deliver"):t("cv.needItem"),bx+bw/2,by+bh-11);
   });
   // drag ghost
   if(S.drag){
@@ -808,7 +1435,7 @@ function drawBoard(){
   }
   // bottom hint（留足底边，不被订单卡裁切）
   ctx.fillStyle="#5c4e3f"; ctx.font="11px system-ui"; ctx.textAlign="left";
-  ctx.fillText("Drag to merge · Tap generator to produce · Long-tap low-tier to recycle all",16,H-6);
+  ctx.fillText(t("cv.hint"),16,H-6);
 }
 function countMergePartners(idx){
   const key=S.board[idx]; if(!key) return 0;
@@ -835,7 +1462,7 @@ function drawRoomScene(ri,progress,slider){
   ctx.fillStyle="#241d2c"; ctx.font="bold 14px system-ui"; ctx.textAlign="center";
   ctx.fillText("< >",split,y+h/2+5);
   ctx.fillStyle="#3d3049"; ctx.font="bold 13px system-ui"; ctx.textAlign="left";
-  ctx.fillText("Before",x+12,y+24); ctx.textAlign="right"; ctx.fillText("After",x+w-12,y+24);
+  ctx.fillText(t("cv.before"),x+12,y+24); ctx.textAlign="right"; ctx.fillText(t("cv.after"),x+w-12,y+24);
   // step buttons with star-cost preview
   room.steps.forEach((st,i)=>{
     const bx=x+i*(w/6), by=y+h+16, bw=w/6-8, bh=94;
@@ -843,12 +1470,12 @@ function drawRoomScene(ri,progress,slider){
     ctx.fillStyle=done?"#4d8a6b":(next?"#d98b4a":"#5a4668"); ctx.strokeStyle="#3d576f"; ctx.lineWidth=2;
     ctx.beginPath(); ctx.roundRect(bx,by,bw,bh,10); ctx.fill(); ctx.stroke();
     ctx.fillStyle="#fff"; ctx.font="bold 12px system-ui"; ctx.textAlign="center";
-    ctx.fillText((i+1)+". "+st.name.split(" ")[0],bx+bw/2,by+26);
+    ctx.fillText((i+1)+". "+stepShort(ri,i),bx+bw/2,by+26);
     ctx.font="11px system-ui";
-    ctx.fillText(st.stars+" stars",bx+bw/2,by+48);
+    ctx.fillText(t("cv.stepStars",{stars:st.stars}),bx+bw/2,by+48);
     const missing = next && S.stars<st.stars;
     ctx.fillStyle=missing?"#ff9a9a":"#d8cdea";
-    ctx.fillText((done?"DONE":(next?("RESTORE"+(missing?" -"+(st.stars-S.stars):"")):"LOCKED")),bx+bw/2,by+70);
+    ctx.fillText(done?t("cv.done"):(next?(missing?t("cv.restoreMissing",{missing:st.stars-S.stars}):t("cv.restore")):t("cv.locked")),bx+bw/2,by+70);
   });
 }
 function drawRoomState(ri,prog,x,y,w,h,phase){
@@ -892,14 +1519,14 @@ function drawRooms(){
   ctx.fillStyle="#d7c8ad"; ctx.fillRect(0,0,W,44);
   ctx.fillStyle="#3d3049"; ctx.font="bold 18px system-ui"; ctx.textAlign="left";
   const ri=S.view==="rooms_a"?0:(S.view==="rooms_b"?1:2);
-  ctx.fillText(CFG.rooms[ri].name+"  ·  "+S.rooms[ri]+"/"+CFG.rooms[ri].steps.length+" steps",16,29);
+  ctx.fillText(t("cv.roomSteps",{room:roomName(ri),done:S.rooms[ri],total:CFG.rooms[ri].steps.length}),16,29);
   drawRoomScene(ri, S.rooms[ri], S.slider[ri]);
 }
 function drawCodex(){
   ctx.fillStyle="#efe3cc"; ctx.fillRect(0,0,W,H);
   ctx.fillStyle="#d7c8ad"; ctx.fillRect(0,0,W,44);
   ctx.fillStyle="#3d3049"; ctx.font="bold 18px system-ui"; ctx.textAlign="left";
-  ctx.fillText("Collector Codex  ·  "+S.cards.length+"/18 unlocked",16,29);
+  ctx.fillText(t("cv.codexTitle",{n:S.cards.length}),16,29);
   const cols=4, rows=Math.ceil(CFG.cards.length/cols);
   CFG.cards.forEach((c,i)=>{
     const col=i%cols, row=Math.floor(i/cols);
@@ -909,16 +1536,19 @@ function drawCodex(){
     ctx.fillStyle=got?"#f7e6b5":"#d9cbb2"; ctx.strokeStyle=got?"#d8a53c":"#a69883"; ctx.lineWidth=2;
     ctx.beginPath(); ctx.roundRect(bx,by,bw,bh,12); ctx.fill(); ctx.stroke();
     ctx.fillStyle=got?"#3d3049":"#7c7060"; ctx.font="bold 13px system-ui"; ctx.textAlign="left";
-    ctx.fillText(got?c.name:"???",bx+12,by+24);
+    ctx.fillText(got?cardName(c):"???",bx+12,by+24);
     ctx.font="11px system-ui";
-    ctx.fillText(got?(c.chain+" · tier "+c.tier):"Merge to tier 5+",bx+12,by+42);
+    ctx.fillText(got?t("cv.cardMeta",{chain:t("chain."+c.chain),tier:c.tier}):t("cv.mergeTier5"),bx+12,by+42);
     if(got){
-      const words=c.desc.split(" "); let line="", ly=by+62;
-      for(const w of words){ if((line+" "+w).length>30){ ctx.fillText(line,bx+12,ly); ly+=15; line=w; } else line+=(line?" ":"")+w; }
+      /* 描述按像素宽换行：英文按词、中文按字，避免长描述溢出卡片 */
+      const desc=cardDesc(c), toks=LANG==="zh"?desc.split(""):desc.split(" "), joiner=LANG==="zh"?"":" ";
+      let line="", ly=by+62;
+      for(const w of toks){ const cand=line?line+joiner+w:w;
+        if(line && ctx.measureText(cand).width>bw-24){ ctx.fillText(line,bx+12,ly); ly+=15; line=w; } else line=cand; }
       ctx.fillText(line,bx+12,ly);
     } else {
       ctx.fillStyle="#a69883"; ctx.font="11px system-ui"; ctx.textAlign="left";
-      ctx.fillText("Locked - merge higher tiers",bx+12,by+100);
+      ctx.fillText(t("cv.lockedMerge"),bx+12,by+100);
     }
   });
   // completion bar
@@ -927,7 +1557,7 @@ function drawCodex(){
   ctx.fillStyle="#5a4668"; ctx.fillRect(bx,by,bw,bh);
   ctx.fillStyle="#f2c96b"; ctx.fillRect(bx,by,bw*pct,bh);
   ctx.fillStyle="#3d3049"; ctx.font="bold 12px system-ui"; ctx.textAlign="center";
-  ctx.fillText("Collection "+Math.round(pct*100)+"% complete",bx+bw/2,by+bh+16);
+  ctx.fillText(t("cv.collection",{pct:Math.round(pct*100)}),bx+bw/2,by+bh+16);
 }
 function draw(){
   if(S.view==="board") drawBoard();
@@ -940,14 +1570,14 @@ const UNLOCK_RULES=[
   ["btnPause",()=>true,null],
   ["btnMute",()=>true,null],
   ["btnFull",()=>true,null],
-  ["btnRooms",()=>S.stars>0||S.stats.deliveries>0,"Rooms tab unlocked"],
-  ["btnCodex",()=>S.cards.length>0,"Codex unlocked"],
-  ["btnRefresh",()=>S.stats.deliveries>=1,"Order Refresh unlocked"],
-  ["btnRecycle",()=>S.stats.merges>=1,"Recycle unlocked"],
-  ["btnAdEnergy",()=>S.energy<CFG.energy.max-10||S.stats.deliveries>=1,"Refill unlocked"],
-  ["btnAdDouble",()=>S.stats.deliveries>=1,"2x Order unlocked"],
-  ["btnAdRush",()=>S.rooms[0]>=1,"Rush unlocked"],
-  ["btnAdSlot",()=>S.rooms[0]>=3||S.stats.merges>=12,"+4 Slots unlocked"]
+  ["btnRooms",()=>S.stars>0||S.stats.deliveries>0,"unlock.rooms"],
+  ["btnCodex",()=>S.cards.length>0,"unlock.codex"],
+  ["btnRefresh",()=>S.stats.deliveries>=1,"unlock.refresh"],
+  ["btnRecycle",()=>S.stats.merges>=1,"unlock.recycle"],
+  ["btnAdEnergy",()=>S.energy<CFG.energy.max-10||S.stats.deliveries>=1,"unlock.refill"],
+  ["btnAdDouble",()=>S.stats.deliveries>=1,"unlock.double"],
+  ["btnAdRush",()=>S.rooms[0]>=1,"unlock.rush"],
+  ["btnAdSlot",()=>S.rooms[0]>=3||S.stats.merges>=12,"unlock.slots"]
 ];
 function applyUnlock(){
   if(!S.seenTips) S.seenTips=[];
@@ -957,7 +1587,8 @@ function applyUnlock(){
     el.style.display=show?"":"none";
     if(show && label && S.seenTips.indexOf(id)<0){
       S.seenTips.push(id);
-      toast(label);
+      /* 解锁提示不覆盖正在显示的交付等 toast，延后展示 */
+      if(toastT>0) setTimeout(()=>toastKey(label),2600); else toastKey(label);
     }
   }
 }
@@ -966,10 +1597,11 @@ function syncHud(){
   $("hCoins").textContent=S.coins;
   $("hStars").textContent=S.stars;
   $("hCards").textContent=S.cards.length;
-  $("hEnergyNext").textContent = S.energy>=CFG.energy.max?"(full)":"next "+formatRegen();
-  const d=S.daily, dt=d.type==="merge"?"Merge "+CFG.daily.target+" times":"Deliver "+CFG.daily.target+" orders";
-  let q="Free merge · Daily: "+dt+" ("+Math.min(d.done,CFG.daily.target)+"/"+CFG.daily.target+")";
-  if(S.quest<CFG.quests.length){ const qq=CFG.quests[S.quest]; q="Ch "+(S.quest+1)+"/8: "+qq.text; }
+  $("hEnergyNext").textContent = S.energy>=CFG.energy.max?t("ui.energyFull"):t("ui.energyNext",{time:formatRegen()});
+  if($("modalEnergy").style.display==="flex") $("regenText").textContent=formatRegen();
+  const d=S.daily, dt=t(d.type==="merge"?"daily.merge":"daily.deliver",{n:CFG.daily.target});
+  let q=t("hud.freeDaily",{task:dt,done:Math.min(d.done,CFG.daily.target),target:CFG.daily.target});
+  if(S.quest<CFG.quests.length){ q=t("hud.chapter",{n:S.quest+1,text:t("quest."+(S.quest+1))}); }
   $("quest").textContent=q;
   applyUnlock();
   ["btnBoard","btnRooms","btnCodex"].forEach(id=>$(id).classList.remove("on"));
@@ -978,7 +1610,7 @@ function syncHud(){
   else $("btnCodex").classList.add("on");
   $("tabs").innerHTML="";
   if(S.view.startsWith("rooms")){
-    [["Reading Room","rooms_a"],["Archive Room","rooms_b"],["Garden Room","rooms_c"]].forEach(([label,v])=>{
+    [[roomName(0),"rooms_a"],[roomName(1),"rooms_b"],[roomName(2),"rooms_c"]].forEach(([label,v])=>{
       const b=document.createElement("button"); b.textContent=label; b.className=S.view===v?"on":"ghost";
       b.onclick=()=>{ S.view=v; syncHud(); }; $("tabs").appendChild(b);
     });
@@ -1025,14 +1657,14 @@ function orderRefreshHit(p){
   return -1;
 }
 function requestRefresh(i){
-  if(S.orderRefreshT>0){ toast("Refresh ready in "+Math.ceil(S.orderRefreshT/60)+" min"); return; }
+  if(S.orderRefreshT>0){ toastKey("toast.refreshReady",{min:Math.ceil(S.orderRefreshT/60)}); return; }
   const o=S.orders[i];
   if(o && o.urgent && o.expiry>pauseAdjustedNow()){
     if(S.refreshConfirm===i && S.refreshConfirmT>pauseAdjustedNow()){
       S.refreshConfirm=0; refreshOrder(i);
     }else{
       S.refreshConfirm=i; S.refreshConfirmT=pauseAdjustedNow()+3000;
-      toast("Urgent order: tap RF again within 3s to refresh"); sfx("page");
+      toastKey("toast.urgentRefresh"); sfx("page");
     }
     return;
   }
@@ -1048,8 +1680,7 @@ cv.addEventListener("pointerdown",e=>{
       const g=CFG.generators[gi], st=S.gen[g.id];
       const locked=g.unlockRoom>=0&&S.rooms[g.unlockRoom]<CFG.rooms[g.unlockRoom].steps.length;
       if(!locked && st.cd<=0 && p.y>52+gi*112+78 && st.level<g.maxLevel) upgradeGen(g);
-      else genItem(g);
-      if(!S.tutorial.done && S.tutorial.step===0) tutAdvance("gen");
+      else genItem(g); /* 教程第1步仅在 genItem 真正产出时推进（锁定/冷却/无能量不算） */
       return;
     }
     const ri=orderRefreshHit(p);
@@ -1059,7 +1690,7 @@ cv.addEventListener("pointerdown",e=>{
       const o=S.orders[oi];
       const key=o.chain+":"+o.tier;
       if(countItem(key)>=o.qty) deliverOrder(oi);
-      else toast("Need "+o.qty+"x "+shortName(o.chain,o.tier)+" ("+countItem(key)+"/"+o.qty+") - tap RF to refresh");
+      else toastKey("toast.needItemRefresh",{qty:o.qty,name:()=>shortName(o.chain,o.tier),have:countItem(key)});
       return;
     }
     const idx=boardHit(p);
@@ -1094,12 +1725,10 @@ cv.addEventListener("pointerup",e=>{
   if(S.drag){
     const p=canvasPos(e), to=boardHit(p);
     if(to>=0 && to!==S.drag.idx){
-      const key=S.board[S.drag.idx];
-      if(key){
-        const canMerge = countMergePartners(S.drag.idx)>0;
-      }
+      const mergesBefore=S.stats.merges;
       mergeAt(S.drag.idx,to);
-      if(!S.tutorial.done && S.tutorial.step===1 && S.board[to] && S.board[to].split(":")[1]>1) tutAdvance("merge");
+      /* 教程第2步以合成计数真增加为准，交换位置不算 */
+      if(!S.tutorial.done && S.tutorial.step===1 && S.stats.merges>mergesBefore) tutAdvance("merge");
     }
     S.drag=null; S.hover=-1;
   }
@@ -1117,19 +1746,19 @@ function toggleFull(){ try{ if(document.fullscreenElement){ const p=document.exi
 /* ---------- buttons ---------- */
 $("btnStart").onclick=()=>{
   S.started=true; $("modalStart").style.display="none"; bgm(true); initAudio(); bgm(true);
-  toast("Tap a generator to spend 1 energy and make your first item");
+  toastKey("toast.startHint");
   syncHud();
 };
 $("btnBoard").onclick=()=>{ S.view="board"; syncHud(); };
 $("btnRooms").onclick=()=>{ S.view=S.rooms[0]>=3?"rooms_b":"rooms_a"; syncHud(); };
 $("btnCodex").onclick=()=>{ S.view="codex"; sfx("page"); syncHud(); };
 function showCodex(){ S.view="codex"; syncHud(); }
-function refillEnergy(){ showAd("energy_refill",()=>{ S.energy=CFG.energy.max; $("modalEnergy").style.display="none"; toast("Energy refilled"); save(); syncHud(); }); }
+function refillEnergy(){ showAd("energy_refill",()=>{ S.energy=CFG.energy.max; $("modalEnergy").style.display="none"; toastKey("toast.energyRefilled"); save(); syncHud(); }); }
 $("btnAdEnergy").onclick=refillEnergy;
 $("btnAdEnergy2").onclick=refillEnergy;
-$("btnAdDouble").onclick=()=>showAd("double_reward",()=>{ S.lastOrderBonus=2; toast("Next order reward doubled"); save(); });
-$("btnAdRush").onclick=()=>showAd("rush_generator",()=>{ for(const g of CFG.generators) S.gen[g.id].cd=0; S.orderRefreshT=0; toast("Generators ready, order refresh ready"); save(); syncHud(); });
-$("btnAdSlot").onclick=()=>showAd("extra_slot",()=>{ S.extraSlots=4; S.extraT=600; toast("4 extra slots for 10 minutes"); save(); syncHud(); });
+$("btnAdDouble").onclick=()=>showAd("double_reward",()=>{ S.lastOrderBonus=2; toastKey("toast.doubleNext"); save(); });
+$("btnAdRush").onclick=()=>showAd("rush_generator",()=>{ for(const g of CFG.generators) S.gen[g.id].cd=0; S.orderRefreshT=0; toastKey("toast.rushReady"); save(); syncHud(); });
+$("btnAdSlot").onclick=()=>showAd("extra_slot",()=>{ S.extraSlots=4; S.extraT=600; toastKey("toast.extraSlots"); save(); syncHud(); });
 $("btnRecycle").onclick=()=>recycleLowTier();
 $("btnRefresh").onclick=()=>refreshOrder(0);
 $("btnSkipTut").onclick=tutSkip;
@@ -1145,20 +1774,24 @@ $("btnRestart").onclick=()=>{
   S.energy=CFG.energy.start; S.coins=0; S.stars=0; S.rooms=[0,0,0]; S.cards=[];
   S.quest=0; S.questProg=0; S.stats={merges:0,deliveries:0,repairs:0,spent:0,seenCards:0,adCounts:S.stats.adCounts};
   S.daily={date:"",done:0,type:"merge",ready:false}; rollOrders();
-  S.tutorial={step:0,done:false,active:false}; save(); syncHud(); bgm(true); toast("New library opened");
+  S.tutorial={step:0,done:false,active:false}; save(); syncHud(); bgm(true); toastKey("toast.newLibrary");
 };
-function toggleMute(){ S.muted=!S.muted; $("btnMute").textContent=S.muted?"Muted":"Sound"; $("btnPauseMute").textContent=S.muted?"Sound: Off":"Sound"; bgm(!S.muted); save(); }
+function toggleMute(){ S.muted=!S.muted; $("btnMute").textContent=S.muted?t("ui.muted"):t("ui.sound"); $("btnPauseMute").textContent=S.muted?t("ui.muted"):t("ui.sound"); bgm(!S.muted); save(); }
 $("btnMute").onclick=toggleMute;
 $("btnPauseMute").onclick=toggleMute;
+$("btnLangEn").onclick=()=>setLang("en");
+$("btnLangZh").onclick=()=>setLang("zh");
+$("btnLangEn2").onclick=()=>setLang("en");
+$("btnLangZh2").onclick=()=>setLang("zh");
 $("btnFull").onclick=toggleFull;
 function shareGame(){
-  const url="https://"+CFG.shareUrl;
-  const text="Marginalia - "+S.cards.length+"/18 collector cards, Reading Room "+S.rooms[0]+"/6, Archive Room "+S.rooms[1]+"/6, Garden Room "+S.rooms[2]+"/6. Play: "+url;
+  const url=/^https?:\/\//.test(CFG.shareUrl)?CFG.shareUrl:"https://"+CFG.shareUrl;
+  const text=t("share.text",{cards:S.cards.length,r0:S.rooms[0],r1:S.rooms[1],r2:S.rooms[2],url});
   try{ const a=document.createElement("a"); a.download="marginalia-share.png"; a.href=cv.toDataURL("image/png"); a.click(); }catch(e){}
   const fallback=()=>{ try{ toast(url); }catch(e){} };
   try{
     if(navigator.share){ const p=navigator.share({title:"Marginalia",text,url}); if(p&&p.catch)p.catch(fallback); }
-    else if(navigator.clipboard){ const p=navigator.clipboard.writeText(text); if(p&&p.then)p.then(()=>{try{toast("Share text copied");}catch(e){}},fallback); else fallback(); }
+    else if(navigator.clipboard){ const p=navigator.clipboard.writeText(text); if(p&&p.then)p.then(()=>{try{toastKey("toast.shareCopied");}catch(e){}},fallback); else fallback(); }
     else fallback();
   }catch(e){ fallback(); }
 }
@@ -1198,18 +1831,26 @@ function loop(){
 initAudio();
 load(); dailyCheck();
 if(window.__STORE_PRELOAD){ window.__STORE_PRELOAD.then(()=>{ load(); dailyCheck(); syncHud(); draw(); }).catch(()=>{}); }
-$("btnMute").textContent=S.muted?"Muted":"Sound";
+applyLang();
 $("modalStart").style.display="flex";
 resize(); syncHud(); draw();
 (function(){ const bar=$("loadBar"), pct=$("loadPct"), tip=$("loadTip");
   const set=v=>{ bar.style.width=v+"%"; pct.textContent=v+"%"; };
-  const tips=["Dusting the shelves…","Unbinding the ledgers…","Lighting the reading lamps…","Opening the archive…"];
+  const showTip=i=>{ loadTipIdx=i; if(tip)tip.textContent=t("load.tip"+(i+1)); };
   set(0);
-  setTimeout(()=>{ set(40); if(tip)tip.textContent=tips[0];
-    setTimeout(()=>{ set(62); if(tip)tip.textContent=tips[1]; },70);
-    setTimeout(()=>{ set(84); if(tip)tip.textContent=tips[2]; },150);
-    setTimeout(()=>{ set(100); if(tip)tip.textContent=tips[3];
-      setTimeout(()=>{ $("loading").style.display="none"; },180);
+  // 实测修复 (Playgama 刷新归零): loading 不得在 Bridge 存档预载完成前放行开局,
+  // 否则玩家在空白档上开始后 1 秒自动存档会覆写云端旧档。预载异常/超时 4 秒兜底放行。
+  let loadDone=false, preloadDone=!window.__STORE_PRELOAD;
+  const maybeHide=()=>{ if(loadDone&&preloadDone) $("loading").style.display="none"; };
+  if(window.__STORE_PRELOAD){
+    window.__STORE_PRELOAD.then(()=>{ preloadDone=true; maybeHide(); }).catch(()=>{ preloadDone=true; maybeHide(); });
+    setTimeout(()=>{ preloadDone=true; maybeHide(); },4000);
+  }
+  setTimeout(()=>{ set(40); showTip(0);
+    setTimeout(()=>{ set(62); showTip(1); },70);
+    setTimeout(()=>{ set(84); showTip(2); },150);
+    setTimeout(()=>{ set(100); showTip(3);
+      setTimeout(()=>{ loadDone=true; maybeHide(); },180);
     },260);
   },60);
 })();
@@ -1227,7 +1868,7 @@ function bindPlatformPause(){
 }
 try{
   if(window.bridge && bridge.initialize){
-    bridge.initialize().then(()=>{
+    (window.__BRIDGE_INIT || bridge.initialize()).then(()=>{
       bindPlatformPause();
       try{ bridge.platform.sendMessage("game_ready"); }catch(e){}
     }).catch(()=>{});
@@ -1250,7 +1891,8 @@ if(new URLSearchParams(location.search).get("auto")==="1"){
 }
 /* test hooks (QA only, harmless in production) */
 window.__MG = {
-  state:S, CFG,
+  state:S, CFG, I18N, t, setLang,
+  get lang(){ return LANG; },
   start(){ if(!S.started)$("btnStart").click(); },
   debug:{
     giveStars(n){ S.stars+=n; syncHud(); },

@@ -37,31 +37,31 @@
   var html = [
     '<header id="topbar">',
     '  <div id="brand">Pocket Terra</div>',
-    '  <div id="hudTime"><span id="dayIcon"></span><span id="dayTxt">Day 1</span></div>',
-    '  <div id="hudHp"><span id="hpNum">10</span></div>',
+    '  <div id="hudTime"><span id="dayIcon"></span><span id="dayTxt"></span></div>',
+    '  <div id="hudHp" data-i18n-title="aria.eat"><span id="hpNum">10</span></div>',
     '  <div id="hudDepth">0m</div>',
     '  <div id="hudRight">',
-    '    <button id="soundBtn" class="iconbtn" aria-label="Sound"></button>',
-    '    <button id="fsBtn" class="iconbtn" aria-label="Fullscreen" title="Fullscreen"></button>',
-    '    <button id="menuBtn" class="iconbtn" aria-label="Menu"></button>',
+    '    <button id="soundBtn" class="iconbtn" data-i18n-aria="aria.sound"></button>',
+    '    <button id="fsBtn" class="iconbtn" data-i18n-aria="aria.fullscreen" data-i18n-title="aria.fullscreen"></button>',
+    '    <button id="menuBtn" class="iconbtn" data-i18n-aria="aria.menu"></button>',
     '  </div>',
     '</header>',
-    '<div id="questBar"><span id="questTxt">Quest</span><span id="questProg"></span></div>',
+    '<div id="questBar"><span id="questTxt" data-i18n="ui.questDefault"></span><span id="questProg"></span></div>',
     '<main id="stageWrap"><canvas id="game"></canvas><div id="tutorHint" class="tutor hidden"></div></main>',
     '<footer id="bottombar">',
-    '  <div id="slotLabel" class="slotlabel">Dirt</div>',
+    '  <div id="slotLabel" class="slotlabel"></div>',
     '  <div id="hotbar">' + HOTBAR.map(function (b) {
       return '<button class="slot" data-block="' + b + '"><i></i><b></b><em></em></button>';
     }).join("") + '</div>',
     '  <div id="controlRow">',
     '    <div id="movePad">',
-    '      <button id="leftBtn" class="ctl" aria-label="Left">' + ICON.left + '</button>',
-    '      <button id="jumpBtn" class="ctl" aria-label="Jump">' + ICON.up + '</button>',
-    '      <button id="rightBtn" class="ctl" aria-label="Right">' + ICON.right + '</button>',
+    '      <button id="leftBtn" class="ctl" data-i18n-aria="aria.left">' + ICON.left + '</button>',
+    '      <button id="jumpBtn" class="ctl" data-i18n-aria="aria.jump">' + ICON.up + '</button>',
+    '      <button id="rightBtn" class="ctl" data-i18n-aria="aria.right">' + ICON.right + '</button>',
     '    </div>',
     '    <div id="actPad">',
-    '      <button id="swordBtn" class="ctl" aria-label="Swing">' + ICON.sword + '</button>',
-    '      <button id="craftBtn" class="ctl wide" aria-label="Recipes">' + ICON.book + '<span>Recipes</span></button>',
+    '      <button id="swordBtn" class="ctl" data-i18n-aria="aria.swing">' + ICON.sword + '</button>',
+    '      <button id="craftBtn" class="ctl wide" data-i18n-aria="aria.recipes">' + ICON.book + '<span data-i18n="ui.recipes"></span></button>',
     '    </div>',
     '  </div>',
     '</footer>',
@@ -69,37 +69,40 @@
     '<div id="titleScreen" class="overlay">',
     '  <div class="card titlecard">',
     '    <h1>Pocket Terra</h1>',
-    '    <p class="tag">A little island in your pocket.</p>',
+    '    <p class="tag" data-i18n="ui.tagline"></p>',
     '    <p id="titleSave" class="savebadge hidden"></p>',
-    '    <button id="playBtn" class="primary">' + ICON.play + '<span>Play</span></button>',
-    '    <p class="hint" id="titleHint">Dig, build, craft — survive your first night.</p>',
-    '    <p class="controls" id="titleControls">Move: A/D or the arrows · Mine: hold or tap a block · Jump: W / Space</p>',
+    '    <button id="playBtn" class="primary">' + ICON.play + '<span data-i18n="ui.play"></span></button>',
+    '    <p class="hint" id="titleHint" data-i18n="ui.titleHint"></p>',
+    '    <p class="controls" id="titleControls" data-i18n="ui.titleControls"></p>',
     '  </div>',
     '</div>',
 
     '<div id="craftPanel" class="overlay hidden">',
     '  <div class="card widecard">',
-    '    <div class="cardhead"><h2>Recipes</h2><button id="craftClose" class="iconbtn close">' + ICON.close + '</button></div>',
+    '    <div class="cardhead"><h2 id="craftTitle" data-i18n="ui.recipes"></h2><button id="craftClose" class="iconbtn close" data-i18n-aria="aria.close">' + ICON.close + '</button></div>',
     '    <div id="craftList"></div>',
     '  </div>',
     '</div>',
 
     '<div id="menuPanel" class="overlay hidden">',
     '  <div class="card widecard">',
-    '    <div class="cardhead"><h2>Menu</h2><button id="menuClose" class="iconbtn close">' + ICON.close + '</button></div>',
+    '    <div class="cardhead"><h2 id="menuTitle" data-i18n="ui.menu"></h2><button id="menuClose" class="iconbtn close" data-i18n-aria="aria.close">' + ICON.close + '</button></div>',
     '    <div class="menubody">',
-    '      <p id="streakLine" class="streakline">Daily streak ×0</p>',
-    '      <button id="resumeBtn" class="primary">Resume</button>',
-    '      <button id="starterBtn">Starter kit <small>watch ad</small></button>',
-    '      <button id="dailyBtn">Daily island</button>',
-    '      <button id="rerollBtn">Reroll daily task <small>watch ad</small></button>',
-    '      <button id="goalsBtn">Island goals</button>',
-    '      <button id="guideBtn">Field guide</button>',
-    '      <button id="shareBtn">Share card</button>',
-    '      <button id="moreBtn" class="ghost hidden">More games ↗</button>',
-    '      <button id="muteBtn">Sound: on</button>',
-    '      <button id="newWorldBtn">New island (reset progress)</button>',
-    '      <p id="stubNote" class="stubnote hidden">Local build — ad buttons are simulated, no real ads.</p>',
+    '      <p id="streakLine" class="streakline"></p>',
+    '      <button id="resumeBtn" class="primary" data-i18n="ui.resume"></button>',
+    '      <button id="starterBtn"></button>',
+    '      <button id="dailyBtn"></button>',
+    '      <button id="rerollBtn"></button>',
+    '      <button id="goalsBtn"></button>',
+    '      <button id="guideBtn"></button>',
+    '      <button id="shareBtn" data-i18n="ui.shareCard"></button>',
+    '      <button id="moreBtn" class="ghost hidden" data-i18n="ui.moreGames"></button>',
+    '      <div class="langrow"><span id="langLabel" data-i18n="ui.language"></span>' +
+      '<button id="langEn" class="langbtn" data-i18n="ui.langEn"></button>' +
+      '<button id="langZh" class="langbtn" data-i18n="ui.langZh"></button></div>',
+    '      <button id="muteBtn"></button>',
+    '      <button id="newWorldBtn"></button>',
+    '      <p id="stubNote" class="stubnote hidden" data-i18n="ui.stubNote"></p>',
     '    </div>',
     '    <div id="bannerSlot" class="bannerslot"></div>',
     '  </div>',
@@ -107,42 +110,42 @@
 
     '<div id="rewardPanel" class="overlay hidden">',
     '  <div class="card">',
-    '    <h2 id="rewardTitle">Chapter complete</h2>',
+    '    <h2 id="rewardTitle"></h2>',
     '    <p id="rewardBody" class="stats"></p>',
     '    <div class="btnrow">',
-    '      <button id="rewardContinue" class="primary">Continue</button>',
-    '      <button id="doubleBtn" class="secondary">Watch ad · double reward</button>',
+    '      <button id="rewardContinue" class="primary" data-i18n="ui.continue"></button>',
+    '      <button id="doubleBtn" class="secondary"></button>',
     '    </div>',
-    '    <button id="rewardShare" class="linkbtn">Share card</button>',
+    '    <button id="rewardShare" class="linkbtn" data-i18n="ui.shareCard"></button>',
     '  </div>',
     '</div>',
 
     '<div id="deathPanel" class="overlay hidden">',
     '  <div class="card">',
-    '    <h2 id="deathTitle">You fainted</h2>',
+    '    <h2 id="deathTitle" data-i18n="ui.deathTitle"></h2>',
     '    <p id="deathQuip" class="quip"></p>',
     '    <p id="deathStats" class="stats"></p>',
     '    <div class="btnrow">',
-    '      <button id="reviveBtn" class="primary">Revive here <small>watch ad</small></button>',
-    '      <button id="respawnBtn">Respawn at camp</button>',
+    '      <button id="reviveBtn" class="primary"></button>',
+    '      <button id="respawnBtn" data-i18n="ui.respawn"></button>',
     '    </div>',
-    '    <button id="deathShareBtn" class="linkbtn">Share card</button>',
+    '    <button id="deathShareBtn" class="linkbtn" data-i18n="ui.shareCard"></button>',
     '  </div>',
     '</div>',
 
     '<div id="sharePanel" class="overlay hidden">',
     '  <div class="card widecard">',
-    '    <div class="cardhead"><h2>Share card</h2><button id="shareClose" class="iconbtn close">' + ICON.close + '</button></div>',
+    '    <div class="cardhead"><h2 id="shareTitle" data-i18n="ui.shareCard"></h2><button id="shareClose" class="iconbtn close" data-i18n-aria="aria.close">' + ICON.close + '</button></div>',
     '    <canvas id="shareCanvas" width="720" height="900"></canvas>',
     '    <p id="shareText" class="sharetxt"></p>',
-    '    <div class="btnrow"><button id="shareCopy" class="primary">Copy text</button></div>',
+    '    <div class="btnrow"><button id="shareCopy" class="primary" data-i18n="ui.copyText"></button></div>',
     '  </div>',
     '</div>',
 
     '<div id="journalPanel" class="overlay hidden">',
     '  <div class="card widecard">',
-    '    <div class="cardhead"><h2 id="journalTitle">Island goals</h2><button id="journalClose" class="iconbtn close">' + ICON.close + '</button></div>',
-    '    <div class="jtabrow"><button id="jtabGoals" class="jtab on">Goals</button><button id="jtabGuide" class="jtab">Field guide</button></div>',
+    '    <div class="cardhead"><h2 id="journalTitle"></h2><button id="journalClose" class="iconbtn close" data-i18n-aria="aria.close">' + ICON.close + '</button></div>',
+    '    <div class="jtabrow"><button id="jtabGoals" class="jtab on" data-i18n="ui.goalsTab"></button><button id="jtabGuide" class="jtab" data-i18n="ui.guideTab"></button></div>',
     '    <div id="journalBody"></div>',
     '  </div>',
     '</div>',
@@ -219,6 +222,10 @@ button small{opacity:.75;font-weight:400;font-size:11px}
 .cardhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 .cardhead h2{margin:0;font-size:18px}
 .menubody{display:flex;flex-direction:column;gap:8px}
+.langrow{display:flex;gap:6px;align-items:center}
+.langrow span{flex:1 1 auto;font-size:13px;color:#b9cbf0;padding-left:2px}
+.langbtn{flex:0 0 auto;min-width:64px;padding:7px 12px}
+.langbtn.on{background:#2c4a7a;border-color:#5b86c9;color:#fff;font-weight:700}
 .bannerslot{margin-top:10px;min-height:0}
 .adbanner{display:flex;align-items:center;justify-content:center;height:50px;border:1px dashed #4a5f8f;border-radius:8px;color:#9fb2d8;font-size:12px;background:#0f1830}
 #craftList{display:flex;flex-direction:column;gap:6px}
@@ -338,7 +345,7 @@ button small{opacity:.75;font-weight:400;font-size:11px}
     showBanner: function (id) {
       window.__ptAdsLog.push({ type: "stub_banner", id: id, t: Date.now() });
       var slot = document.getElementById("bannerSlot");
-      if (slot) slot.innerHTML = '<div class="adbanner">Banner ad · ' + id + " (local stub)</div>";
+      if (slot) slot.innerHTML = '<div class="adbanner">' + (window.__PT_t ? window.__PT_t("ad.banner", { id: id }) : "") + "</div>";
     },
     hideBanner: function () {
       window.__ptAdsLog.push({ type: "stub_banner_hide", t: Date.now() });
@@ -357,7 +364,7 @@ button small{opacity:.75;font-weight:400;font-size:11px}
 
   /* ------------------------------------------------------------------ CFG */
   var CFG = {
-    version: "pt-v2.1",
+    version: "pt-v2.2",
     world: { w: 320, h: 112, tile: 16, bedrockY: 110 },
     time: { daySec: 300, nightSec: 120 },
     physics: { gravity: 26, move: 5.4, jump: 9.8, reach: 4, waterSlow: 0.7 },
@@ -372,8 +379,8 @@ button small{opacity:.75;font-weight:400;font-size:11px}
       banner: ["menu"]
     },
     saveKeys: ["pt_version", "pt_seed", "pt_edits", "pt_inv", "pt_quests", "pt_daily", "pt_settings", "pt_stats"],
-    shareUrl: "ap00llo.github.io/playloop-daily/games/pocket-terra.html",
-    hubUrl: "https://ap00llo.github.io/playloop-daily/",
+    shareUrl: "https://game.218060.xyz/games/pocket-terra.html",
+    hubUrl: "https://game.218060.xyz/",
     hotbar: ["dirt", "cobble", "planks", "log", "sand", "torch", "door", "ladder", "bench", "furnace"],
     startKit: { wood_axe: 1, wood_sword: 1 }
   };
@@ -398,49 +405,538 @@ button small{opacity:.75;font-weight:400;font-size:11px}
   function todayUTC() { return new Date().toISOString().slice(0, 10); }
   function $(id) { return document.getElementById(id); }
 
+  /* ------------------------------------------------------------ i18n (v2.2)
+     Single dictionary for every player-visible string. Block / item / guide /
+     creature names share one name.* entry so they can never drift apart.
+     Language lives in pt_settings.lang (no new save key); first launch picks
+     zh for zh* browser languages, en otherwise. */
+  var I18N = {
+    en: {
+      "name.grass": "Grass",
+      "name.dirt": "Dirt",
+      "name.stone": "Stone",
+      "name.cobble": "Cobble",
+      "name.log": "Log",
+      "name.leaves": "Leaves",
+      "name.planks": "Planks",
+      "name.sand": "Sand",
+      "name.glass": "Glass",
+      "name.torch": "Torch",
+      "name.ladder": "Ladder",
+      "name.door": "Door",
+      "name.bench": "Workbench",
+      "name.furnace": "Furnace",
+      "name.coal_ore": "Coal Ore",
+      "name.iron_ore": "Iron Ore",
+      "name.crystal_ore": "Crystal Ore",
+      "name.bedrock": "Bedrock",
+      "name.tnt": "TNT",
+      "name.wood_pick": "Wood Pickaxe",
+      "name.wood_axe": "Wood Axe",
+      "name.wood_sword": "Wood Sword",
+      "name.stone_pick": "Stone Pickaxe",
+      "name.stone_axe": "Stone Axe",
+      "name.stone_sword": "Stone Sword",
+      "name.iron_pick": "Iron Pickaxe",
+      "name.iron_axe": "Iron Axe",
+      "name.iron_sword": "Iron Sword",
+      "name.stick": "Stick",
+      "name.coal": "Coal",
+      "name.iron_ingot": "Iron Ingot",
+      "name.crystal": "Crystal",
+      "name.apple": "Apple",
+      "name.raw_meat": "Raw Meat",
+      "name.cooked_meat": "Cooked Meat",
+      "name.snuffler": "Snuffler",
+      "name.gloom": "Gloomb",
+      "quest.1": "Chop 3 logs — hold or tap a trunk",
+      "quest.2": "Place a workbench, then craft a wood pickaxe",
+      "quest.3": "Mine 8 cobble and craft a stone pickaxe",
+      "quest.4": "Build a shelter: 12 blocks, 1 door, 1 torch",
+      "quest.5": "Survive the first night",
+      "quest.6": "Mine coal and smelt an iron ingot",
+      "quest.7": "Mine crystal with an iron pickaxe",
+      "quest.8": "Mine 3 crystal — dawn celebration!",
+      "goal.place50": "Place 50 blocks",
+      "goal.depth30": "Dig 30 m below the surface",
+      "goal.night3": "Survive 3 nights",
+      "goal.iron_kit": "Craft an iron pickaxe",
+      "goal.crystal10": "Mine 10 crystal",
+      "goal.smelt10": "Smelt 10 items",
+      "goal.torch10": "Place 10 torches",
+      "goal.kill10": "Defeat 10 creatures",
+      "goal.depth60": "Dig 60 m below the surface",
+      "goal.place200": "Place 200 blocks",
+      "goal.tnt3": "Set off 3 TNT charges",
+      "goal.guide20": "Discover 20 field guide entries",
+      "daily.mine10": "Mine 10 ore blocks",
+      "daily.place15": "Place 15 blocks",
+      "daily.dig20": "Break 20 blocks",
+      "daily.night1": "Survive 1 night",
+      "use.dirt": "Build and fill blocks",
+      "use.cobble": "Build and fill blocks",
+      "use.planks": "Build and fill blocks",
+      "use.log": "Build and fill blocks",
+      "use.sand": "Falls when nothing is under it",
+      "use.torch": "Lights the dark",
+      "use.door": "Closes off a shelter",
+      "use.ladder": "Climb up and down",
+      "use.bench": "Place it to craft tools and stations",
+      "use.furnace": "Place it to smelt ore and food",
+      "use.tnt": "Tap a placed charge to light its 2 s fuse",
+      "tutor.chop": "Hold or tap a <b>tree trunk</b> to chop it — the ring shows your progress.",
+      "tutor.bench": "Open <b>Recipes</b> and craft a workbench (4 planks).",
+      "tutor.placebench": "Select the <b>Workbench</b> slot and tap the ground to place it.",
+      "tutor.pick": "Stand next to your workbench and craft a <b>wood pickaxe</b>.",
+      "tutor.mine": "Hold or tap <b>stone</b> with your pickaxe to mine cobble.",
+      "tutor.shelter": "Shelter: place 12 blocks, a door and a torch before dark.",
+      "tutor.placefurnace": "Select the <b>Furnace</b> slot, place it, then smelt iron ore in Recipes.",
+      "death.quip1": "The island claims another explorer.",
+      "death.quip2": "Gloomb: 1 — You: 0. Try a torch next time.",
+      "death.quip3": "A brief nap under the stars. You kept everything.",
+      "death.quip4": "The night was louder than your sword.",
+      "death.quip5": "Dirt nap: successful. Items: safe.",
+      "ui.tagline": "A little island in your pocket.",
+      "ui.play": "Play",
+      "ui.continue": "Continue",
+      "ui.titleHint": "Dig, build, craft — survive your first night.",
+      "ui.titleControls": "Move: A/D or the arrows · Mine: hold or tap a block · Jump: W / Space",
+      "ui.recipes": "Recipes",
+      "ui.menu": "Menu",
+      "ui.resume": "Resume",
+      "ui.moreGames": "More games ↗",
+      "ui.stubNote": "Local build — ad buttons are simulated, no real ads.",
+      "ui.shareCard": "Share card",
+      "ui.copyText": "Copy text",
+      "ui.deathTitle": "You fainted",
+      "ui.respawn": "Respawn at camp",
+      "ui.goalsTab": "Goals",
+      "ui.guideTab": "Field guide",
+      "ui.language": "Language",
+      "ui.langEn": "EN",
+      "ui.langZh": "中文",
+      "ui.islandGoalsCount": "Island goals {n}/{total}",
+      "ui.fieldGuideCount": "Field guide {n}/{total}",
+      "ui.questDefault": "Quest",
+      "aria.sound": "Sound",
+      "aria.fullscreen": "Fullscreen",
+      "aria.exitFullscreen": "Exit fullscreen",
+      "aria.menu": "Menu",
+      "aria.left": "Left",
+      "aria.jump": "Jump",
+      "aria.right": "Right",
+      "aria.swing": "Swing",
+      "aria.recipes": "Recipes",
+      "aria.close": "Close",
+      "aria.eat": "Eat food",
+      "hud.dayLine": "Day {n} · {phase}",
+      "hud.phaseDay": "Day",
+      "hud.phaseNight": "Night",
+      "hud.depth": "Depth {n}m",
+      "hud.surface": "Surface",
+      "hud.soundOn": "Sound: on",
+      "hud.soundOff": "Sound: off",
+      "hud.slotCount": "{name} ×{n}",
+      "hud.slotEmpty": "{name} — empty",
+      "hud.slotTitle": "{name} ×{n} — {use}",
+      "hud.slotNoUse": "no use",
+      "quest.bar": "Ch.{n} {text}",
+      "quest.goalBar": "Goal: {text}",
+      "quest.freeBuild": "Free build — all goals complete",
+      "quest.completeToast": "Chapter {n} complete! {reward}",
+      "quest.nextToast": "Next: {quest}",
+      "quest.dawnToast": "You made it to dawn! Free build + daily tasks unlocked.",
+      "menu.streakDone": "Daily streak ×{n} · today done",
+      "menu.streakOpen": "Daily streak ×{n} · today open",
+      "menu.starter": "Starter kit <small>watch ad</small>",
+      "menu.starterClaimed": "Starter kit claimed",
+      "menu.daily": "Daily island",
+      "menu.dailyLocked": "Daily island (locked)",
+      "menu.dailyArm": "Tap again: daily island",
+      "menu.reroll": "Reroll daily: {task} <small>watch ad</small>",
+      "menu.rerollLocked": "Reroll daily task (locked)",
+      "menu.rerolled": "Daily rerolled",
+      "menu.newIsland": "New island (reset progress)",
+      "menu.newIslandArm": "Tap again to confirm",
+      "title.saveBadge": "{chapter} · Day {day} · {placed} blocks placed",
+      "title.chapter": "Chapter {n}",
+      "title.allDone": "all 8 done",
+      "journal.done": "Done",
+      "journal.guideHint": "Mine, place, craft or defeat something — every block and creature you meet is recorded here.",
+      "journal.undiscovered": "undiscovered",
+      "journal.creature": "creature",
+      "journal.blockKind": "block",
+      "craft.actionCraft": "Craft",
+      "craft.actionSmelt": "Smelt",
+      "craft.need": "Need {list}",
+      "craft.needPart": "{n} {name}",
+      "craft.needCount": "{n}× {name}",
+      "craft.outCount": "{name} ×{n}",
+      "craft.stationBench": "Place a workbench nearby",
+      "craft.stationFurnace": "Place a furnace nearby",
+      "craft.stationToast": "{station} to craft this",
+      "craft.notEnough": "Not enough materials: {list}",
+      "craft.crafted": "Crafted {n}× {name}",
+      "craft.smelted": "Smelted {n}× {name}",
+      "reward.title": "Chapter {n} complete",
+      "reward.bodyNext": "{reward} · Next: {quest}",
+      "reward.bodyFree": "{reward} · Free build + daily tasks unlocked!",
+      "reward.double": "Watch ad · double reward ({reward})",
+      "reward.doubled": "Doubled",
+      "reward.adFail": "Ad not completed — no bonus.",
+      "reward.doubledToast": "Reward doubled!",
+      "reward.part": "+{n} {name}",
+      "goal.completeToast": "Goal complete: {goal} ({reward})",
+      "guide.toast": "Field guide: {name} ({n}/{total})",
+      "guide.halfToast": "Field guide {n}/{total} — +{a} torches, +{b} apples",
+      "guide.fullToast": "Field guide complete — +{a} cooked meat, +{b} planks",
+      "daily.completeToast": "Daily task complete: {task} ({reward}) · streak ×{n}",
+      "daily.streak3": "3-day streak — daily bonus: +1 cooked meat",
+      "daily.streak7": "7-day streak — daily bonus: +2 torches",
+      "daily.newDay": "New day, new daily task: {task}",
+      "daily.rerolledToast": "Daily rerolled: {task}",
+      "daily.alreadyRerolled": "Daily already rerolled today.",
+      "daily.lockedToast": "Finish the 8-chapter quest chain to unlock dailies.",
+      "daily.islandToast": "Daily island ({date}) — seed {seed}",
+      "daily.rerollAdFail": "Ad not completed — daily task unchanged.",
+      "toast.tntLit": "TNT lit — {n} seconds!",
+      "toast.boom": "Boom! {n} blocks blown apart",
+      "toast.slot8Tnt": "Slot 8 is now TNT — tap a placed charge to light a 2 s fuse",
+      "toast.nightFalls": "Night falls — Gloomb are waking. Light a torch or shelter up.",
+      "toast.dawnShare": "You survived the night! Tap to share your island",
+      "toast.dusk60": "Dusk in 60 seconds — place torches and a door, then get under a roof.",
+      "toast.dusk30": "Night falls in 30 seconds — get under a roof or light a torch.",
+      "toast.snufflerDrop": "Snuffler dropped raw meat",
+      "toast.gloomDrop": "Gloomb dropped coal",
+      "toast.appleFell": "Apple fell from the leaves",
+      "toast.tooFar": "Too far — move closer (reach 4)",
+      "toast.noItem": "No {name} left in your pack",
+      "toast.ate": "Ate {name} (+{n} hp)",
+      "toast.noFood": "No food in your pack — Snufflers drop meat, trees drop apples.",
+      "toast.starterKit": "Starter kit: +{a} torches, +{b} apples, +{c} cooked meat",
+      "toast.starterAdFail": "Ad not completed — no kit.",
+      "toast.freshIsland": "A fresh island rises from the sea. Seed {seed}",
+      "death.stats": "Day {day} · deepest {depth} m · {placed} blocks placed",
+      "death.revive": "Revive here <small>watch ad</small>",
+      "death.revived": "Revived this night",
+      "death.reviveNightBtn": "Revive works at night",
+      "death.reviveNightOnly": "Revive works at night only — respawn at camp instead.",
+      "death.alreadyRevived": "Already revived this night.",
+      "death.adFail": "Ad not completed — no revive.",
+      "death.revivedToast": "Revived on the spot — once per night.",
+      "death.respawnToast": "Back at camp — items kept.",
+      "need.bedrock": "Bedrock can't be broken",
+      "need.pick": "Need a {tier} Pickaxe",
+      "need.axe": "Need an Axe",
+      "tier.wood": "Wood",
+      "tier.stone": "Stone",
+      "tier.iron": "Iron",
+      "share.text": "Pocket Terra — Day {day}, deepest {depth} m, {placed} blocks placed. Try my island: {url}",
+      "share.canvasDay": "Day {day} · deepest {depth} m",
+      "share.canvasPlaced": "{placed} blocks placed · {nights} nights survived",
+      "share.canvasSeed": "My island seed: {seed}",
+      "share.copied": "Share text copied",
+      "share.copyFail": "Copy failed — long-press the text",
+      "fs.unavailable": "Fullscreen is not available here — the game already fills the window",
+      "fs.blocked": "Fullscreen was blocked here — the game already fills the window",
+      "ad.banner": "Banner ad · {id} (local stub)"
+    },
+    zh: {
+      "name.grass": "草方块",
+      "name.dirt": "泥土",
+      "name.stone": "石头",
+      "name.cobble": "圆石",
+      "name.log": "原木",
+      "name.leaves": "树叶",
+      "name.planks": "木板",
+      "name.sand": "沙子",
+      "name.glass": "玻璃",
+      "name.torch": "火把",
+      "name.ladder": "梯子",
+      "name.door": "门",
+      "name.bench": "工作台",
+      "name.furnace": "熔炉",
+      "name.coal_ore": "煤矿石",
+      "name.iron_ore": "铁矿石",
+      "name.crystal_ore": "水晶矿石",
+      "name.bedrock": "基岩",
+      "name.tnt": "TNT",
+      "name.wood_pick": "木镐",
+      "name.wood_axe": "木斧",
+      "name.wood_sword": "木剑",
+      "name.stone_pick": "石镐",
+      "name.stone_axe": "石斧",
+      "name.stone_sword": "石剑",
+      "name.iron_pick": "铁镐",
+      "name.iron_axe": "铁斧",
+      "name.iron_sword": "铁剑",
+      "name.stick": "木棍",
+      "name.coal": "煤炭",
+      "name.iron_ingot": "铁锭",
+      "name.crystal": "水晶",
+      "name.apple": "苹果",
+      "name.raw_meat": "生肉",
+      "name.cooked_meat": "熟肉",
+      "name.snuffler": "嗅探兽",
+      "name.gloom": "幽暗怪",
+      "quest.1": "砍3根原木——按住或点一下树干",
+      "quest.2": "放置工作台，再制作木镐",
+      "quest.3": "挖8个圆石，制作石镐",
+      "quest.4": "建庇护所：12个方块、1扇门、1支火把",
+      "quest.5": "熬过第一夜",
+      "quest.6": "挖煤炭，熔炼一块铁锭",
+      "quest.7": "用铁镐挖水晶",
+      "quest.8": "挖3块水晶——黎明庆典！",
+      "goal.place50": "放置50个方块",
+      "goal.depth30": "挖到地表下30米",
+      "goal.night3": "熬过3个夜晚",
+      "goal.iron_kit": "制作铁镐",
+      "goal.crystal10": "挖10块水晶",
+      "goal.smelt10": "熔炼10件物品",
+      "goal.torch10": "放置10支火把",
+      "goal.kill10": "击败10只生物",
+      "goal.depth60": "挖到地表下60米",
+      "goal.place200": "放置200个方块",
+      "goal.tnt3": "引爆3个TNT",
+      "goal.guide20": "发现20条图鉴",
+      "daily.mine10": "挖10个矿石方块",
+      "daily.place15": "放置15个方块",
+      "daily.dig20": "敲碎20个方块",
+      "daily.night1": "熬过1个夜晚",
+      "use.dirt": "建房填坑",
+      "use.cobble": "建房填坑",
+      "use.planks": "建房填坑",
+      "use.log": "建房填坑",
+      "use.sand": "下面没支撑就会掉落",
+      "use.torch": "照亮黑暗",
+      "use.door": "封住庇护所入口",
+      "use.ladder": "上下攀爬",
+      "use.bench": "放下后制作工具和设施",
+      "use.furnace": "放下后熔炼矿石和食物",
+      "use.tnt": "点一下已放置的TNT，点燃2秒引线",
+      "tutor.chop": "按住或点一下<b>树干</b>就能砍——圆环是进度。",
+      "tutor.bench": "打开<b>配方</b>，制作工作台（4块木板）。",
+      "tutor.placebench": "选中<b>工作台</b>格子，点地面放下。",
+      "tutor.pick": "站在工作台旁，制作<b>木镐</b>。",
+      "tutor.mine": "用镐按住或点一下<b>石头</b>，挖圆石。",
+      "tutor.shelter": "庇护所：天黑前放12个方块、1扇门、1支火把。",
+      "tutor.placefurnace": "选中<b>熔炉</b>格子放下，再去配方里熔炼铁矿石。",
+      "death.quip1": "小岛又留住了一位探险家。",
+      "death.quip2": "幽暗怪 1 — 你 0。下次带支火把。",
+      "death.quip3": "在星空下小睡一会儿。东西都还在。",
+      "death.quip4": "今晚的动静比你的剑还大。",
+      "death.quip5": "泥土午睡：成功。物品：安全。",
+      "ui.tagline": "口袋里的小岛。",
+      "ui.play": "开始",
+      "ui.continue": "继续",
+      "ui.titleHint": "挖掘、建造、制作——熬过第一夜。",
+      "ui.titleControls": "移动：A/D或方向键 · 挖掘：按住或点方块 · 跳：W/空格",
+      "ui.recipes": "配方",
+      "ui.menu": "菜单",
+      "ui.resume": "继续",
+      "ui.moreGames": "更多游戏 ↗",
+      "ui.stubNote": "本地版——广告按钮是模拟的，没有真广告。",
+      "ui.shareCard": "分享卡",
+      "ui.copyText": "复制文字",
+      "ui.deathTitle": "你晕倒了",
+      "ui.respawn": "在营地重生",
+      "ui.goalsTab": "目标",
+      "ui.guideTab": "图鉴",
+      "ui.language": "语言",
+      "ui.langEn": "EN",
+      "ui.langZh": "中文",
+      "ui.islandGoalsCount": "小岛目标 {n}/{total}",
+      "ui.fieldGuideCount": "图鉴 {n}/{total}",
+      "ui.questDefault": "任务",
+      "aria.sound": "音效",
+      "aria.fullscreen": "全屏",
+      "aria.exitFullscreen": "退出全屏",
+      "aria.menu": "菜单",
+      "aria.left": "左移",
+      "aria.jump": "跳",
+      "aria.right": "右移",
+      "aria.swing": "挥剑",
+      "aria.recipes": "配方",
+      "aria.close": "关闭",
+      "aria.eat": "吃食物",
+      "hud.dayLine": "第{n}天 · {phase}",
+      "hud.phaseDay": "白天",
+      "hud.phaseNight": "夜晚",
+      "hud.depth": "深度 {n}米",
+      "hud.surface": "地表",
+      "hud.soundOn": "音效：开",
+      "hud.soundOff": "音效：关",
+      "hud.slotCount": "{name} ×{n}",
+      "hud.slotEmpty": "{name} — 没有了",
+      "hud.slotTitle": "{name} ×{n} — {use}",
+      "hud.slotNoUse": "没什么用",
+      "quest.bar": "第{n}章 {text}",
+      "quest.goalBar": "目标：{text}",
+      "quest.freeBuild": "自由建造——目标全完成",
+      "quest.completeToast": "第{n}章完成！{reward}",
+      "quest.nextToast": "下一章：{quest}",
+      "quest.dawnToast": "撑到黎明了！自由建造和每日任务解锁。",
+      "menu.streakDone": "每日连胜 ×{n} · 今天已完成",
+      "menu.streakOpen": "每日连胜 ×{n} · 今天待完成",
+      "menu.starter": "新手礼包 <small>看广告</small>",
+      "menu.starterClaimed": "新手礼包已领",
+      "menu.daily": "每日小岛",
+      "menu.dailyLocked": "每日小岛（未解锁）",
+      "menu.dailyArm": "再点一次：每日小岛",
+      "menu.reroll": "换每日任务：{task} <small>看广告</small>",
+      "menu.rerollLocked": "换每日任务（未解锁）",
+      "menu.rerolled": "今天已换过",
+      "menu.newIsland": "新小岛（重置进度）",
+      "menu.newIslandArm": "再点一次确认",
+      "title.saveBadge": "{chapter} · 第{day}天 · 已放{placed}个方块",
+      "title.chapter": "第{n}章",
+      "title.allDone": "8章全完成",
+      "journal.done": "完成",
+      "journal.guideHint": "挖、放、做或打败点什么——遇到的方块和生物都会记在这里。",
+      "journal.undiscovered": "未发现",
+      "journal.creature": "生物",
+      "journal.blockKind": "方块",
+      "craft.actionCraft": "制作",
+      "craft.actionSmelt": "熔炼",
+      "craft.need": "还差 {list}",
+      "craft.needPart": "{n} {name}",
+      "craft.needCount": "{n}× {name}",
+      "craft.outCount": "{name} ×{n}",
+      "craft.stationBench": "在附近放置工作台",
+      "craft.stationFurnace": "在附近放置熔炉",
+      "craft.stationToast": "{station}，才能制作",
+      "craft.notEnough": "材料不够：{list}",
+      "craft.crafted": "制作了 {n}× {name}",
+      "craft.smelted": "熔炼了 {n}× {name}",
+      "reward.title": "第{n}章完成",
+      "reward.bodyNext": "{reward} · 下一章：{quest}",
+      "reward.bodyFree": "{reward} · 自由建造和每日任务解锁！",
+      "reward.double": "看广告 · 双倍奖励（{reward}）",
+      "reward.doubled": "已双倍",
+      "reward.adFail": "广告没看完——没有奖励。",
+      "reward.doubledToast": "奖励已双倍！",
+      "reward.part": "+{n} {name}",
+      "goal.completeToast": "目标完成：{goal}（{reward}）",
+      "guide.toast": "图鉴：{name}（{n}/{total}）",
+      "guide.halfToast": "图鉴 {n}/{total} — +{a}火把，+{b}苹果",
+      "guide.fullToast": "图鉴全收集 — +{a}熟肉，+{b}木板",
+      "daily.completeToast": "每日任务完成：{task}（{reward}）· 连胜 ×{n}",
+      "daily.streak3": "连胜3天——每日奖励：+1熟肉",
+      "daily.streak7": "连胜7天——每日奖励：+2火把",
+      "daily.newDay": "新的一天，新每日任务：{task}",
+      "daily.rerolledToast": "每日任务已换：{task}",
+      "daily.alreadyRerolled": "今天已经换过每日任务了。",
+      "daily.lockedToast": "完成8章任务链，解锁每日任务。",
+      "daily.islandToast": "每日小岛（{date}）— 种子 {seed}",
+      "daily.rerollAdFail": "广告没看完——每日任务不变。",
+      "toast.tntLit": "TNT已点燃——{n}秒！",
+      "toast.boom": "轰！炸开{n}个方块",
+      "toast.slot8Tnt": "第8格现在是TNT——点一下已放置的TNT，点燃2秒引线",
+      "toast.nightFalls": "夜幕降临——幽暗怪醒了。点火把或躲进庇护所。",
+      "toast.dawnShare": "熬过这一夜了！点一下分享你的小岛",
+      "toast.dusk60": "60秒后黄昏——放火把和门，躲到屋顶下。",
+      "toast.dusk30": "30秒后入夜——躲到屋顶下或点支火把。",
+      "toast.snufflerDrop": "嗅探兽掉落了生肉",
+      "toast.gloomDrop": "幽暗怪掉落了煤炭",
+      "toast.appleFell": "树叶里掉下一个苹果",
+      "toast.tooFar": "太远了——走近点（距离4）",
+      "toast.noItem": "背包里没有{name}了",
+      "toast.ate": "吃了{name}（+{n}生命）",
+      "toast.noFood": "背包里没食物——嗅探兽掉肉，树掉苹果。",
+      "toast.starterKit": "新手礼包：+{a}火把，+{b}苹果，+{c}熟肉",
+      "toast.starterAdFail": "广告没看完——没有礼包。",
+      "toast.freshIsland": "一座新小岛从海里升起。种子 {seed}",
+      "death.stats": "第{day}天 · 最深{depth}米 · 已放{placed}个方块",
+      "death.revive": "原地复活 <small>看广告</small>",
+      "death.revived": "今晚已复活过",
+      "death.reviveNightBtn": "复活只在夜里可用",
+      "death.reviveNightOnly": "复活只在夜里可用——先在营地重生吧。",
+      "death.alreadyRevived": "今晚已经复活过了。",
+      "death.adFail": "广告没看完——没能复活。",
+      "death.revivedToast": "原地复活——每晚一次。",
+      "death.respawnToast": "回到营地——物品都还在。",
+      "need.bedrock": "基岩敲不碎",
+      "need.pick": "需要{tier}镐",
+      "need.axe": "需要斧头",
+      "tier.wood": "木",
+      "tier.stone": "石",
+      "tier.iron": "铁",
+      "share.text": "Pocket Terra — 第{day}天，最深{depth}米，已放{placed}个方块。来试试我的小岛：{url}",
+      "share.canvasDay": "第{day}天 · 最深{depth}米",
+      "share.canvasPlaced": "已放{placed}个方块 · 熬过{nights}夜",
+      "share.canvasSeed": "我的小岛种子：{seed}",
+      "share.copied": "分享文字已复制",
+      "share.copyFail": "复制失败——长按文字复制",
+      "fs.unavailable": "这里不能全屏——游戏已经铺满窗口了",
+      "fs.blocked": "全屏被拦下了——游戏已经铺满窗口了",
+      "ad.banner": "横幅广告 · {id}（本地模拟）"
+    }
+  };
+  function detectLang() {
+    var l = (typeof navigator !== "undefined" && navigator.language) || "";
+    return /^zh/i.test(l) ? "zh" : "en";
+  }
+  var LANG = detectLang();
+  function t(key, params) {
+    var s = (I18N[LANG] && I18N[LANG][key]) || I18N.en[key] || key;
+    if (params) for (var k in params) s = s.split("{" + k + "}").join(String(params[k]));
+    return s;
+  }
+  window.__PT_I18N = I18N;
+  window.__PT_t = t;
+  function itemName(key) { return t("name." + key); }
+  function questText(q) { return t("quest." + q.n); }
+  function goalText(g) { return t("goal." + g.id); }
+  function dailyText(d) { return t("daily." + d.id); }
+  function rewardParts(reward) {
+    var out = [];
+    for (var k in reward) out.push(t("reward.part", { n: reward[k], name: itemName(k) }));
+    return out;
+  }
+
   /* ------------------------------------------------------------ definitions */
   var B = { AIR: 0, GRASS: 1, DIRT: 2, STONE: 3, COBBLE: 4, LOG: 5, LEAVES: 6, PLANKS: 7, SAND: 8, GLASS: 9, TORCH: 10, LADDER: 11, DOOR: 12, BENCH: 13, FURNACE: 14, COAL_ORE: 15, IRON_ORE: 16, CRYSTAL_ORE: 17, BEDROCK: 18, TNT: 19 };
   var BLOCK = {
-    1: { key: "grass", name: "Grass", solid: true, hard: 0.55, tool: null, tier: 0, drop: "dirt", color: "#5aa64b", top: "#6cc257" },
-    2: { key: "dirt", name: "Dirt", solid: true, hard: 0.5, tool: null, tier: 0, drop: "dirt", color: "#8a5f41" },
-    3: { key: "stone", name: "Stone", solid: true, hard: 1.3, tool: "pick", tier: 1, drop: "cobble", color: "#8a94a3" },
-    4: { key: "cobble", name: "Cobble", solid: true, hard: 1.3, tool: "pick", tier: 1, drop: "cobble", color: "#77828f" },
-    5: { key: "log", name: "Log", solid: true, hard: 0.9, tool: "axe", tier: 1, drop: "log", color: "#8a5f36" },
-    6: { key: "leaves", name: "Leaves", solid: true, hard: 0.2, tool: null, tier: 0, drop: null, color: "#3f9247" },
-    7: { key: "planks", name: "Planks", solid: true, hard: 0.55, tool: null, tier: 0, drop: "planks", color: "#d2a45f" },
-    8: { key: "sand", name: "Sand", solid: true, hard: 0.45, tool: null, tier: 0, drop: "sand", color: "#e3cd88" },
-    9: { key: "glass", name: "Glass", solid: true, hard: 0.35, tool: null, tier: 0, drop: "glass", color: "#cfeef7" },
-    10: { key: "torch", name: "Torch", solid: false, hard: 0.05, tool: null, tier: 0, drop: "torch", color: "#ffb347" },
-    11: { key: "ladder", name: "Ladder", solid: false, hard: 0.35, tool: null, tier: 0, drop: "ladder", color: "#b07a3a" },
-    12: { key: "door", name: "Door", solid: false, hard: 0.5, tool: null, tier: 0, drop: "door", color: "#9c6b3f" },
-    13: { key: "bench", name: "Workbench", solid: true, hard: 0.75, tool: null, tier: 0, drop: "bench", color: "#a06a35" },
-    14: { key: "furnace", name: "Furnace", solid: true, hard: 1.5, tool: "pick", tier: 1, drop: "furnace", color: "#5f6673" },
-    15: { key: "coal_ore", name: "Coal Ore", solid: true, hard: 1.6, tool: "pick", tier: 1, drop: "coal", color: "#4d5563" },
-    16: { key: "iron_ore", name: "Iron Ore", solid: true, hard: 2.0, tool: "pick", tier: 2, drop: "iron_ore", color: "#8b7f78" },
-    17: { key: "crystal_ore", name: "Crystal Ore", solid: true, hard: 2.4, tool: "pick", tier: 3, drop: "crystal", color: "#7a6fb8" },
-    18: { key: "bedrock", name: "Bedrock", solid: true, hard: -1, tool: null, tier: 0, drop: null, color: "#2e3440" },
-    19: { key: "tnt", name: "TNT", solid: true, hard: 0.6, tool: null, tier: 0, drop: "tnt", color: "#b3312c" }
+    1: { key: "grass", solid: true, hard: 0.55, tool: null, tier: 0, drop: "dirt", color: "#5aa64b", top: "#6cc257" },
+    2: { key: "dirt", solid: true, hard: 0.5, tool: null, tier: 0, drop: "dirt", color: "#8a5f41" },
+    3: { key: "stone", solid: true, hard: 1.3, tool: "pick", tier: 1, drop: "cobble", color: "#8a94a3" },
+    4: { key: "cobble", solid: true, hard: 1.3, tool: "pick", tier: 1, drop: "cobble", color: "#77828f" },
+    5: { key: "log", solid: true, hard: 0.9, tool: "axe", tier: 1, drop: "log", color: "#8a5f36" },
+    6: { key: "leaves", solid: true, hard: 0.2, tool: null, tier: 0, drop: null, color: "#3f9247" },
+    7: { key: "planks", solid: true, hard: 0.55, tool: null, tier: 0, drop: "planks", color: "#d2a45f" },
+    8: { key: "sand", solid: true, hard: 0.45, tool: null, tier: 0, drop: "sand", color: "#e3cd88" },
+    9: { key: "glass", solid: true, hard: 0.35, tool: null, tier: 0, drop: "glass", color: "#cfeef7" },
+    10: { key: "torch", solid: false, hard: 0.05, tool: null, tier: 0, drop: "torch", color: "#ffb347" },
+    11: { key: "ladder", solid: false, hard: 0.35, tool: null, tier: 0, drop: "ladder", color: "#b07a3a" },
+    12: { key: "door", solid: false, hard: 0.5, tool: null, tier: 0, drop: "door", color: "#9c6b3f" },
+    13: { key: "bench", solid: true, hard: 0.75, tool: null, tier: 0, drop: "bench", color: "#a06a35" },
+    14: { key: "furnace", solid: true, hard: 1.5, tool: "pick", tier: 1, drop: "furnace", color: "#5f6673" },
+    15: { key: "coal_ore", solid: true, hard: 1.6, tool: "pick", tier: 1, drop: "coal", color: "#4d5563" },
+    16: { key: "iron_ore", solid: true, hard: 2.0, tool: "pick", tier: 2, drop: "iron_ore", color: "#8b7f78" },
+    17: { key: "crystal_ore", solid: true, hard: 2.4, tool: "pick", tier: 3, drop: "crystal", color: "#7a6fb8" },
+    18: { key: "bedrock", solid: true, hard: -1, tool: null, tier: 0, drop: null, color: "#2e3440" },
+    19: { key: "tnt", solid: true, hard: 0.6, tool: null, tier: 0, drop: "tnt", color: "#b3312c" }
   };
   var KEY2ID = {};
   for (var bi in BLOCK) KEY2ID[BLOCK[bi].key] = +bi;
 
   var ITEM = {
-    wood_pick: { name: "Wood Pickaxe", kind: "pick", tier: 1 },
-    wood_axe: { name: "Wood Axe", kind: "axe", tier: 1 },
-    wood_sword: { name: "Wood Sword", kind: "sword", tier: 1 },
-    stone_pick: { name: "Stone Pickaxe", kind: "pick", tier: 2 },
-    stone_axe: { name: "Stone Axe", kind: "axe", tier: 2 },
-    stone_sword: { name: "Stone Sword", kind: "sword", tier: 2 },
-    iron_pick: { name: "Iron Pickaxe", kind: "pick", tier: 3 },
-    iron_axe: { name: "Iron Axe", kind: "axe", tier: 3 },
-    iron_sword: { name: "Iron Sword", kind: "sword", tier: 3 },
-    stick: { name: "Stick" }, coal: { name: "Coal" }, iron_ingot: { name: "Iron Ingot" }, crystal: { name: "Crystal" },
-    apple: { name: "Apple", food: 3 }, raw_meat: { name: "Raw Meat", food: 2 }, cooked_meat: { name: "Cooked Meat", food: 5 },
-    dirt: { name: "Dirt", block: B.DIRT }, stone: { name: "Stone", block: B.STONE }, cobble: { name: "Cobble", block: B.COBBLE },
-    log: { name: "Log", block: B.LOG }, planks: { name: "Planks", block: B.PLANKS }, sand: { name: "Sand", block: B.SAND },
-    glass: { name: "Glass", block: B.GLASS }, torch: { name: "Torch", block: B.TORCH }, ladder: { name: "Ladder", block: B.LADDER },
-    door: { name: "Door", block: B.DOOR }, bench: { name: "Workbench", block: B.BENCH }, furnace: { name: "Furnace", block: B.FURNACE },
-    iron_ore: { name: "Iron Ore" }, leaves: { name: "Leaves", block: B.LEAVES }, tnt: { name: "TNT", block: B.TNT }
+    wood_pick: { kind: "pick", tier: 1 },
+    wood_axe: { kind: "axe", tier: 1 },
+    wood_sword: { kind: "sword", tier: 1 },
+    stone_pick: { kind: "pick", tier: 2 },
+    stone_axe: { kind: "axe", tier: 2 },
+    stone_sword: { kind: "sword", tier: 2 },
+    iron_pick: { kind: "pick", tier: 3 },
+    iron_axe: { kind: "axe", tier: 3 },
+    iron_sword: { kind: "sword", tier: 3 },
+    stick: {}, coal: {}, iron_ingot: {}, crystal: {},
+    apple: { food: 3 }, raw_meat: { food: 2 }, cooked_meat: { food: 5 },
+    dirt: { block: B.DIRT }, stone: { block: B.STONE }, cobble: { block: B.COBBLE },
+    log: { block: B.LOG }, planks: { block: B.PLANKS }, sand: { block: B.SAND },
+    glass: { block: B.GLASS }, torch: { block: B.TORCH }, ladder: { block: B.LADDER },
+    door: { block: B.DOOR }, bench: { block: B.BENCH }, furnace: { block: B.FURNACE },
+    iron_ore: {}, leaves: { block: B.LEAVES }, tnt: { block: B.TNT }
   };
 
   var RECIPES = [
@@ -469,63 +965,63 @@ button small{opacity:.75;font-weight:400;font-size:11px}
   ];
 
   var QUESTS = [
-    { n: 1, text: "Chop 3 logs — hold or tap a trunk", prog: function (s) { return [Math.min(s.logs, 3), 3]; }, check: function (s) { return s.logs >= 3; }, reward: { planks: 4 } },
-    { n: 2, text: "Place a workbench, then craft a wood pickaxe", prog: function (s) { return [(s.crafted.bench ? 1 : 0) + (s.crafted.wood_pick ? 1 : 0), 2]; }, check: function (s) { return (s.crafted.bench || 0) >= 1 && (s.crafted.wood_pick || 0) >= 1; }, reward: { torch: 2 } },
-    { n: 3, text: "Mine 8 cobble and craft a stone pickaxe", prog: function (s) { return [Math.min(s.cobble, 8), 8]; }, check: function (s) { return s.cobble >= 8 && (s.crafted.stone_pick || 0) >= 1; }, reward: { planks: 6 } },
-    { n: 4, text: "Build a shelter: 12 blocks, 1 door, 1 torch", prog: function (s) { return [Math.min(s.placed, 12), 12]; }, check: function (s) { return s.placed >= 12 && s.placedDoor >= 1 && s.placedTorch >= 1; }, reward: { apple: 2 } },
-    { n: 5, text: "Survive the first night", prog: function (s) { return [Math.min(s.survivedNights, 1), 1]; }, check: function (s) { return s.survivedNights >= 1; }, reward: { cooked_meat: 1 } },
-    { n: 6, text: "Mine coal and smelt an iron ingot", prog: function (s) { return [(s.coal >= 1 ? 1 : 0) + (s.crafted.furnace ? 1 : 0) + (s.crafted.iron_ingot ? 1 : 0), 3]; }, check: function (s) { return s.coal >= 1 && (s.crafted.furnace || 0) >= 1 && (s.crafted.iron_ingot || 0) >= 1; }, reward: { torch: 4 } },
-    { n: 7, text: "Mine crystal with an iron pickaxe", prog: function (s) { return [Math.min(s.crystal, 1), 1]; }, check: function (s) { return s.crystal >= 1; }, reward: { planks: 8 } },
-    { n: 8, text: "Mine 3 crystal — dawn celebration!", prog: function (s) { return [Math.min(s.crystal, 3), 3]; }, check: function (s) { return s.crystal >= 3; }, reward: { apple: 3 } }
+    { n: 1, prog: function (s) { return [Math.min(s.logs, 3), 3]; }, check: function (s) { return s.logs >= 3; }, reward: { planks: 4 } },
+    { n: 2, prog: function (s) { return [(s.crafted.bench ? 1 : 0) + (s.crafted.wood_pick ? 1 : 0), 2]; }, check: function (s) { return (s.crafted.bench || 0) >= 1 && (s.crafted.wood_pick || 0) >= 1; }, reward: { torch: 2 } },
+    { n: 3, prog: function (s) { return [Math.min(s.cobble, 8), 8]; }, check: function (s) { return s.cobble >= 8 && (s.crafted.stone_pick || 0) >= 1; }, reward: { planks: 6 } },
+    { n: 4, prog: function (s) { return [Math.min(s.placed, 12), 12]; }, check: function (s) { return s.placed >= 12 && s.placedDoor >= 1 && s.placedTorch >= 1; }, reward: { apple: 2 } },
+    { n: 5, prog: function (s) { return [Math.min(s.survivedNights, 1), 1]; }, check: function (s) { return s.survivedNights >= 1; }, reward: { cooked_meat: 1 } },
+    { n: 6, prog: function (s) { return [(s.coal >= 1 ? 1 : 0) + (s.crafted.furnace ? 1 : 0) + (s.crafted.iron_ingot ? 1 : 0), 3]; }, check: function (s) { return s.coal >= 1 && (s.crafted.furnace || 0) >= 1 && (s.crafted.iron_ingot || 0) >= 1; }, reward: { torch: 4 } },
+    { n: 7, prog: function (s) { return [Math.min(s.crystal, 1), 1]; }, check: function (s) { return s.crystal >= 1; }, reward: { planks: 8 } },
+    { n: 8, prog: function (s) { return [Math.min(s.crystal, 3), 3]; }, check: function (s) { return s.crystal >= 3; }, reward: { apple: 3 } }
   ];
 
 
   /* V2: island goals — 12 long-term milestones, auto-completed from stats, free rewards. */
   var GOALS = [
-    { id: "place50", text: "Place 50 blocks", prog: function (s) { return [Math.min(s.blocksPlacedTotal, 50), 50]; }, check: function (s) { return s.blocksPlacedTotal >= 50; }, reward: { planks: 6 } },
-    { id: "depth30", text: "Dig 30 m below the surface", prog: function (s) { return [Math.min(s.maxDepth, 30), 30]; }, check: function (s) { return s.maxDepth >= 30; }, reward: { torch: 3 } },
-    { id: "night3", text: "Survive 3 nights", prog: function (s) { return [Math.min(s.survivedNights, 3), 3]; }, check: function (s) { return s.survivedNights >= 3; }, reward: { cooked_meat: 1 } },
-    { id: "iron_kit", text: "Craft an iron pickaxe", prog: function (s) { return [(s.crafted && s.crafted.iron_pick ? 1 : 0), 1]; }, check: function (s) { return (s.crafted && s.crafted.iron_pick) >= 1; }, reward: { glass: 4 } },
-    { id: "crystal10", text: "Mine 10 crystal", prog: function (s) { return [Math.min(s.crystal, 10), 10]; }, check: function (s) { return s.crystal >= 10; }, reward: { planks: 10 } },
-    { id: "smelt10", text: "Smelt 10 items", prog: function (s) { return [Math.min(s.smeltedTotal, 10), 10]; }, check: function (s) { return s.smeltedTotal >= 10; }, reward: { torch: 4 } },
-    { id: "torch10", text: "Place 10 torches", prog: function (s) { return [Math.min(s.placedTorch, 10), 10]; }, check: function (s) { return s.placedTorch >= 10; }, reward: { apple: 2 } },
-    { id: "kill10", text: "Defeat 10 creatures", prog: function (s) { return [Math.min(s.kills, 10), 10]; }, check: function (s) { return s.kills >= 10; }, reward: { cooked_meat: 2 } },
-    { id: "depth60", text: "Dig 60 m below the surface", prog: function (s) { return [Math.min(s.maxDepth, 60), 60]; }, check: function (s) { return s.maxDepth >= 60; }, reward: { glass: 6 } },
-    { id: "place200", text: "Place 200 blocks", prog: function (s) { return [Math.min(s.blocksPlacedTotal, 200), 200]; }, check: function (s) { return s.blocksPlacedTotal >= 200; }, reward: { planks: 12 } },
-    { id: "tnt3", text: "Set off 3 TNT charges", prog: function (s) { return [Math.min(s.tntBlasted, 3), 3]; }, check: function (s) { return s.tntBlasted >= 3; }, reward: { coal: 3 } },
-    { id: "guide20", text: "Discover 20 field guide entries", prog: function () { return [Math.min(guideCount(), 20), 20]; }, check: function () { return guideCount() >= 20; }, reward: { apple: 3 } }
+    { id: "place50", prog: function (s) { return [Math.min(s.blocksPlacedTotal, 50), 50]; }, check: function (s) { return s.blocksPlacedTotal >= 50; }, reward: { planks: 6 } },
+    { id: "depth30", prog: function (s) { return [Math.min(s.maxDepth, 30), 30]; }, check: function (s) { return s.maxDepth >= 30; }, reward: { torch: 3 } },
+    { id: "night3", prog: function (s) { return [Math.min(s.survivedNights, 3), 3]; }, check: function (s) { return s.survivedNights >= 3; }, reward: { cooked_meat: 1 } },
+    { id: "iron_kit", prog: function (s) { return [(s.crafted && s.crafted.iron_pick ? 1 : 0), 1]; }, check: function (s) { return (s.crafted && s.crafted.iron_pick) >= 1; }, reward: { glass: 4 } },
+    { id: "crystal10", prog: function (s) { return [Math.min(s.crystal, 10), 10]; }, check: function (s) { return s.crystal >= 10; }, reward: { planks: 10 } },
+    { id: "smelt10", prog: function (s) { return [Math.min(s.smeltedTotal, 10), 10]; }, check: function (s) { return s.smeltedTotal >= 10; }, reward: { torch: 4 } },
+    { id: "torch10", prog: function (s) { return [Math.min(s.placedTorch, 10), 10]; }, check: function (s) { return s.placedTorch >= 10; }, reward: { apple: 2 } },
+    { id: "kill10", prog: function (s) { return [Math.min(s.kills, 10), 10]; }, check: function (s) { return s.kills >= 10; }, reward: { cooked_meat: 2 } },
+    { id: "depth60", prog: function (s) { return [Math.min(s.maxDepth, 60), 60]; }, check: function (s) { return s.maxDepth >= 60; }, reward: { glass: 6 } },
+    { id: "place200", prog: function (s) { return [Math.min(s.blocksPlacedTotal, 200), 200]; }, check: function (s) { return s.blocksPlacedTotal >= 200; }, reward: { planks: 12 } },
+    { id: "tnt3", prog: function (s) { return [Math.min(s.tntBlasted, 3), 3]; }, check: function (s) { return s.tntBlasted >= 3; }, reward: { coal: 3 } },
+    { id: "guide20", prog: function () { return [Math.min(guideCount(), 20), 20]; }, check: function () { return guideCount() >= 20; }, reward: { apple: 3 } }
   ];
 
   /* V2: field guide — 19 blocks + 2 creatures; discovered by mining, placing, crafting or defeating. */
   var GUIDE = [
-    { kind: "block", key: "grass", name: "Grass", color: "#5aa64b" },
-    { kind: "block", key: "dirt", name: "Dirt", color: "#8a5f41" },
-    { kind: "block", key: "stone", name: "Stone", color: "#8a94a3" },
-    { kind: "block", key: "cobble", name: "Cobble", color: "#77828f" },
-    { kind: "block", key: "log", name: "Log", color: "#8a5f36" },
-    { kind: "block", key: "leaves", name: "Leaves", color: "#3f9247" },
-    { kind: "block", key: "planks", name: "Planks", color: "#d2a45f" },
-    { kind: "block", key: "sand", name: "Sand", color: "#e3cd88" },
-    { kind: "block", key: "glass", name: "Glass", color: "#cfeef7" },
-    { kind: "block", key: "torch", name: "Torch", color: "#ffb347" },
-    { kind: "block", key: "ladder", name: "Ladder", color: "#b07a3a" },
-    { kind: "block", key: "door", name: "Door", color: "#9c6b3f" },
-    { kind: "block", key: "bench", name: "Workbench", color: "#a06a35" },
-    { kind: "block", key: "furnace", name: "Furnace", color: "#5f6673" },
-    { kind: "block", key: "coal_ore", name: "Coal Ore", color: "#4d5563" },
-    { kind: "block", key: "iron_ore", name: "Iron Ore", color: "#8b7f78" },
-    { kind: "block", key: "crystal_ore", name: "Crystal Ore", color: "#7a6fb8" },
-    { kind: "block", key: "bedrock", name: "Bedrock", color: "#2e3440" },
-    { kind: "block", key: "tnt", name: "TNT", color: "#b3312c" },
-    { kind: "mob", key: "snuffler", name: "Snuffler", color: "#d99a5b" },
-    { kind: "mob", key: "gloom", name: "Gloomb", color: "#5b4b8a" }
+    { kind: "block", key: "grass", color: "#5aa64b" },
+    { kind: "block", key: "dirt", color: "#8a5f41" },
+    { kind: "block", key: "stone", color: "#8a94a3" },
+    { kind: "block", key: "cobble", color: "#77828f" },
+    { kind: "block", key: "log", color: "#8a5f36" },
+    { kind: "block", key: "leaves", color: "#3f9247" },
+    { kind: "block", key: "planks", color: "#d2a45f" },
+    { kind: "block", key: "sand", color: "#e3cd88" },
+    { kind: "block", key: "glass", color: "#cfeef7" },
+    { kind: "block", key: "torch", color: "#ffb347" },
+    { kind: "block", key: "ladder", color: "#b07a3a" },
+    { kind: "block", key: "door", color: "#9c6b3f" },
+    { kind: "block", key: "bench", color: "#a06a35" },
+    { kind: "block", key: "furnace", color: "#5f6673" },
+    { kind: "block", key: "coal_ore", color: "#4d5563" },
+    { kind: "block", key: "iron_ore", color: "#8b7f78" },
+    { kind: "block", key: "crystal_ore", color: "#7a6fb8" },
+    { kind: "block", key: "bedrock", color: "#2e3440" },
+    { kind: "block", key: "tnt", color: "#b3312c" },
+    { kind: "mob", key: "snuffler", color: "#d99a5b" },
+    { kind: "mob", key: "gloom", color: "#5b4b8a" }
   ];
 
   var DAILY_TASKS = [
-    { id: "mine10", text: "Mine 10 ore blocks", need: 10, field: "oreMined" },
-    { id: "place15", text: "Place 15 blocks", need: 15, field: "placedToday" },
-    { id: "dig20", text: "Break 20 blocks", need: 20, field: "brokenToday" },
-    { id: "night1", text: "Survive 1 night", need: 1, field: "nightsToday" }
+    { id: "mine10", need: 10, field: "oreMined" },
+    { id: "place15", need: 15, field: "placedToday" },
+    { id: "dig20", need: 20, field: "brokenToday" },
+    { id: "night1", need: 1, field: "nightsToday" }
   ];
 
   /* ---------------------------------------------------------------- audio */
@@ -572,7 +1068,7 @@ button small{opacity:.75;font-weight:400;font-size:11px}
     selectedSlot: 0, inv: {}, quests: { chapter: 1, done: [] },
     stats: { logs: 0, cobble: 0, coal: 0, crystal: 0, placed: 0, placedDoor: 0, placedTorch: 0, maxDepth: 0, days: 1, survivedNights: 0, crafted: {}, smelted: {}, kills: 0, eaten: 0, oreMined: 0, placedToday: 0, brokenToday: 0, nightsToday: 0, blocksPlacedTotal: 0 },
     daily: { date: "", id: "", progress: 0, done: false, rerolled: false },
-    settings: { muted: false }, hasSave: false, shareFrom: ""
+    settings: { muted: false, lang: LANG }, hasSave: false, shareFrom: ""
   };
   var adsLog = window.__ptAdsLog = window.__ptAdsLog || [];
   var adapter = window.__PTAdapter;
@@ -586,12 +1082,8 @@ button small{opacity:.75;font-weight:400;font-size:11px}
   var nightSpawnT = 0, daySpawnT = 0;
   var nightWarned = false, dailyCheckT = 0, duskWarned60 = false;
   var lastTipId = null, slot8WasTnt = false;
-  var USE = {
-    dirt: "Build and fill blocks", cobble: "Build and fill blocks", planks: "Build and fill blocks", log: "Build and fill blocks",
-    sand: "Falls when nothing is under it", torch: "Lights the dark", door: "Closes off a shelter", ladder: "Climb up and down",
-    bench: "Place it to craft tools and stations", furnace: "Place it to smelt ore and food",
-    tnt: "Tap a placed charge to light its 2 s fuse"
-  };
+  var USE_KEYS = { dirt: 1, cobble: 1, planks: 1, log: 1, sand: 1, torch: 1, door: 1, ladder: 1, bench: 1, furnace: 1, tnt: 1 };
+  function useText(key) { return USE_KEYS[key] ? t("use." + key) : ""; }
   var lastPhase = "day";
 
   /* ----------------------------------------------------------- world gen */
@@ -626,7 +1118,11 @@ button small{opacity:.75;font-weight:400;font-size:11px}
         tiles[y * W + x3] = id;
       }
     }
-    // trees
+    // trees (spawn clearing: no trunk within 4 columns of spawn, so the
+    // player never starts inside / against a tree; the RNG rolls below are
+    // still consumed for suppressed trees, keeping every other tree in
+    // existing seeded worlds exactly where it was)
+    var sp = 40;
     var lastTree = -10;
     for (var tx = 6; tx < W - 6; tx++) {
       if (tx - lastTree < 7) continue;
@@ -634,6 +1130,7 @@ button small{opacity:.75;font-weight:400;font-size:11px}
       if (rnd() < 0.16) {
         lastTree = tx;
         var th = 3 + Math.floor(rnd() * 3);
+        if (Math.abs(tx - sp) <= 4) continue;   // spawn clearing (playtest fix)
         var ty = surf[tx] - 1;   // first air cell above the grass: the trunk starts here, no gap
         for (var i = 0; i < th; i++) if (ty - i > 1) tiles[(ty - i) * W + tx] = B.LOG;
         var cy = ty - th - 1;
@@ -687,7 +1184,6 @@ button small{opacity:.75;font-weight:400;font-size:11px}
         if (px2 > 1 && px2 < W - 1 && py2 > surf[px2] + 5 && py2 < CFG.world.bedrockY - 2) tiles[py2 * W + px2] = id;
       }
     }
-    var sp = 40;
     stamp(sp + 10, surf[sp] + 16, B.COAL_ORE, 6);
     stamp(sp + 18, surf[sp] + 30, B.IRON_ORE, 6);
     stamp(sp + 14, surf[sp] + 44, B.CRYSTAL_ORE, 5);
@@ -774,7 +1270,7 @@ button small{opacity:.75;font-weight:400;font-size:11px}
       pt_inv: state.inv,
       pt_quests: state.quests,
       pt_daily: state.daily,
-      pt_settings: { muted: state.settings.muted, selectedSlot: state.selectedSlot, starterUsed: state.starterUsed, unlockedFree: state.unlockedFree },
+      pt_settings: { muted: state.settings.muted, selectedSlot: state.selectedSlot, starterUsed: state.starterUsed, unlockedFree: state.unlockedFree, lang: LANG },
       pt_stats: state.stats
     };
   }
@@ -847,11 +1343,10 @@ button small{opacity:.75;font-weight:400;font-size:11px}
       var reward = { apple: 2, torch: 3 };
       if (streak >= 3) reward.cooked_meat = (reward.cooked_meat || 0) + 1;
       if (streak >= 7) reward.torch = (reward.torch || 0) + 2;
-      var parts = [];
-      for (var k in reward) { invAdd(k, reward[k]); parts.push("+" + reward[k] + " " + (ITEM[k] ? ITEM[k].name : k)); }
-      toast("Daily task complete: " + def.text + " (" + parts.join(", ") + ") · streak ×" + streak, 3600);
-      if (streak === 3) toast("3-day streak — daily bonus: +1 cooked meat", 3000);
-      if (streak === 7) toast("7-day streak — daily bonus: +2 torches", 3000);
+      for (var k in reward) invAdd(k, reward[k]);
+      toast(t("daily.completeToast", { task: dailyText(def), reward: rewardParts(reward).join(", "), n: streak }), 3600);
+      if (streak === 3) toast(t("daily.streak3"), 3000);
+      if (streak === 7) toast(t("daily.streak7"), 3000);
       sound.play("sfx_unlock");
       updateHud();
       scheduleSave();
@@ -877,28 +1372,27 @@ button small{opacity:.75;font-weight:400;font-size:11px}
     var ch = state.quests.chapter;
     if (ch > 8) {
       var g = nextGoal();
-      if (g) { var gp = g.prog(state.stats); return { chapter: 8, done: false, goal: true, text: "Goal: " + g.text, prog: gp }; }
-      return { chapter: 8, done: true, text: "Free build — all goals complete", prog: [1, 1] };
+      if (g) { var gp = g.prog(state.stats); return { chapter: 8, done: false, goal: true, text: t("quest.goalBar", { text: goalText(g) }), prog: gp }; }
+      return { chapter: 8, done: true, text: t("quest.freeBuild"), prog: [1, 1] };
     }
     var q = QUESTS[ch - 1];
     var p = q.prog(state.stats);
-    return { chapter: ch, done: false, text: q.text, prog: p };
+    return { chapter: ch, done: false, text: questText(q), prog: p };
   }
   function evaluateQuests() {
     if (state.quests.chapter > 8) return;
     var q = QUESTS[state.quests.chapter - 1];
     if (!q || !q.check(state.stats)) return;
     state.quests.done.push(q.n);
-    var rw = [];
-    for (var k in q.reward) { invAdd(k, q.reward[k]); rw.push("+" + q.reward[k] + " " + (ITEM[k] ? ITEM[k].name : k)); }
+    for (var k in q.reward) invAdd(k, q.reward[k]);
     state.quests.chapter++;
     sound.play("sfx_unlock");
-    toast("Chapter " + q.n + " complete! " + rw.join(", "), 2800);
+    toast(t("quest.completeToast", { n: q.n, reward: rewardParts(q.reward).join(", ") }), 2800);
     if (state.quests.chapter <= 8) {
-      toast("Next: " + QUESTS[state.quests.chapter - 1].text, 3200);
+      toast(t("quest.nextToast", { quest: questText(QUESTS[state.quests.chapter - 1]) }), 3200);
     } else {
       state.unlockedFree = true;
-      toast("You made it to dawn! Free build + daily tasks unlocked.", 3600);
+      toast(t("quest.dawnToast"), 3600);
       spawnBurst(player.x, player.y - 1, 26);
       sound.play("sfx_dawn");
     }
@@ -921,9 +1415,8 @@ button small{opacity:.75;font-weight:400;font-size:11px}
       if (goalDone(g.id)) continue;
       if (!g.check(state.stats)) continue;
       state.stats.goalsDone.push(g.id);
-      var rw = [];
-      for (var k in g.reward) { invAdd(k, g.reward[k]); rw.push("+" + g.reward[k] + " " + (ITEM[k] ? ITEM[k].name : k)); }
-      toast("Goal complete: " + g.text + " (" + rw.join(", ") + ")", 3000);
+      for (var k in g.reward) invAdd(k, g.reward[k]);
+      toast(t("goal.completeToast", { goal: goalText(g), reward: rewardParts(g.reward).join(", ") }), 3000);
       sound.play("sfx_unlock");
       changed = true;
     }
@@ -948,19 +1441,19 @@ button small{opacity:.75;font-weight:400;font-size:11px}
     var fresh = !state.stats.guide[id];
     state.stats.guide[id] = (state.stats.guide[id] || 0) + 1;
     if (!fresh) return;
-    toast("Field guide: " + e.name + " (" + guideCount() + "/" + guideTotal() + ")", 2200);
+    toast(t("guide.toast", { name: itemName(e.key), n: guideCount(), total: guideTotal() }), 2200);
     var gr = state.stats.guideRewards || (state.stats.guideRewards = {});
     var half = Math.ceil(guideTotal() / 2);
     if (guideCount() >= half && !gr.half) {
       gr.half = 1;
       invAdd("torch", 6); invAdd("apple", 2);
-      toast("Field guide " + half + "/" + guideTotal() + " — +6 torches, +2 apples", 3000);
+      toast(t("guide.halfToast", { n: half, total: guideTotal(), a: 6, b: 2 }), 3000);
       sound.play("sfx_unlock");
     }
     if (guideCount() >= guideTotal() && !gr.full) {
       gr.full = 1;
       invAdd("cooked_meat", 3); invAdd("planks", 12);
-      toast("Field guide complete — +3 cooked meat, +12 planks", 3400);
+      toast(t("guide.fullToast", { a: 3, b: 12 }), 3400);
       sound.play("sfx_unlock");
     }
     scheduleSave();
@@ -978,7 +1471,7 @@ button small{opacity:.75;font-weight:400;font-size:11px}
     if (fuseAt(x, y)) return false;
     fuses.push({ x: x, y: y, t: CFG.tnt.fuse, chain: false });
     sound.play("sfx_click", 0.5);
-    toast("TNT lit — " + CFG.tnt.fuse.toFixed(0) + " seconds!", 1400);
+    toast(t("toast.tntLit", { n: CFG.tnt.fuse.toFixed(0) }), 1400);
     return true;
   }
   function explode(x, y) {
@@ -1040,7 +1533,7 @@ button small{opacity:.75;font-weight:400;font-size:11px}
     spawnBurst(x + 0.5, y + 0.5, 34, "#ffb347");
     spawnBurst(x + 0.5, y + 0.5, 18, "#ff5c3c");
     sound.play("sfx_boom", 0.85);
-    toast("Boom! " + n + " blocks blown apart", 1800);
+    toast(t("toast.boom", { n: n }), 1800);
     evaluateQuests();
     evaluateGoals();
     updateHud();
@@ -1089,18 +1582,18 @@ button small{opacity:.75;font-weight:400;font-size:11px}
   function updateHud() {
     var qi = questInfo();
     var qt = $("questTxt"), qp = $("questProg");
-    if (qt) qt.textContent = qi.done ? qi.text : (qi.goal ? qi.text : ("Ch." + qi.chapter + " " + qi.text));
+    if (qt) qt.textContent = qi.done ? qi.text : (qi.goal ? qi.text : t("quest.bar", { n: qi.chapter, text: qi.text }));
     if (qp) qp.textContent = qi.done ? "" : (qi.prog[0] + "/" + qi.prog[1]);
     var dt = $("dayTxt");
-    if (dt) dt.textContent = "Day " + state.day + " " + (state.phase === "day" ? "Day" : "Night");
+    if (dt) dt.textContent = t("hud.dayLine", { n: state.day, phase: t(state.phase === "day" ? "hud.phaseDay" : "hud.phaseNight") });
     var di = $("dayIcon");
     if (di) di.innerHTML = state.phase === "day" ? (window.__PT_ICON ? window.__PT_ICON.sun : "") : (window.__PT_ICON ? window.__PT_ICON.moon : "");
     var hp = $("hpNum");
     if (hp) hp.textContent = String(Math.max(0, Math.round(state.hp)));
     var dd = $("hudDepth");
-    if (dd) { var dp = depthNow(); dd.textContent = dp > 0 ? ("Depth " + dp + "m") : "Surface"; dd.classList.toggle("under", dp > 0); }
+    if (dd) { var dp = depthNow(); dd.textContent = dp > 0 ? t("hud.depth", { n: dp }) : t("hud.surface"); dd.classList.toggle("under", dp > 0); }
     var mb = $("muteBtn");
-    if (mb) mb.textContent = "Sound: " + (state.settings.muted ? "off" : "on");
+    if (mb) mb.textContent = t(state.settings.muted ? "hud.soundOff" : "hud.soundOn");
     var sb = $("soundBtn");
     if (sb) { sb.classList.toggle("on", state.settings.muted); sb.innerHTML = state.settings.muted ? (window.__PT_ICON ? window.__PT_ICON.mute : "") : (window.__PT_ICON ? window.__PT_ICON.sound : ""); }
     var slots = document.querySelectorAll(".slot");
@@ -1114,55 +1607,54 @@ button small{opacity:.75;font-weight:400;font-size:11px}
       if (em) em.textContent = n > 0 ? n : "";
       var ic = slots[i].querySelector("i");
       if (ic && ITEM[key] && ITEM[key].block != null) ic.style.background = BLOCK[ITEM[key].block].color;
-      var nm = ITEM[key] ? ITEM[key].name : key;
-      slots[i].title = nm + " ×" + n + (USE[key] ? " — " + USE[key] : "");
+      var nm = itemName(key);
+      slots[i].title = useText(key) ? t("hud.slotTitle", { name: nm, n: n, use: useText(key) }) : t("hud.slotCount", { name: nm, n: n });
       slots[i].setAttribute("aria-label", nm);
     }
     var slb = $("slotLabel");
     if (slb) {
       var sk = slotKey(state.selectedSlot);
-      slb.textContent = (ITEM[sk] ? ITEM[sk].name : sk) + (invCount(sk) > 0 ? " ×" + invCount(sk) : " — empty");
+      slb.textContent = invCount(sk) > 0 ? t("hud.slotCount", { name: itemName(sk), n: invCount(sk) }) : t("hud.slotEmpty", { name: itemName(sk) });
     }
     var hasTnt = invCount("tnt") > 0;
     if (hasTnt !== slot8WasTnt) {
       slot8WasTnt = hasTnt;
-      if (hasTnt && !state.titleOpen) toast("Slot 8 is now TNT — tap a placed charge to light a 2 s fuse", 3200);
+      if (hasTnt && !state.titleOpen) toast(t("toast.slot8Tnt"), 3200);
     }
     var dbtn = $("dailyBtn");
     if (dbtn) {
       dbtn.disabled = !state.unlockedFree;
-      dbtn.textContent = state.unlockedFree ? "Daily island" : "Daily island (locked)";
-      if (dbtn.dataset.arm !== "1") dbtn.textContent = state.unlockedFree ? "Daily island" : "Daily island (locked)";
+      dbtn.textContent = dbtn.dataset.arm === "1" ? t("menu.dailyArm") : t(state.unlockedFree ? "menu.daily" : "menu.dailyLocked");
     }
     var rbtn = $("rerollBtn");
     if (rbtn) {
       var def = dailyTaskDef();
       var unlocked = state.unlockedFree;
       rbtn.disabled = !unlocked || state.daily.rerolled;
-      rbtn.innerHTML = !unlocked ? "Reroll daily task (locked)" : (state.daily.rerolled ? "Daily rerolled" : "Reroll daily: " + def.text + " <small>watch ad</small>");
+      rbtn.innerHTML = !unlocked ? t("menu.rerollLocked") : (state.daily.rerolled ? t("menu.rerolled") : t("menu.reroll", { task: dailyText(def) }));
     }
     var sbtn = $("starterBtn");
-    if (sbtn) { sbtn.disabled = state.starterUsed; sbtn.innerHTML = state.starterUsed ? "Starter kit claimed" : "Starter kit <small>watch ad</small>"; }
+    if (sbtn) { sbtn.disabled = state.starterUsed; sbtn.innerHTML = t(state.starterUsed ? "menu.starterClaimed" : "menu.starter"); }
     var gbtn = $("goalsBtn");
-    if (gbtn) gbtn.innerHTML = "Island goals " + (state.stats.goalsDone ? state.stats.goalsDone.length : 0) + "/" + GOALS.length;
+    if (gbtn) gbtn.innerHTML = t("ui.islandGoalsCount", { n: state.stats.goalsDone ? state.stats.goalsDone.length : 0, total: GOALS.length });
     var fbtn = $("guideBtn");
-    if (fbtn) fbtn.innerHTML = "Field guide " + guideCount() + "/" + guideTotal();
+    if (fbtn) fbtn.innerHTML = t("ui.fieldGuideCount", { n: guideCount(), total: guideTotal() });
     var sl = $("streakLine");
-    if (sl) sl.textContent = "Daily streak ×" + dailyStreak() + (state.daily.done ? " · today done" : " · today open");
+    if (sl) sl.textContent = t(state.daily.done ? "menu.streakDone" : "menu.streakOpen", { n: dailyStreak() });
     updateTutor();
   }
   /* V2.1: contextual one-time tips so a player who never read a manual knows the next verb. */
   function tutorTip() {
     var st = state.stats || {};
-    if (state.quests.chapter === 1 && !(st.logs >= 1)) return { id: "chop", text: "Hold or tap a <b>tree trunk</b> to chop it — the ring shows your progress." };
+    if (state.quests.chapter === 1 && !(st.logs >= 1)) return { id: "chop", text: t("tutor.chop") };
     if (state.quests.chapter === 2) {
-      if (!(st.crafted && st.crafted.bench)) return { id: "bench", text: "Open <b>Recipes</b> and craft a workbench (4 planks)." };
-      if (!hasBenchAccess()) return { id: "placebench", text: "Select the <b>Workbench</b> slot and tap the ground to place it." };
-      if (!(st.crafted && st.crafted.wood_pick)) return { id: "pick", text: "Stand next to your workbench and craft a <b>wood pickaxe</b>." };
+      if (!(st.crafted && st.crafted.bench)) return { id: "bench", text: t("tutor.bench") };
+      if (!hasBenchAccess()) return { id: "placebench", text: t("tutor.placebench") };
+      if (!(st.crafted && st.crafted.wood_pick)) return { id: "pick", text: t("tutor.pick") };
     }
-    if (state.quests.chapter === 3 && !(st.cobble >= 1)) return { id: "mine", text: "Hold or tap <b>stone</b> with your pickaxe to mine cobble." };
-    if (state.quests.chapter === 4 && !(st.placedTorch >= 1)) return { id: "shelter", text: "Shelter: place 12 blocks, a door and a torch before dark." };
-    if (state.quests.chapter === 6 && (st.crafted && st.crafted.furnace) && !hasFurnaceAccess()) return { id: "placefurnace", text: "Select the <b>Furnace</b> slot, place it, then smelt iron ore in Recipes." };
+    if (state.quests.chapter === 3 && !(st.cobble >= 1)) return { id: "mine", text: t("tutor.mine") };
+    if (state.quests.chapter === 4 && !(st.placedTorch >= 1)) return { id: "shelter", text: t("tutor.shelter") };
+    if (state.quests.chapter === 6 && (st.crafted && st.crafted.furnace) && !hasFurnaceAccess()) return { id: "placefurnace", text: t("tutor.placefurnace") };
     return null;
   }
   function updateTutor() {
@@ -1208,7 +1700,7 @@ button small{opacity:.75;font-weight:400;font-size:11px}
     state.daily.nightsToday = state.daily.nightsToday || 0;
     nightSpawnT = 0;
     for (var i = 0; i < 2; i++) spawnMob("gloom");
-    toast("Night falls — Gloomb are waking. Light a torch or shelter up.", 3000);
+    toast(t("toast.nightFalls"), 3000);
   }
   function onDawn() {
     state.stats.survivedNights++;
@@ -1217,7 +1709,7 @@ button small{opacity:.75;font-weight:400;font-size:11px}
     // clear gloom
     for (var i = mobs.length - 1; i >= 0; i--) if (mobs[i].type === "gloom") { spawnBurst(mobs[i].x, mobs[i].y, 6); mobs.splice(i, 1); }
     sound.play("sfx_dawn");
-    toast("You survived the night! Tap to share your island", 3600, function () { openPanel("share"); });
+    toast(t("toast.dawnShare"), 3600, function () { openPanel("share"); });
     evaluateQuests();
     evaluateGoals();
     scheduleSave();
@@ -1289,8 +1781,8 @@ button small{opacity:.75;font-weight:400;font-size:11px}
       sound.play("sfx_hurt", 0.35);
       spawnBurst(m.x, m.y - 0.5, 4);
       if (m.hp <= 0) {
-        if (m.type === "snuffler") { invAdd("raw_meat", 1); toast("Snuffler dropped raw meat"); }
-        else if (Math.random() < 0.5) { invAdd("coal", 1); toast("Gloomb dropped coal"); }
+        if (m.type === "snuffler") { invAdd("raw_meat", 1); toast(t("toast.snufflerDrop")); }
+        else if (Math.random() < 0.5) { invAdd("coal", 1); toast(t("toast.gloomDrop")); }
         state.stats.kills++;
         noteGuide("mob", m.type);
         spawnBurst(m.x, m.y - 0.5, 10);
@@ -1313,40 +1805,37 @@ button small{opacity:.75;font-weight:400;font-size:11px}
     if (state.hp <= 0) { state.hp = 0; die(); }
     updateHud();
   }
-  function die() {
-    state.dead = true;
-    player.dig = null;
-    pointer.down = false;
-    var quips = [
-      "The island claims another explorer.",
-      "Gloomb: 1 — You: 0. Try a torch next time.",
-      "A brief nap under the stars. You kept everything.",
-      "The night was louder than your sword.",
-      "Dirt nap: successful. Items: safe."
-    ];
-    var q = $("deathQuip"); if (q) q.textContent = quips[Math.floor(Math.random() * quips.length)];
+  function renderDeathText() {
+    var q = $("deathQuip"); if (q) q.textContent = t("death.quip" + (state.deathQuipIdx || 1));
     var ds = $("deathStats");
-    if (ds) ds.textContent = "Day " + state.stats.days + " · deepest " + state.stats.maxDepth + " m · " + state.stats.blocksPlacedTotal + " blocks placed";
+    if (ds) ds.textContent = t("death.stats", { day: state.stats.days, depth: state.stats.maxDepth, placed: state.stats.blocksPlacedTotal });
     var rv = $("reviveBtn");
     if (rv) {
       var canRevive = state.phase === "night" && !state.reviveUsedNight;
       rv.disabled = !canRevive;
-      rv.innerHTML = canRevive ? "Revive here <small>watch ad</small>" : (state.phase === "night" ? "Revived this night" : "Revive works at night");
+      rv.innerHTML = canRevive ? t("death.revive") : t(state.phase === "night" ? "death.revived" : "death.reviveNightBtn");
     }
+  }
+  function die() {
+    state.dead = true;
+    player.dig = null;
+    pointer.down = false;
+    state.deathQuipIdx = 1 + Math.floor(Math.random() * 5);
+    renderDeathText();
     openPanel("death");
   }
   function revive() {
     if (!state.dead) return;
-    if (state.phase !== "night") { toast("Revive works at night only — respawn at camp instead."); return; }
-    if (state.reviveUsedNight) { toast("Already revived this night."); return; }
+    if (state.phase !== "night") { toast(t("death.reviveNightOnly")); return; }
+    if (state.reviveUsedNight) { toast(t("death.alreadyRevived")); return; }
     showRewarded("revive").then(function (ok) {
-      if (!ok) { toast("Ad not completed — no revive."); return; }
+      if (!ok) { toast(t("death.adFail")); return; }
       state.reviveUsedNight = true;
       state.hp = CFG.player.hp;
       state.dead = false;
       player.hurtT = 1.0;
       closePanel();
-      toast("Revived on the spot — once per night.", 2400);
+      toast(t("death.revivedToast"), 2400);
       updateHud();
       scheduleSave();
     });
@@ -1357,7 +1846,7 @@ button small{opacity:.75;font-weight:400;font-size:11px}
     player.hurtT = 0.6;
     player.x = world.spawn.x; player.y = world.spawn.y - 0.5; player.vx = 0; player.vy = 0; player.dig = null;
     closePanel();
-    toast("Back at camp — items kept.");
+    toast(t("death.respawnToast"));
     updateHud();
     scheduleSave();
   }
@@ -1372,12 +1861,12 @@ button small{opacity:.75;font-weight:400;font-size:11px}
         state.hp = Math.min(CFG.player.hp, state.hp + heal);
         state.stats.eaten++;
         sound.play("sfx_place", 0.4);
-        toast("Ate " + ITEM[k].name + " (+" + heal + " hp)");
+        toast(t("toast.ate", { name: itemName(k), n: heal }));
         updateHud(); scheduleSave();
         return true;
       }
     }
-    toast("No food in your pack — Snufflers drop meat, trees drop apples.");
+    toast(t("toast.noFood"));
     return false;
   }
 
@@ -1402,9 +1891,9 @@ button small{opacity:.75;font-weight:400;font-size:11px}
   function needText(id) {
     var b = BLOCK[id];
     if (!b) return "";
-    if (b.hard < 0) return "Bedrock can't be broken";
-    if (b.tool === "pick") return "Need a " + (b.tier >= 3 ? "Iron" : b.tier >= 2 ? "Stone" : "Wood") + " Pickaxe";
-    if (b.tool === "axe") return "Need an Axe";
+    if (b.hard < 0) return t("need.bedrock");
+    if (b.tool === "pick") return t("need.pick", { tier: t(b.tier >= 3 ? "tier.iron" : b.tier >= 2 ? "tier.stone" : "tier.wood") });
+    if (b.tool === "axe") return t("need.axe");
     return "";
   }
   /* T4: leaves left without a trunk fall away — no floating canopies after felling a tree. */
@@ -1461,7 +1950,7 @@ button small{opacity:.75;font-weight:400;font-size:11px}
     }
     settleSand(x, y);   // any hole lets sand above drop into it
     if (id === B.LEAVES) {
-      if (Math.random() < 0.25) { invAdd("apple", 1); toast("Apple fell from the leaves"); }
+      if (Math.random() < 0.25) { invAdd("apple", 1); toast(t("toast.appleFell")); }
     } else if (drop) {
       invAdd(drop, 1);
     }
@@ -1525,7 +2014,7 @@ button small{opacity:.75;font-weight:400;font-size:11px}
     var parts = [];
     for (var k in rec.in) {
       var have = invCount(k);
-      if (have < rec.in[k]) parts.push((rec.in[k] - have) + " " + (ITEM[k] ? ITEM[k].name : k));
+      if (have < rec.in[k]) parts.push(t("craft.needPart", { n: rec.in[k] - have, name: itemName(k) }));
     }
     return parts.join(", ");
   }
@@ -1538,8 +2027,8 @@ button small{opacity:.75;font-weight:400;font-size:11px}
   function hasFurnaceAccess() { return hasStationAccess(B.FURNACE); }
   function hasBenchAccess() { return hasStationAccess(B.BENCH); }
   function stationMissing(rec, isSmelt) {
-    if (isSmelt) return hasFurnaceAccess() ? "" : "Place a furnace nearby";
-    if (rec.station === "bench") return hasBenchAccess() ? "" : "Place a workbench nearby";
+    if (isSmelt) return hasFurnaceAccess() ? "" : t("craft.stationFurnace");
+    if (rec.station === "bench") return hasBenchAccess() ? "" : t("craft.stationBench");
     return "";
   }
   function craft(id) {
@@ -1548,15 +2037,15 @@ button small{opacity:.75;font-weight:400;font-size:11px}
     if (!rec) { for (var j = 0; j < SMELTS.length; j++) if (SMELTS[j].id === id) { rec = SMELTS[j]; isSmelt = true; } }
     if (!rec) return false;
     var sm = stationMissing(rec, isSmelt);
-    if (sm) { toast(sm + " to craft this"); return false; }
-    if (!canCraft(rec)) { toast("Not enough materials: " + missingText(rec)); return false; }
+    if (sm) { toast(t("craft.stationToast", { station: sm })); return false; }
+    if (!canCraft(rec)) { toast(t("craft.notEnough", { list: missingText(rec) })); return false; }
     for (var k in rec.in) invTake(k, rec.in[k]);
     invAdd(rec.out, rec.n);
     state.stats.crafted[rec.id] = (state.stats.crafted[rec.id] || 0) + 1;
     if (isSmelt) { state.stats.smelted[rec.id] = (state.stats.smelted[rec.id] || 0) + 1; state.stats.smeltedTotal++; }
     if (ITEM[rec.out] && ITEM[rec.out].block != null) noteGuide("block", rec.out);
     sound.play("sfx_craft", 0.5);
-    toast((isSmelt ? "Smelted " : "Crafted ") + rec.n + "× " + (ITEM[rec.out] ? ITEM[rec.out].name : rec.out));
+    toast(t(isSmelt ? "craft.smelted" : "craft.crafted", { n: rec.n, name: itemName(rec.out) }));
     renderCraft();
     evaluateQuests();
     evaluateGoals();
@@ -1587,12 +2076,12 @@ button small{opacity:.75;font-weight:400;font-size:11px}
       var sm = stationMissing(rec, smelt);
       var ok = !sm && canCraft(rec);
       var need = [];
-      for (var k in rec.in) need.push(rec.in[k] + "× " + (ITEM[k] ? ITEM[k].name : k));
+      for (var k in rec.in) need.push(t("craft.needCount", { n: rec.in[k], name: itemName(k) }));
       rows.push('<div class="craftrow ' + (ok ? "ok" : "no") + '" data-id="' + rec.id + '">' +
-        '<span class="cname">' + (ITEM[rec.out] ? ITEM[rec.out].name : rec.out) + (rec.n > 1 ? " ×" + rec.n : "") + "</span>" +
+        '<span class="cname">' + (rec.n > 1 ? t("craft.outCount", { name: itemName(rec.out), n: rec.n }) : itemName(rec.out)) + "</span>" +
         '<span class="cneed">' + need.join(" + ") + "</span>" +
-        (ok ? "" : '<span class="cmiss">' + (sm ? sm : "Need " + missingText(rec)) + "</span>") +
-        '<button data-craft="' + rec.id + '"' + (ok ? "" : " disabled") + ">" + (smelt ? "Smelt" : "Craft") + "</button></div>");
+        (ok ? "" : '<span class="cmiss">' + (sm ? sm : t("craft.need", { list: missingText(rec) })) + "</span>") +
+        '<button data-craft="' + rec.id + '"' + (ok ? "" : " disabled") + ">" + t(smelt ? "craft.actionSmelt" : "craft.actionCraft") + "</button></div>");
     }
     for (var i = 0; i < RECIPES.length; i++) row(RECIPES[i], false);
     for (var j = 0; j < SMELTS.length; j++) row(SMELTS[j], true);
@@ -1633,28 +2122,27 @@ button small{opacity:.75;font-weight:400;font-size:11px}
     var tab = state.journalTab || "goals";
     var rows = [];
     if (tab === "goals") {
-      if (title) title.textContent = "Island goals " + (state.stats.goalsDone ? state.stats.goalsDone.length : 0) + "/" + GOALS.length;
+      if (title) title.textContent = t("ui.islandGoalsCount", { n: state.stats.goalsDone ? state.stats.goalsDone.length : 0, total: GOALS.length });
       for (var i = 0; i < GOALS.length; i++) {
         var g = GOALS[i], done = goalDone(g.id), p = g.prog(state.stats);
-        var rw = [];
-        for (var k in g.reward) rw.push("+" + g.reward[k] + " " + (ITEM[k] ? ITEM[k].name : k));
+        var rw = rewardParts(g.reward);
         rows.push('<div class="goalrow' + (done ? " done" : "") + '" data-goal="' + g.id + '">' +
-          '<span class="gtext">' + g.text + '</span>' +
-          '<span class="gprog">' + (done ? "Done" : p[0] + "/" + p[1]) + '</span>' +
+          '<span class="gtext">' + goalText(g) + '</span>' +
+          '<span class="gprog">' + (done ? t("journal.done") : p[0] + "/" + p[1]) + '</span>' +
           '<span class="greward">' + rw.join(", ") + '</span>' +
           '<span class="gbar"><i style="width:' + (done ? 100 : Math.round(100 * p[0] / Math.max(1, p[1]))) + '%"></i></span></div>');
       }
     } else {
-      if (title) title.textContent = "Field guide " + guideCount() + "/" + guideTotal();
-      if (guideCount() === 0) rows.push('<p class="guidehint">Mine, place, craft or defeat something — every block and creature you meet is recorded here.</p>');
+      if (title) title.textContent = t("ui.fieldGuideCount", { n: guideCount(), total: guideTotal() });
+      if (guideCount() === 0) rows.push('<p class="guidehint">' + t("journal.guideHint") + '</p>');
       for (var j = 0; j < GUIDE.length; j++) {
         var e = GUIDE[j], gid = e.kind + ":" + e.key;
         var cnt = (state.stats.guide || {})[gid] || 0;
         rows.push('<div class="guiderow' + (cnt ? " seen" : "") + '" data-guide="' + gid + '">' +
           '<i style="background:' + (cnt ? e.color : "#25324e") + '"></i>' +
-          '<b>' + (cnt ? e.name : "???") + '</b>' +
-          '<em>' + (cnt ? "×" + cnt : "undiscovered") + '</em>' +
-          '<u>' + (e.kind === "mob" ? "creature" : "block") + '</u></div>');
+          '<b>' + (cnt ? itemName(e.key) : "???") + '</b>' +
+          '<em>' + (cnt ? "×" + cnt : t("journal.undiscovered")) + '</em>' +
+          '<u>' + t(e.kind === "mob" ? "journal.creature" : "journal.blockKind") + '</u></div>');
       }
     }
     body.innerHTML = rows.join("");
@@ -1672,13 +2160,13 @@ button small{opacity:.75;font-weight:400;font-size:11px}
   function updateTitle() {
     var has = !!state.hasSave;
     var btn = $("playBtn");
-    if (btn) { var sp = btn.querySelector("span"); if (sp) sp.textContent = has ? "Continue" : "Play"; }
+    if (btn) { var sp = btn.querySelector("span"); if (sp) sp.textContent = t(has ? "ui.continue" : "ui.play"); }
     var sv = $("titleSave");
     if (sv) {
       sv.classList.toggle("hidden", !has);
       if (has) {
-        var ch = state.quests.chapter > 8 ? "all 8 done" : ("Chapter " + state.quests.chapter);
-        sv.textContent = ch + " · Day " + state.stats.days + " · " + (state.stats.blocksPlacedTotal || 0) + " blocks placed";
+        var ch = state.quests.chapter > 8 ? t("title.allDone") : t("title.chapter", { n: state.quests.chapter });
+        sv.textContent = t("title.saveBadge", { chapter: ch, day: state.stats.days, placed: state.stats.blocksPlacedTotal || 0 });
       }
     }
     var hub = $("moreBtn");
@@ -1688,19 +2176,28 @@ button small{opacity:.75;font-weight:400;font-size:11px}
   }
 
   /* --------------------------------------------------------- chapter reward */
-  function openReward(q) {
-    var rw = [];
-    for (var k in q.reward) rw.push("+" + q.reward[k] + " " + (ITEM[k] ? ITEM[k].name : k));
+  function renderRewardText() {
+    var q = state.lastRewardQuest;
+    if (!q) return;
+    var rw = rewardParts(q.reward).join(", ");
     var rt = $("rewardTitle"), rb = $("rewardBody");
-    if (rt) rt.textContent = "Chapter " + q.n + " complete";
-    if (rb) rb.textContent = rw.join(", ") + (state.quests.chapter <= 8 ? " · Next: " + QUESTS[state.quests.chapter - 1].text : " · Free build + daily tasks unlocked!");
+    if (rt) rt.textContent = t("reward.title", { n: q.n });
+    if (rb) rb.textContent = state.quests.chapter <= 8
+      ? t("reward.bodyNext", { reward: rw, quest: questText(QUESTS[state.quests.chapter - 1]) })
+      : t("reward.bodyFree", { reward: rw });
+    var db = $("doubleBtn");
+    if (db) db.innerHTML = state.rewardDoubled ? t("reward.doubled") : t("reward.double", { reward: rw });
+  }
+  function openReward(q) {
     state.lastReward = q.reward;
+    state.lastRewardQuest = q;
+    state.rewardDoubled = false;
+    renderRewardText();
     var db = $("doubleBtn");
     if (db) {
       db.disabled = true;   // T3: 0.5 s mis-tap guard, Continue is the primary action
-      db.innerHTML = "Watch ad · double reward (" + rw.join(", ") + ")";
       setTimeout(function () {
-        if (state.panel === "reward" && state.lastReward === q.reward) db.disabled = false;
+        if (state.panel === "reward" && state.lastReward === q.reward && !state.rewardDoubled) db.disabled = false;
       }, 500);
     }
     openPanel("reward");
@@ -1710,22 +2207,22 @@ button small{opacity:.75;font-weight:400;font-size:11px}
     var db = $("doubleBtn");
     if (db) db.disabled = true;
     showRewarded("double_reward").then(function (ok) {
-      if (!ok) { if (db) db.disabled = false; toast("Ad not completed — no bonus."); return; }
+      if (!ok) { if (db) db.disabled = false; toast(t("reward.adFail")); return; }
       for (var k in state.lastReward) invAdd(k, state.lastReward[k]);
-      toast("Reward doubled!", 2200);
-      if (db) db.innerHTML = "Doubled";
+      state.rewardDoubled = true;
+      toast(t("reward.doubledToast"), 2200);
+      if (db) db.innerHTML = t("reward.doubled");
       updateHud(); scheduleSave();
     });
   }
   function continueFromReward() {
-    var q = state.quests.chapter - 1;
     closePanel();
     if (!player.dig && !inCombat()) showInterstitial("dawn").catch(function () {});
   }
 
   /* -------------------------------------------------------------- share card */
   function shareText() {
-    return "Pocket Terra — Day " + state.stats.days + ", deepest " + state.stats.maxDepth + " m, " + state.stats.blocksPlacedTotal + " blocks placed. Try my island: " + CFG.shareUrl;
+    return t("share.text", { day: state.stats.days, depth: state.stats.maxDepth, placed: state.stats.blocksPlacedTotal, url: CFG.shareUrl });
   }
   function renderShare() {
     var cv = $("shareCanvas");
@@ -1738,10 +2235,10 @@ button small{opacity:.75;font-weight:400;font-size:11px}
     c.fillStyle = "rgba(10,16,34,.82)"; c.fillRect(0, 500, w, 400);
     c.fillStyle = "#ffd27a"; c.font = "bold 44px system-ui, sans-serif"; c.fillText("Pocket Terra", 36, 566);
     c.fillStyle = "#eaf1ff"; c.font = "28px system-ui, sans-serif";
-    c.fillText("Day " + state.stats.days + " · deepest " + state.stats.maxDepth + " m", 36, 626);
-    c.fillText(state.stats.blocksPlacedTotal + " blocks placed · " + state.stats.survivedNights + " nights survived", 36, 670);
+    c.fillText(t("share.canvasDay", { day: state.stats.days, depth: state.stats.maxDepth }), 36, 626);
+    c.fillText(t("share.canvasPlaced", { placed: state.stats.blocksPlacedTotal, nights: state.stats.survivedNights }), 36, 670);
     c.fillStyle = "#9fb6e6"; c.font = "22px system-ui, sans-serif";
-    c.fillText("My island seed: " + state.seed, 36, 720);
+    c.fillText(t("share.canvasSeed", { seed: state.seed }), 36, 720);
     c.fillStyle = "#7fd6a0"; c.font = "22px system-ui, sans-serif";
     c.fillText(CFG.shareUrl, 36, 800);
     var st = $("shareText");
@@ -1749,13 +2246,13 @@ button small{opacity:.75;font-weight:400;font-size:11px}
   }
   function copyShare() {
     var txt = shareText();
-    var done = function () { toast("Share text copied"); };
+    var done = function () { toast(t("share.copied")); };
     var fail = function () {
       try {
         var ta = document.createElement("textarea");
         ta.value = txt; document.body.appendChild(ta); ta.select();
         document.execCommand("copy"); document.body.removeChild(ta); done();
-      } catch (e) { toast("Copy failed — long-press the text"); }
+      } catch (e) { toast(t("share.copyFail")); }
     };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, fail);
     else fail();
@@ -1766,7 +2263,7 @@ button small{opacity:.75;font-weight:400;font-size:11px}
   function syncFsBtn() {
     var b = $("fsBtn");
     if (!b) return;
-    b.title = isFullscreen() ? "Exit fullscreen" : "Fullscreen";
+    b.title = t(isFullscreen() ? "aria.exitFullscreen" : "aria.fullscreen");
     b.setAttribute("aria-label", b.title);
     b.classList.toggle("on", isFullscreen());
     fitLayout();
@@ -1781,12 +2278,12 @@ button small{opacity:.75;font-weight:400;font-size:11px}
       }
       var root = document.documentElement;
       var req = root.requestFullscreen || root.webkitRequestFullscreen;
-      if (!req) { toast("Fullscreen is not available here — the game already fills the window"); return; }
+      if (!req) { toast(t("fs.unavailable")); return; }
       var p;
       try { p = req.call(root, { navigationUI: "hide" }); }
       catch (e) { p = req.call(root); }
-      if (p && p.catch) p.catch(function () { toast("Fullscreen was blocked here — the game already fills the window"); });
-    } catch (e) { toast("Fullscreen is not available here — the game already fills the window"); }
+      if (p && p.catch) p.catch(function () { toast(t("fs.blocked")); });
+    } catch (e) { toast(t("fs.unavailable")); }
   }
 
   /* ------------------------------------------------------------------ layout */
@@ -2141,14 +2638,14 @@ button small{opacity:.75;font-weight:400;font-size:11px}
     // V2: dusk warning one line, no popup
     if (pi.phase === "day") {
       var left = CFG.time.daySec - pi.ct;
-      if (left <= 60 && state.day === 1 && !duskWarned60) { duskWarned60 = true; toast("Dusk in 60 seconds — place torches and a door, then get under a roof.", 3400); }
-      if (left <= 30 && !nightWarned) { nightWarned = true; toast("Night falls in 30 seconds — get under a roof or light a torch.", 3200); }
+      if (left <= 60 && state.day === 1 && !duskWarned60) { duskWarned60 = true; toast(t("toast.dusk60"), 3400); }
+      if (left <= 30 && !nightWarned) { nightWarned = true; toast(t("toast.dusk30"), 3200); }
       if (left > 70) { nightWarned = false; duskWarned60 = false; }
     } else if (nightWarned) nightWarned = false;
     // V2: roll the daily task over if the UTC date changes while playing
     if (state.time - dailyCheckT > 4) {
       dailyCheckT = state.time;
-      if (dailyRollover()) { toast("New day, new daily task: " + dailyTaskDef().text, 3000); updateHud(); scheduleSave(); }
+      if (dailyRollover()) { toast(t("daily.newDay", { task: dailyText(dailyTaskDef()) }), 3000); updateHud(); scheduleSave(); }
     }
 
     // player movement
@@ -2272,13 +2769,13 @@ button small{opacity:.75;font-weight:400;font-size:11px}
     }
     if (id === B.TNT) {
       if (Math.abs(c.x + 0.5 - player.x) <= CFG.physics.reach && Math.abs(c.y + 0.5 - (player.y - 0.9)) <= CFG.physics.reach) ignite(c.x, c.y);
-      else toast("Too far — move closer (reach 4)");
+      else toast(t("toast.tooFar"));
       pointer.down = false;
       return;
     }
     // T1: a block under the finger always wins over a creature behind it
     if (Math.abs(c.x + 0.5 - player.x) > CFG.physics.reach || Math.abs(c.y + 0.5 - (player.y - 0.9)) > CFG.physics.reach) {
-      toast("Too far — move closer (reach 4)");
+      toast(t("toast.tooFar"));
       pointer.down = false;
       return;
     }
@@ -2314,9 +2811,9 @@ button small{opacity:.75;font-weight:400;font-size:11px}
     if (getTile(c.x, c.y) !== 0) return;
     // short tap on air -> place
     var key = slotKey(state.selectedSlot);
-    if (invCount(key) <= 0) { toast("No " + (ITEM[key] ? ITEM[key].name : key) + " left in your pack"); return; }
+    if (invCount(key) <= 0) { toast(t("toast.noItem", { name: itemName(key) })); return; }
     if (!placeBlock(c.x, c.y, key)) {
-      if (Math.abs(c.x + 0.5 - player.x) > CFG.physics.reach || Math.abs(c.y + 0.5 - (player.y - 0.9)) > CFG.physics.reach) toast("Too far — move closer (reach 4)");
+      if (Math.abs(c.x + 0.5 - player.x) > CFG.physics.reach || Math.abs(c.y + 0.5 - (player.y - 0.9)) > CFG.physics.reach) toast(t("toast.tooFar"));
     }
   }
 
@@ -2352,6 +2849,8 @@ button small{opacity:.75;font-weight:400;font-size:11px}
     $("menuClose").addEventListener("click", closePanel);
     $("resumeBtn").addEventListener("click", closePanel);
     $("muteBtn").addEventListener("click", toggleMute);
+    $("langEn").addEventListener("click", function () { setLang("en"); });
+    $("langZh").addEventListener("click", function () { setLang("zh"); });
     $("soundBtn").addEventListener("click", toggleMute);
     $("fsBtn").addEventListener("click", function () { toggleFullscreen(); sound.play("sfx_click", 0.3); });
     $("shareBtn").addEventListener("click", function () { openPanel("share"); });
@@ -2376,19 +2875,19 @@ button small{opacity:.75;font-weight:400;font-size:11px}
     $("starterBtn").addEventListener("click", function () {
       if (state.starterUsed) return;
       showRewarded("starter_kit").then(function (ok) {
-        if (!ok) { toast("Ad not completed — no kit."); return; }
+        if (!ok) { toast(t("toast.starterAdFail")); return; }
         state.starterUsed = true;
         invAdd("torch", 4); invAdd("apple", 2); invAdd("cooked_meat", 1);
-        toast("Starter kit: +4 torches, +2 apples, +1 cooked meat", 2600);
+        toast(t("toast.starterKit", { a: 4, b: 2, c: 1 }), 2600);
         sound.play("sfx_unlock");
         updateHud(); scheduleSave();
       });
     });
     $("dailyBtn").addEventListener("click", function () {
-      if (!state.unlockedFree) { toast("Finish the 8-chapter quest chain to unlock dailies."); return; }
+      if (!state.unlockedFree) { toast(t("daily.lockedToast")); return; }
       var btn = $("dailyBtn");
       if (btn.dataset.arm !== "1") {
-        btn.dataset.arm = "1"; btn.textContent = "Tap again: daily island";
+        btn.dataset.arm = "1"; btn.textContent = t("menu.dailyArm");
         setTimeout(function () { btn.dataset.arm = ""; updateHud(); }, 2600);
         return;
       }
@@ -2396,17 +2895,17 @@ button small{opacity:.75;font-weight:400;font-size:11px}
       var dseed = dailySeed();
       resetRun(dseed);
       closePanel();
-      toast("Daily island (" + todayUTC() + ") — seed " + dseed, 2800);
+      toast(t("daily.islandToast", { date: todayUTC(), seed: dseed }), 2800);
       updateHud(); saveNow();
     });
     $("rerollBtn").addEventListener("click", function () {
-      if (!state.unlockedFree) { toast("Finish the 8-chapter quest chain to unlock dailies."); return; }
-      if (state.daily.rerolled) { toast("Daily already rerolled today."); return; }
+      if (!state.unlockedFree) { toast(t("daily.lockedToast")); return; }
+      if (state.daily.rerolled) { toast(t("daily.alreadyRerolled")); return; }
       showRewarded("reroll_daily").then(function (ok) {
-        if (!ok) return;
+        if (!ok) { toast(t("daily.rerollAdFail")); return; }
         pickDailyTask(true);
         state.daily.rerolled = true;
-        toast("Daily rerolled: " + dailyTaskDef().text, 2600);
+        toast(t("daily.rerolledToast", { task: dailyText(dailyTaskDef()) }), 2600);
         updateHud(); scheduleSave();
       });
     });
@@ -2420,15 +2919,15 @@ button small{opacity:.75;font-weight:400;font-size:11px}
     $("newWorldBtn").addEventListener("click", function () {
       var btn = $("newWorldBtn");
       if (btn.dataset.arm !== "1") {
-        btn.dataset.arm = "1"; btn.textContent = "Tap again to confirm";
-        setTimeout(function () { btn.dataset.arm = ""; btn.textContent = "New island (reset progress)"; }, 2600);
+        btn.dataset.arm = "1"; btn.textContent = t("menu.newIslandArm");
+        setTimeout(function () { btn.dataset.arm = ""; btn.textContent = t("menu.newIsland"); }, 2600);
         return;
       }
-      btn.dataset.arm = ""; btn.textContent = "New island (reset progress)";
+      btn.dataset.arm = ""; btn.textContent = t("menu.newIsland");
       var seed = (Math.random() * 1e9) | 0;
       resetRun(seed);
       closePanel();
-      toast("A fresh island rises from the sea. Seed " + seed);
+      toast(t("toast.freshIsland", { seed: seed }));
       updateHud(); saveNow();
     });
 
@@ -2458,7 +2957,7 @@ button small{opacity:.75;font-weight:400;font-size:11px}
           pressT = setTimeout(function () {
             pressT = null;
             var k = slotKey(idx);
-            toast((ITEM[k] ? ITEM[k].name : k) + " ×" + invCount(k) + " — " + (USE[k] || "no use"), 2400);
+            toast(t("hud.slotTitle", { name: itemName(k), n: invCount(k), use: useText(k) || t("hud.slotNoUse") }), 2400);
           }, 450);
         });
         var clearPress = function () { if (pressT) { clearTimeout(pressT); pressT = null; } };
@@ -2489,7 +2988,6 @@ button small{opacity:.75;font-weight:400;font-size:11px}
     });
     $("hudHp").addEventListener("click", eat);
     $("hudHp").style.cursor = "pointer";
-    $("hudHp").title = "Eat food";
 
     window.addEventListener("resize", fitLayout);
     window.addEventListener("orientationchange", function () { setTimeout(fitLayout, 80); });
@@ -2506,6 +3004,43 @@ button small{opacity:.75;font-weight:400;font-size:11px}
     sound.setMuted(state.settings.muted);
     updateHud();
     scheduleSave();
+  }
+
+  /* ------------------------------------------------------------ i18n apply */
+  function applyStatic() {
+    if (document.documentElement) document.documentElement.lang = LANG === "zh" ? "zh-CN" : "en";
+    var i, els = document.querySelectorAll("[data-i18n]");
+    for (i = 0; i < els.length; i++) els[i].textContent = t(els[i].getAttribute("data-i18n"));
+    els = document.querySelectorAll("[data-i18n-aria]");
+    for (i = 0; i < els.length; i++) els[i].setAttribute("aria-label", t(els[i].getAttribute("data-i18n-aria")));
+    els = document.querySelectorAll("[data-i18n-title]");
+    for (i = 0; i < els.length; i++) els[i].title = t(els[i].getAttribute("data-i18n-title"));
+    var nw = $("newWorldBtn");
+    if (nw) nw.textContent = t(nw.dataset.arm === "1" ? "menu.newIslandArm" : "menu.newIsland");
+    var le = $("langEn"), lz = $("langZh");
+    if (le) le.classList.toggle("on", LANG === "en");
+    if (lz) lz.classList.toggle("on", LANG === "zh");
+    syncFsBtn();
+  }
+  function applyI18n() {
+    applyStatic();
+    updateTitle();
+    updateHud();
+    if (state.panel === "craft") renderCraft();
+    if (state.panel === "journal") renderJournal();
+    if (state.panel === "share") renderShare();
+    if (state.panel === "reward") renderRewardText();
+    if (state.panel === "death") renderDeathText();
+    var banner = document.querySelector(".adbanner");
+    if (banner) banner.textContent = t("ad.banner", { id: "menu" });
+  }
+  function setLang(lang) {
+    if (lang !== "en" && lang !== "zh") return false;
+    LANG = lang;
+    state.settings.lang = lang;
+    applyI18n();
+    saveNow();
+    return true;
   }
 
   /* ------------------------------------------------------------- boot / loop */
@@ -2551,6 +3086,8 @@ button small{opacity:.75;font-weight:400;font-size:11px}
         dailyRollover();
         if (!state.daily.id) pickDailyTask(false);
         state.settings = Object.assign({ muted: false }, saved.pt_settings || {});
+        LANG = (state.settings.lang === "zh" || state.settings.lang === "en") ? state.settings.lang : detectLang();
+        state.settings.lang = LANG;
         state.unlockedFree = !!state.settings.unlockedFree;
         state.selectedSlot = state.settings.selectedSlot || 0;
         state.starterUsed = !!state.settings.starterUsed;
@@ -2563,9 +3100,10 @@ button small{opacity:.75;font-weight:400;font-size:11px}
       } else {
         resetRun((Math.random() * 1e9) | 0);
         sound.setMuted(false);
+        state.settings.lang = LANG;
         state.hasSave = false;
       }
-      updateTitle();
+      applyI18n();
     });
   }
 
@@ -2579,6 +3117,7 @@ button small{opacity:.75;font-weight:400;font-size:11px}
   }
 
   function boot() {
+    applyStatic();
     bindUi();
     sound.init();
     fitLayout();
@@ -2602,7 +3141,7 @@ button small{opacity:.75;font-weight:400;font-size:11px}
         seed: state.seed, time: state.time, day: state.day, phase: state.phase, hp: state.hp,
         dead: state.dead, paused: state.paused, titleOpen: state.titleOpen, panel: state.panel,
         unlockedFree: state.unlockedFree, reviveUsedNight: state.reviveUsedNight, starterUsed: state.starterUsed,
-        selectedSlot: state.selectedSlot, chapter: state.quests.chapter, quests: state.quests,
+        selectedSlot: state.selectedSlot, chapter: state.quests.chapter, quests: state.quests, lang: LANG,
         daily: state.daily, settings: state.settings, stats: state.stats,
         player: { x: player.x, y: player.y, vx: player.vx, vy: player.vy, onGround: player.onGround, hurtT: player.hurtT, dig: player.dig ? { x: player.dig.x, y: player.dig.y, p: player.dig.p, total: player.dig.total } : null },
         mobs: mobs.map(function (m) { return { type: m.type, x: m.x, y: m.y, hp: m.hp }; }),
@@ -2670,12 +3209,12 @@ button small{opacity:.75;font-weight:400;font-size:11px}
     adsLog: function () { return adsLog.slice(); },
     shareUrl: function () { return CFG.shareUrl; },
     shareText: shareText,
-    dailyInfo: function () { return { task: dailyTaskDef(), daily: JSON.parse(JSON.stringify(state.daily)), today: todayUTC(), seed: state.seed, dailySeed: dailySeed() }; },
+    dailyInfo: function () { return { task: Object.assign({}, dailyTaskDef(), { text: dailyText(dailyTaskDef()) }), daily: JSON.parse(JSON.stringify(state.daily)), today: todayUTC(), seed: state.seed, dailySeed: dailySeed() }; },
     soundState: function () { return { muted: sound.muted, started: sound.started, bgmPaused: sound.bgm ? sound.bgm.paused : null, ducked: sound.ducked }; },
     _dbg: function () { return { daySpawnT: daySpawnT, nightSpawnT: nightSpawnT, phase: state.phase, mobs: mobs.length, lastPhase: lastPhase }; },
     save: saveNow,
     newWorld: function (seed) { resetRun(seed == null ? ((Math.random() * 1e9) | 0) : seed); updateHud(); saveNow(); },
-    getGoals: function () { var n = nextGoal(); return { done: (state.stats.goalsDone || []).slice(), total: GOALS.length, next: n ? n.id : null, text: n ? n.text : null }; },
+    getGoals: function () { var n = nextGoal(); return { done: (state.stats.goalsDone || []).slice(), total: GOALS.length, next: n ? n.id : null, text: n ? goalText(n) : null }; },
     getJournal: function () { return { seen: guideCount(), total: guideTotal(), map: JSON.parse(JSON.stringify(state.stats.guide || {})) }; },
     patchStats: function (o) { for (var k in o) state.stats[k] = o[k]; evaluateGoals(); updateHud(); return true; },
     ignite: function (x, y) { return ignite(x, y); },
@@ -2691,7 +3230,13 @@ button small{opacity:.75;font-weight:400;font-size:11px}
     note: function (kind, key) { noteGuide(kind, key); updateHud(); return guideCount(); },
     setItem: function (k, n) { if (n <= 0) delete state.inv[k]; else state.inv[k] = n; updateHud(); return true; },
     eatFoodKey: function (k) { invTake(k, 1); state.hp = Math.min(CFG.player.hp, state.hp + CFG.food[k]); updateHud(); },
-    setMuted: function (m) { state.settings.muted = !!m; sound.setMuted(!!m); updateHud(); }
+    setMuted: function (m) { state.settings.muted = !!m; sound.setMuted(!!m); updateHud(); },
+    getLang: function () { return LANG; },
+    setLang: setLang,
+    detectLang: detectLang,
+    t: t,
+    i18nKeys: function () { return Object.keys(I18N.en); },
+    i18n: I18N
   };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
