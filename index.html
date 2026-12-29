@@ -3,117 +3,131 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PlayLoop Daily — Free Browser Games, No Download, No Sign-Up</title>
-<meta name="description" content="Play free mini games in your browser: Neon Leap one-button runner, Kitty Trail cat-and-yarn arcade, Memory Pairs daily card matching, and Star Breaker brick breaker. No download, no sign-up, works on phone and desktop.">
-<meta property="og:title" content="PlayLoop Daily — Free Browser Games">
-<meta property="og:description" content="Four quick browser games. No download, no sign-up.">
+<title>PlayLoop Daily — Nine Free Browser Games, No Download, No Sign-Up</title>
+<meta name="description" content="Play nine free mini games in your browser: Neon Leap, Kitty Trail, Memory Pairs, Star Breaker, Rocket Yard, Pocket Terra, Cat Market, Marginalia, Wobble Wheels. No download, no sign-up, works on phone and desktop. 九款免费浏览器小游戏，免下载、免注册，手机电脑都能玩。">
+<meta property="og:title" content="PlayLoop Daily — Nine Free Browser Games">
+<meta property="og:description" content="Nine quick browser games: Neon Leap, Kitty Trail, Memory Pairs, Star Breaker, Rocket Yard, Pocket Terra, Cat Market, Marginalia, Wobble Wheels. No download, no sign-up. 九款免费小游戏，免下载、免注册。">
 <meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
 <link rel="canonical" href="https://game.218060.xyz/">
 <meta property="og:url" content="https://game.218060.xyz/">
-<meta property="og:image" content="https://game.218060.xyz/games/kitty-trail-square.png">
+<meta property="og:image" content="https://game.218060.xyz/games/neon-leap-square.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="PlayLoop Daily — Free Browser Games">
-<meta name="twitter:description" content="Four quick browser games. No download, no sign-up.">
-<meta name="twitter:image" content="https://game.218060.xyz/games/kitty-trail-square.png">
+<meta name="twitter:title" content="PlayLoop Daily — Nine Free Browser Games">
+<meta name="twitter:description" content="Nine quick browser games. No download, no sign-up. 九款免费小游戏，免下载、免注册。">
+<meta name="twitter:image" content="https://game.218060.xyz/games/neon-leap-square.png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"PlayLoop Daily","description":"Free browser mini games with no download or sign-up.","url":"https://game.218060.xyz/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"PlayLoop Daily","description":"Nine free browser mini games with no download or sign-up.","url":"https://game.218060.xyz/"}</script>
 <style>
-:root{--bg:#0b1020;--card:#151c33;--line:#28335c;--txt:#eef2ff;--mut:#aab6d8;--acc:#37e0a0}
+:root{--bg:#0b1020;--card:#151c33;--line:#28335c;--txt:#eef2ff;--mut:#aab6d8;--acc:#37e0a0;--link:#7ee0c0}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#1d2b5c,var(--bg));color:var(--txt)}
 header,main,footer{max-width:1060px;margin:auto;padding:20px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px}
 .logo{font-size:28px;font-weight:800}.logo span{color:var(--acc)}
+.lang button{background:var(--card);color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer;font:inherit}
+.lang button[aria-pressed="true"]{color:#06281c;background:var(--acc);font-weight:800}
 .hero{text-align:center;padding:28px 10px 8px}.hero h1{font-size:clamp(30px,5vw,52px);margin:0 0 10px}.hero p{color:var(--mut);font-size:18px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin:26px 0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin:26px 0;align-items:stretch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;height:100%}
 .card img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
-.card div{padding:18px}.card p{color:var(--mut);line-height:1.55}
-.play{display:inline-block;background:var(--acc);color:#06281c;font-weight:800;padding:11px 22px;border-radius:999px;text-decoration:none}
-.alt{color:var(--mut);font-size:14px;margin-left:12px}
+.card-body{padding:18px;display:flex;flex-direction:column;flex:1}.card p{color:var(--mut);line-height:1.55}
+.actions{margin-top:auto;display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px}
+.play{display:inline-block;background:var(--acc);color:#06281c;font-weight:800;padding:11px 22px;border-radius:999px;text-decoration:none;white-space:nowrap}
+.alt{color:var(--link);font-size:14px;white-space:nowrap;text-underline-offset:3px}
 section{line-height:1.7;color:var(--mut)}section h2{color:var(--txt)}
+section a,footer a{color:var(--link);text-underline-offset:3px}
+section a:hover,footer a:hover,.alt:hover{color:var(--acc)}
 footer{color:var(--mut);text-align:center}
 </style>
 </head>
 <body>
-<header><div class="logo">PlayLoop <span>Daily</span></div></header>
+<header><div class="logo">PlayLoop <span>Daily</span></div>
+<div class="lang" role="group" aria-label="Language / 语言"><button type="button" data-lang="en" aria-pressed="true">EN</button> <button type="button" data-lang="zh" aria-pressed="false">中文</button></div></header>
 <main>
 <div class="hero">
-<h1>Free browser games, no download</h1>
-<p>Five quick games for phone and desktop. No sign-up, just play.</p>
+<h1 data-en="Free browser games, no download" data-zh="免费浏览器小游戏，免下载">Free browser games, no download</h1>
+<p data-en="Nine quick games for phone and desktop. No sign-up, just play." data-zh="九款小游戏，手机电脑都能玩。免注册，打开就玩。">Nine quick games for phone and desktop. No sign-up, just play.</p>
 </div>
 <div class="grid">
 <article class="card">
-<img src="games/neon-leap-square.png" alt="Neon Leap free one-button runner game">
-<div><h2>Neon Leap</h2>
-<p>A one-button neon runner. Tap to jump, hold to jump higher, chain ten courses together and draft a perk after every clear. Grab the golden shards and unlock the Daily Leap.</p>
-<a class="play" href="games/neon-leap.html">Play Neon Leap</a>
-<a class="alt" href="https://playgama.ai/play/whwy6nhqebwega">on Playgama</a></div>
-</article>
+<img src="games/neon-leap-square.png" alt="Neon Leap free online game" loading="lazy">
+<div class="card-body"><h2>Neon Leap</h2>
+<p data-en="One-tap runner across 10 levels with checkpoints and a Daily Leap. Time each jump, dodge the saws, chase the stars." data-zh="一键跑酷，10 关带检查点，还有每日一跃。把握起跳时机，躲开锯轮，收集星星。">One-tap runner across 10 levels with checkpoints and a Daily Leap. Time each jump, dodge the saws, chase the stars.</p>
+<div class="actions"><a class="play" href="games/neon-leap.html" data-en="Play Neon Leap" data-zh="玩霓虹跃迁">Play Neon Leap</a></div>
+</div></article>
 <article class="card">
-<img src="games/kitty-trail-square.png" alt="Kitty Trail free online cat game">
-<div><h2>Kitty Trail</h2>
-<p>Guide the kitty, eat fish, grow your yarn trail and chain rounds. Wrap-around walls, perk drafts and golden fish — easy to start, hard to put down.</p>
-<a class="play" href="games/kitty-trail.html">Play Kitty Trail</a>
-<a class="alt" href="https://playgama.ai/play/bggx2ciehwplg2">on Playgama</a></div>
-</article>
+<img src="games/kitty-trail-square.png" alt="Kitty Trail free online game" loading="lazy">
+<div class="card-body"><h2>Kitty Trail</h2>
+<p data-en="Guide the cat to fish and yarn in turn-based rounds. Draft a perk after each round and choose cozy wrap-around walls or classic solid walls." data-zh="回合制引导猫咪吃鱼、追毛线球，每轮后抽一个增益；可选环绕墙休闲模式或经典实墙。">Guide the cat to fish and yarn in turn-based rounds. Draft a perk after each round and choose cozy wrap-around walls or classic solid walls.</p>
+<div class="actions"><a class="play" href="games/kitty-trail.html" data-en="Play Kitty Trail" data-zh="玩猫咪小径">Play Kitty Trail</a></div>
+</div></article>
 <article class="card">
-<img src="games/memory-pairs-square.png" alt="Memory Pairs daily card matching game">
-<div><h2>Memory Pairs</h2>
-<p>A daily-seeded memory matching puzzle. Flip two cards, find every pair, earn stars and keep your daily streak alive. Three board sizes and a peek power-up.</p>
-<a class="play" href="games/memory-pairs.html">Play Memory Pairs</a>
-<a class="alt" href="https://playgama.ai/play/7yh6d337lgcuvb">on Playgama</a></div>
-</article>
+<img src="games/memory-pairs-square.png" alt="Memory Pairs free online game" loading="lazy">
+<div class="card-body"><h2>Memory Pairs</h2>
+<p data-en="Chain Expedition memory matching: clear 12 stations, draft one of four tools (Peek, Freeze, Lock, Shuffle), and merge relics every four stations for +15s checkpoints. Includes a daily expedition." data-zh="记忆配对远征：连过 12 站，每站后从 4 种道具（透视、冻结、锁定、洗牌）中抽一个；每 4 站合成遗迹并获得 +15 秒检查点，还有每日远征。">Chain Expedition memory matching: clear 12 stations, draft one of four tools (Peek, Freeze, Lock, Shuffle), and merge relics every four stations for +15s checkpoints. Includes a daily expedition.</p>
+<div class="actions"><a class="play" href="games/memory-pairs.html" data-en="Play Memory Pairs" data-zh="玩记忆配对">Play Memory Pairs</a><a class="alt" href="https://playgama.ai/play/7yh6d337lgcuvb" data-en="on Playgama" data-zh="Playgama 版">on Playgama</a></div>
+</div></article>
 <article class="card">
-<img src="games/star-breaker-square.png" alt="Star Breaker free brick breaker game">
-<div><h2>Star Breaker</h2>
-<p>A cosmic brick breaker. Bounce the star, smash every brick across 6 levels, catch power-ups and stack combo multipliers. Don't let the star fall.</p>
-<a class="play" href="games/star-breaker.html">Play Star Breaker</a>
-<a class="alt" href="https://playgama.ai/play/egoaqjzgrzzylp">on Playgama</a></div>
-</article>
+<img src="games/star-breaker-square.png" alt="Star Breaker free online game" loading="lazy">
+<div class="card-body"><h2>Star Breaker</h2>
+<p data-en="Cosmic brick breaker with three lives and combo multipliers. Smash each wall, then draft a gear to shape your run — plus a Daily Wall." data-zh="太空打砖块，3 条命与连击倍率。打碎每一面墙后抽一个齿轮，塑造这一局的打法，还有每日墙。">Cosmic brick breaker with three lives and combo multipliers. Smash each wall, then draft a gear to shape your run — plus a Daily Wall.</p>
+<div class="actions"><a class="play" href="games/star-breaker.html" data-en="Play Star Breaker" data-zh="玩星星打砖块">Play Star Breaker</a><a class="alt" href="https://playgama.ai/play/egoaqjzgrzzylp" data-en="on Playgama" data-zh="Playgama 版">on Playgama</a></div>
+</div></article>
 <article class="card">
-<img src="games/rocket-yard-square.png" alt="Rocket Yard build and launch rocket game">
-<div><h2>Rocket Yard</h2>
-<p>Build your own rocket from parts, launch it, earn credits and research better engines. Reach 300 m, then 18, 45 and 100 km — every flight pays, even the crashes.</p>
-<a class="play" href="games/rocket-yard.html">Play Rocket Yard</a>
-<a class="alt" href="https://playgama.ai/play/ifopxyu6b3wzb3">on Playgama</a></div>
-</article>
+<img src="games/rocket-yard-square.png" alt="Rocket Yard free online game" loading="lazy">
+<div class="card-body"><h2>Rocket Yard</h2>
+<p data-en="Build a rocket from parts, launch, stage, open the chute and land softly. Six altitude tiers, daily missions and streaks." data-zh="用零件拼火箭：发射、分离、开伞、软着陆。六档高度目标、每日任务与连签。">Build a rocket from parts, launch, stage, open the chute and land softly. Six altitude tiers, daily missions and streaks.</p>
+<div class="actions"><a class="play" href="games/rocket-yard.html" data-en="Play Rocket Yard" data-zh="玩火箭工坊">Play Rocket Yard</a><a class="alt" href="https://playgama.ai/play/ifopxyu6b3wzb3" data-en="on Playgama" data-zh="Playgama 版">on Playgama</a></div>
+</div></article>
 <article class="card">
-<img src="games/pocket-terra-square.png" alt="Pocket Terra dig build craft sandbox game">
-<div><h2>Pocket Terra</h2>
-<p>Dig, build and craft on a pocket island. Survive your first night, chase 12 island goals, fill the collection book — and yes, there is TNT.</p>
-<a class="play" href="games/pocket-terra.html">Play Pocket Terra</a>
-<a class="alt" href="https://playgama.ai/play/q7j7vhq6v4iqpu">on Playgama</a></div>
-</article>
+<img src="games/pocket-terra-square.png" alt="Pocket Terra free online game" loading="lazy">
+<div class="card-body"><h2>Pocket Terra</h2>
+<p data-en="A tiny blocky sandbox island: mine, craft, build and survive the night, with chapters and a daily island." data-zh="小小的方块沙盒岛：挖掘、合成、建造，熬过夜晚；有章节任务和每日小岛。">A tiny blocky sandbox island: mine, craft, build and survive the night, with chapters and a daily island.</p>
+<div class="actions"><a class="play" href="games/pocket-terra.html" data-en="Play Pocket Terra" data-zh="玩口袋大地">Play Pocket Terra</a></div>
+</div></article>
 <article class="card">
-<img src="games/cat-market-square.png" alt="Cat Market cozy shop management game">
-<div><h2>Cat Market</h2>
-<p>Run a cozy market as a cat. Stock the shelves, serve customers, hire helper cats and grow your little shop day by day.</p>
-<a class="play" href="games/cat-market.html">Play Cat Market</a>
-<a class="alt" href="https://playgama.ai/play/2b4t6clwzegp7t">on Playgama</a></div>
-</article>
+<img src="games/cat-market-square.png" alt="Cat Market free online game" loading="lazy">
+<div class="card-body"><h2>Cat Market</h2>
+<p data-en="Run a cat shop: stock shelves, serve customers and upgrade across six chapters in four-minute days." data-zh="经营猫咪小店：进货上架、招待顾客、升级店铺；六章任务，四分钟一天。">Run a cat shop: stock shelves, serve customers and upgrade across six chapters in four-minute days.</p>
+<div class="actions"><a class="play" href="games/cat-market.html" data-en="Play Cat Market" data-zh="玩猫咪市场">Play Cat Market</a></div>
+</div></article>
 <article class="card">
-<img src="games/marginalia-square.png" alt="Marginalia merge and restore a library game">
-<div><h2>Marginalia</h2>
-<p>Merge books, furniture and artifacts to restore an old library room by room. Fill orders, collect rare finds, light up the garden.</p>
-<a class="play" href="games/marginalia.html">Play Marginalia</a>
-<a class="alt" href="https://playgama.ai/play/k32qaomgobbh4y">on Playgama</a></div>
-</article>
+<img src="games/marginalia-square.png" alt="Marginalia free online game" loading="lazy">
+<div class="card-body"><h2>Marginalia</h2>
+<p data-en="Merge books, furniture and relics to restore three rooms, fill orders and collect 18 curios." data-zh="合成书籍、家具与文物，修复三间房、完成订单、收集 18 张藏品卡。">Merge books, furniture and relics to restore three rooms, fill orders and collect 18 curios.</p>
+<div class="actions"><a class="play" href="games/marginalia.html" data-en="Play Marginalia" data-zh="玩页边小记">Play Marginalia</a></div>
+</div></article>
 <article class="card">
-<img src="games/wobble-wheels-square.png" alt="Wobble Wheels physics driving balance game">
-<div><h2>Wobble Wheels</h2>
-<p>Drive a wobbly little car over hills and gaps. Feather the pedals, keep your balance, grab coins and stars across 24 levels.</p>
-<a class="play" href="games/wobble-wheels.html">Play Wobble Wheels</a>
-<a class="alt" href="https://playgama.ai/play/nnohzqr2wszb4f">on Playgama</a></div>
-</article>
+<img src="games/wobble-wheels-square.png" alt="Wobble Wheels free online game" loading="lazy">
+<div class="card-body"><h2>Wobble Wheels</h2>
+<p data-en="Physics driving over hills, bridges, snow and volcanoes: 24 levels, 72 stars, daily challenges." data-zh="物理驾驶翻山过桥、穿雪原与火山：24 关、72 颗星，还有每日挑战。">Physics driving over hills, bridges, snow and volcanoes: 24 levels, 72 stars, daily challenges.</p>
+<div class="actions"><a class="play" href="games/wobble-wheels.html" data-en="Play Wobble Wheels" data-zh="玩摇摇车">Play Wobble Wheels</a></div>
+</div></article>
 </div>
 <section>
-<h2>Quick games for a short break</h2>
-<p>Looking for a free one-button runner game online, a snake game, a memory card matching game for brain training, or a brick breaker you can play in the browser without installing anything? PlayLoop Daily games load instantly, work with keyboard, mouse and touch, and save your best scores on your device.</p>
-<h2>Also on itch.io</h2>
-<p>Prefer itch.io? Play <a href="https://playloopdaily.itch.io/neon-leap">Neon Leap</a>, <a href="https://playloopdaily.itch.io/kitty-trail">Kitty Trail</a>, <a href="https://playloopdaily.itch.io/memory-pairs">Memory Pairs</a> <a href="https://playloopdaily.itch.io/star-breaker">Star Breaker</a>  <a href="https://playloopdaily.itch.io/rocket-yard">Rocket Yard</a>, <a href="https://playloopdaily.itch.io/pocket-terra">Pocket Terra</a>, <a href="https://playloopdaily.itch.io/cat-market">Cat Market</a>  <a href="https://playloopdaily.itch.io/marginalia">Marginalia</a> and <a href="https://playloopdaily.itch.io/wobble-wheels">Wobble Wheels</a> there too.</p>
-<h2>Also on Playgama</h2>
-<p>Prefer Playgama? Play <a href="https://playgama.ai/play/whwy6nhqebwega">Neon Leap</a>, <a href="https://playgama.ai/play/bggx2ciehwplg2">Kitty Trail</a>, <a href="https://playgama.ai/play/7yh6d337lgcuvb">Memory Pairs</a>, <a href="https://playgama.ai/play/egoaqjzgrzzylp">Star Breaker</a>, <a href="https://playgama.ai/play/ifopxyu6b3wzb3">Rocket Yard</a>, <a href="https://playgama.ai/play/q7j7vhq6v4iqpu">Pocket Terra</a>, <a href="https://playgama.ai/play/2b4t6clwzegp7t">Cat Market</a>, <a href="https://playgama.ai/play/k32qaomgobbh4y">Marginalia</a> and <a href="https://playgama.ai/play/nnohzqr2wszb4f">Wobble Wheels</a> there too.</p>
+<h2 data-en="Quick games for a short break" data-zh="适合短暂休息的小游戏">Quick games for a short break</h2>
+<p data-en="Nine original mini games that load instantly in the browser, work with keyboard, mouse and touch, and save your best scores on your device." data-zh="九款原创小游戏在浏览器里即开即玩，支持键盘、鼠标与触控，最好成绩保存在你的设备上。">Nine original mini games that load instantly in the browser, work with keyboard, mouse and touch, and save your best scores on your device.</p>
+<h2 data-en="Also on itch.io" data-zh="也在 itch.io 上">Also on itch.io</h2>
+<p><a href="https://playloopdaily.itch.io/neon-leap">Neon Leap</a> · <a href="https://playloopdaily.itch.io/kitty-trail">Kitty Trail</a> · <a href="https://playloopdaily.itch.io/memory-pairs">Memory Pairs</a> · <a href="https://playloopdaily.itch.io/star-breaker">Star Breaker</a> · <a href="https://playloopdaily.itch.io/rocket-yard">Rocket Yard</a> · <a href="https://playloopdaily.itch.io/pocket-terra">Pocket Terra</a> · <a href="https://playloopdaily.itch.io/cat-market">Cat Market</a> · <a href="https://playloopdaily.itch.io/marginalia">Marginalia</a> · <a href="https://playloopdaily.itch.io/wobble-wheels">Wobble Wheels</a></p>
+<h2 data-en="Also on Playgama" data-zh="也在 Playgama 上">Also on Playgama</h2>
+<p><a href="https://playgama.ai/play/whwy6nhqebwega">Neon Leap</a> · <a href="https://playgama.ai/play/bggx2ciehwplg2">Kitty Trail</a> · <a href="https://playgama.ai/play/7yh6d337lgcuvb">Memory Pairs</a> · <a href="https://playgama.ai/play/egoaqjzgrzzylp">Star Breaker</a> · <a href="https://playgama.ai/play/ifopxyu6b3wzb3">Rocket Yard</a> · <a href="https://playgama.ai/play/q7j7vhq6v4iqpu">Pocket Terra</a> · <a href="https://playgama.ai/play/2b4t6clwzegp7t">Cat Market</a> · <a href="https://playgama.ai/play/k32qaomgobbh4y">Marginalia</a> · <a href="https://playgama.ai/play/nnohzqr2wszb4f">Wobble Wheels</a></p>
 </section>
 </main>
-<footer>PlayLoop Daily — new mini games, updated often.</footer>
+<footer data-en="PlayLoop Daily — nine mini games, updated often." data-zh="PlayLoop Daily — 九款小游戏，持续更新。">PlayLoop Daily — nine mini games, updated often.</footer>
+<script>
+(function(){
+function setLang(lang){
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+  document.querySelectorAll('[data-en]').forEach(function(el){ el.textContent = el.dataset[lang]; });
+  document.querySelectorAll('.lang button').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.lang === lang)); });
+  try{ localStorage.setItem('playloop_lang', lang); }catch(e){}
+}
+document.querySelectorAll('.lang button').forEach(function(b){ b.addEventListener('click', function(){ setLang(b.dataset.lang); }); });
+var saved = null;
+try{ saved = localStorage.getItem('playloop_lang'); }catch(e){}
+setLang(saved || ((navigator.language || '').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en'));
+})();
+</script>
 </body>
 </html>

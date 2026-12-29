@@ -60,7 +60,15 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .chip.coin-up{animation:coin-up .45s ease;border-color:#8fe3c0}
 #loadTip{font-size:13px;color:#d8cdea;min-height:18px}
 @media (max-width:640px){#hud{font-size:12px}#quest{order:5;flex-basis:100%}#panel{width:205px}#bannerSlot{width:min(320px,88vw);height:46px}}
+#rotateHint{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);z-index:7;display:none;pointer-events:none;max-width:92vw;text-align:center;background:rgba(43,29,58,.92);border:1px solid #ffd23f;color:#ffd23f;border-radius:999px;padding:7px 16px;font-size:13px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+@media (orientation:portrait) and (max-width:640px){#rotateHint{display:block}}
 </style>
+<meta property="og:title" content="Cat Market">
+<meta property="og:description" content="Cat Market - run a cozy little market as a cat. Stock shelves, serve animal customers, hire helper cats and grow your shop.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://game.218060.xyz/games/cat-market.html">
+<meta property="og:image" content="https://game.218060.xyz/games/cat-market-square.png">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
 <div id="loading" style="position:fixed;inset:0;background:#2b1d3a;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px">
@@ -123,15 +131,16 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
       <p id="versionLabel" style="font-size:11px;color:#d8cdea"></p>
     </div></div>
     <div class="modal" id="modalAd"><div class="card">
-      <h2 id="adTitle"></h2><p id="adText"></p>
+      <h2 id="adTitle"></h2><p id="adText"></p><p id="adNote" style="font-size:12px;color:#d8cdea"></p>
     </div></div>
+    <div id="rotateHint" aria-hidden="true"></div>
     <div id="bannerSlot"><span class="bnr-tag" id="bannerTag"></span><span class="bnr-txt" id="bannerTxt"></span></div>
   </div>
 </div>
 <script>
 "use strict";
 const CFG = {
-  "version": "2.4.0",
+  "version": "2.5.0",
   "shareUrl": "https://game.218060.xyz/games/cat-market.html",
   "daySeconds": 240,
   "startCoins": 20,
@@ -243,10 +252,11 @@ const I18N = {
   "langEnLabel": "EN",
   "langZhLabel": "中文",
   "versionLabel": "Version {v}",
-  "adTitle": "Advertisement",
+  "adTitle": "Ad break",
   "adLoading": "Loading ad...",
   "bannerTag": "AD",
-  "bannerText": "Cat Market - banner placement (menu)",
+  "bannerText": "Simulated ad — no real ad is shown here.",
+  "rotateHint": "Rotate your phone for a bigger view",
   "good_milk": "Milk",
   "good_bread": "Bread",
   "good_apple": "Apple",
@@ -367,8 +377,9 @@ const I18N = {
   "coinUnit": "{n}c",
   "goodUnlockedLabel": "Unlocked",
   "helperJoinedLabel": "Joined",
-  "adRewarded": "Advertisement ({id}) - finish the ad to claim your reward.",
-  "adInterstitial": "Advertisement ({id})",
+  "adRewarded": "Thanks for watching - your reward is coming right up.",
+  "adInterstitial": "A short break - back to your market in a moment.",
+  "adSimNote": "Simulated ad — no real ad is shown here.",
   "offlineTeaser": "While you were away: your helper cats earned {n} coins.",
   "offlineStats": "Your helper cats earned {n} coins while you were away.",
   "claimAmount": "Claim +{n} coins",
@@ -428,10 +439,11 @@ const I18N = {
   "langEnLabel": "EN",
   "langZhLabel": "中文",
   "versionLabel": "版本 {v}",
-  "adTitle": "广告",
+  "adTitle": "广告时间",
   "adLoading": "广告加载中…",
   "bannerTag": "广告",
-  "bannerText": "Cat Market · 横幅广告位（菜单）",
+  "bannerText": "模拟广告——这里不会显示真广告。",
+  "rotateHint": "横屏游玩，画面更大",
   "good_milk": "牛奶",
   "good_bread": "面包",
   "good_apple": "苹果",
@@ -552,8 +564,9 @@ const I18N = {
   "coinUnit": "{n}c",
   "goodUnlockedLabel": "已解锁",
   "helperJoinedLabel": "已加入",
-  "adRewarded": "广告（{id}）——看完即可领取奖励。",
-  "adInterstitial": "广告（{id}）",
+  "adRewarded": "感谢观看——奖励马上到账。",
+  "adInterstitial": "休息一下——马上回到你的小店。",
+  "adSimNote": "模拟广告——这里不会显示真广告。",
   "offlineTeaser": "离线收益：你不在时，帮手猫赚了 {n} 金币。",
   "offlineStats": "你不在时，帮手猫帮你赚了 {n} 金币。",
   "claimAmount": "领取 +{n} 金币",
@@ -611,8 +624,8 @@ function applyI18n(){
   set("settingsTitle","settingsTitle"); set("langLabel","langLabel");
   set("btnLangEn","langEnLabel"); set("btnLangZh","langZhLabel");
   set("versionLabel","versionLabel",{v:CFG.version});
-  set("adTitle","adTitle");
-  if(lastAd) set("adText", lastAd.rewarded?"adRewarded":"adInterstitial", {id:lastAd.id});
+  set("adTitle","adTitle"); set("adNote","adSimNote"); set("rotateHint","rotateHint");
+  if(lastAd) set("adText", lastAd.rewarded?"adRewarded":"adInterstitial");
   else set("adText","adLoading"); set("bannerTag","bannerTag"); set("bannerTxt","bannerText");
   const titles={btnShop:"btnShopTitle",btnRush:"btnRushTitle",btnBoost:"btnBoostTitle",
                 btnShare:"btnShareTitle",btnMute:"btnSoundTitle",btnPause:"btnPauseTitle",btnFull:"btnFullTitle"};
@@ -744,7 +757,8 @@ function showAd(id, cb){
   const done=()=>{ $("modalAd").style.display="none"; if(wasPlaying) bgm(true); if(cb)cb(); };
   const rewarded = adTypeOf(id)==="rewarded";
   lastAd = {id:id, rewarded:rewarded};
-  $("adText").textContent = rewarded ? t("adRewarded",{id:id}) : t("adInterstitial",{id:id});
+  $("adText").textContent = rewarded ? t("adRewarded") : t("adInterstitial");
+  $("adNote").textContent = t("adSimNote");
   try{
     if(window.bridge && bridge.advertisement){
       const p = rewarded ? bridge.advertisement.showRewarded(id)

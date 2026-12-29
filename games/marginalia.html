@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="description" content="Marginalia - merge books, furniture and relics to restore the library, the archive and the garden room by room.">
 <title>Marginalia</title>
+<meta property="og:title" content="Marginalia - PlayLoop Daily">
+<meta property="og:description" content="Merge books, furniture and relics to restore the library, the archive and the garden room by room.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://game.218060.xyz/games/marginalia.html">
+<meta property="og:image" content="https://game.218060.xyz/games/marginalia-square.png">
+<meta name="twitter:card" content="summary_large_image">
+
 <link rel="icon" href="https://game.218060.xyz/favicon.ico">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -47,6 +54,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   canvas{box-shadow:0 10px 40px rgba(36,29,44,.28);border-radius:6px}
 }
 @media (max-height:800px){#hud{padding:4px 8px;font-size:12px}button{padding:5px 9px}}
+.rot{display:none;position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:6;pointer-events:none;margin:0;max-width:92vw;text-align:center;background:rgba(36,29,44,.92);border:1px solid #f2c96b;color:#f2c96b;border-radius:999px;padding:6px 16px;font-size:13px;font-weight:700}
+@media (orientation:portrait) and (max-width:640px){.rot{display:block}}
 @media (max-width:640px){#hud{font-size:11px;gap:4px;padding:4px 6px}.chip{padding:2px 7px}button{padding:5px 8px;font-size:11px}#quest{order:5;flex-basis:100%;padding:2px 8px;min-width:0}#panel{width:196px}}
 </style>
 </head>
@@ -81,6 +90,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   <div id="stage">
     <canvas id="cv" width="960" height="540"></canvas>
     <div id="breath"></div>
+    <p class="rot" data-i18n="ui.rotate">Rotate your phone for a bigger view</p>
     <div id="tabs"></div>
     <div id="toast"></div>
     <div id="tutBar"><span id="tutText"></span><button data-i18n="ui.skip" id="btnSkipTut" class="ghost">Skip</button></div>
@@ -117,14 +127,14 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
       <div class="homelinks"><a href="https://game.218060.xyz/" target="_blank" rel="noopener">PlayLoop Daily</a><a href="https://game.218060.xyz/games/cat-market.html" target="_blank" rel="noopener">Cat Market</a><a href="https://game.218060.xyz/games/pocket-terra.html" target="_blank" rel="noopener">Pocket Terra</a></div>
     </div></div>
     <div class="modal" id="modalAd"><div class="card">
-      <h2 data-i18n="ad.title">Advertisement</h2><p id="adText" data-i18n="ad.body">Your reward is on its way...</p>
+      <h2 data-i18n="ad.title">Simulated ad</h2><p id="adText" data-i18n="ad.body">Simulated ad — no real ad is shown here. Your reward is on its way...</p>
     </div></div>
   </div>
 </div>
 <script>
 "use strict";
 const CFG = {
-  "version": "2.3.0",
+  "version": "2.4.0",
   "shareUrl": "https://game.218060.xyz/games/marginalia.html",
   "board": 7,
   "chains": [
@@ -416,9 +426,11 @@ const I18N = {
   "pause.body": "The library is waiting for you.",
   "pause.resume": "Resume",
   "pause.newLibrary": "New library",
-  "ad.title": "Advertisement",
-  "ad.body": "Your reward is on its way...",
-  "ad.reward": "Advertisement - your reward is on its way...",
+  "ad.title": "Simulated ad",
+  "ad.body": "Simulated ad — no real ad is shown here. Your reward is on its way...",
+  "ad.reward": "Simulated ad — no real ad is shown here. Your reward is on its way...",
+  "ad.simNote": "Simulated ad — no real ad is shown here.",
+  "ui.rotate": "Rotate your phone for a bigger view",
   "lang.label": "Language",
   "lang.en": "EN",
   "lang.zh": "中文",
@@ -716,9 +728,11 @@ const I18N = {
   "pause.body": "图书馆在等你回来。",
   "pause.resume": "继续",
   "pause.newLibrary": "新图书馆",
-  "ad.title": "广告",
-  "ad.body": "奖励马上就来……",
-  "ad.reward": "广告——奖励马上就来……",
+  "ad.title": "模拟广告",
+  "ad.body": "模拟广告——这里不会显示真广告。奖励马上就来……",
+  "ad.reward": "模拟广告——这里不会显示真广告。奖励马上就来……",
+  "ad.simNote": "模拟广告——这里不会显示真广告。",
+  "ui.rotate": "横屏游玩，画面更大",
   "lang.label": "语言",
   "lang.en": "EN",
   "lang.zh": "中文",
@@ -905,7 +919,7 @@ function showAd(id, cb){
   }catch(e){}
   // menu 是暂停横幅：不弹全屏遮罩，避免盖住暂停面板（平台暂停事件计数仍保留）
   if(id==="menu"){ if(wasPlaying && !S.paused) bgm(true); if(cb)cb(); return; }
-  $("adText").textContent = t("ad.reward");
+  $("adText").textContent = t(id==="room_complete" ? "ad.simNote" : "ad.reward");
   $("modalAd").style.display="flex";
   setTimeout(done, window.__MG_FAST_AD?60:1100);
 }

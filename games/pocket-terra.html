@@ -4,7 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Pocket Terra</title>
+<meta name="description" content="Dig, build and craft on a pocket island — survive your first night.">
 <link rel="icon" href="https://game.218060.xyz/favicon.ico">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Pocket Terra">
+<meta property="og:description" content="Dig, build and craft on a pocket island — survive your first night.">
+<meta property="og:url" content="https://game.218060.xyz/games/pocket-terra.html">
+<meta property="og:image" content="https://game.218060.xyz/games/pocket-terra-square.png">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
 <div id="app"></div>
@@ -346,7 +353,7 @@ button small{opacity:.75;font-weight:400;font-size:11px}
     showBanner: function (id) {
       window.__ptAdsLog.push({ type: "stub_banner", id: id, t: Date.now() });
       var slot = document.getElementById("bannerSlot");
-      if (slot) slot.innerHTML = '<div class="adbanner">' + (window.__PT_t ? window.__PT_t("ad.banner", { id: id }) : "") + "</div>";
+      if (slot) slot.innerHTML = '<div class="adbanner">' + (window.__PT_t ? window.__PT_t("ad.banner") : "") + "</div>";
     },
     hideBanner: function () {
       window.__ptAdsLog.push({ type: "stub_banner_hide", t: Date.now() });
@@ -365,7 +372,7 @@ button small{opacity:.75;font-weight:400;font-size:11px}
 
   /* ------------------------------------------------------------------ CFG */
   var CFG = {
-    version: "pt-v2.3",
+    version: "pt-v2.4",
     world: { w: 320, h: 112, tile: 16, bedrockY: 110 },
     time: { daySec: 300, nightSec: 120 },
     physics: { gravity: 26, move: 5.4, jump: 9.8, reach: 4, waterSlow: 0.7 },
@@ -506,7 +513,7 @@ button small{opacity:.75;font-weight:400;font-size:11px}
       "ui.menu": "Menu",
       "ui.resume": "Resume",
       "ui.moreGames": "More games ↗",
-      "ui.stubNote": "Local build — ad buttons are simulated, no real ads.",
+      "ui.stubNote": "Simulated ad — no real ad is shown here.",
       "ui.shareCard": "Share card",
       "ui.copyText": "Copy text",
       "ui.deathTitle": "You fainted",
@@ -640,7 +647,7 @@ button small{opacity:.75;font-weight:400;font-size:11px}
       "share.copyFail": "Copy failed — long-press the text",
       "fs.unavailable": "Fullscreen is not available here — the game already fills the window",
       "fs.blocked": "Fullscreen was blocked here — the game already fills the window",
-      "ad.banner": "Banner ad · {id} (local stub)"
+      "ad.banner": "Advertisement"
     },
     zh: {
       "name.grass": "草方块",
@@ -736,7 +743,7 @@ button small{opacity:.75;font-weight:400;font-size:11px}
       "ui.menu": "菜单",
       "ui.resume": "继续",
       "ui.moreGames": "更多游戏 ↗",
-      "ui.stubNote": "本地版——广告按钮是模拟的，没有真广告。",
+      "ui.stubNote": "模拟广告——这里不会显示真广告。",
       "ui.shareCard": "分享卡",
       "ui.copyText": "复制文字",
       "ui.deathTitle": "你晕倒了",
@@ -870,7 +877,7 @@ button small{opacity:.75;font-weight:400;font-size:11px}
       "share.copyFail": "复制失败——长按文字复制",
       "fs.unavailable": "这里不能全屏——游戏已经铺满窗口了",
       "fs.blocked": "全屏被拦下了——游戏已经铺满窗口了",
-      "ad.banner": "横幅广告 · {id}（本地模拟）"
+      "ad.banner": "广告"
     }
   };
   function detectLang() {
@@ -3033,7 +3040,7 @@ button small{opacity:.75;font-weight:400;font-size:11px}
     if (state.panel === "reward") renderRewardText();
     if (state.panel === "death") renderDeathText();
     var banner = document.querySelector(".adbanner");
-    if (banner) banner.textContent = t("ad.banner", { id: "menu" });
+    if (banner) banner.textContent = t("ad.banner");
   }
   function setLang(lang) {
     if (lang !== "en" && lang !== "zh") return false;

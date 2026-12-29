@@ -6,6 +6,12 @@
 <meta name="description" content="Kitty Trail — chase fish, dodge yarn tangles, chain rounds and draft perks. 追小鱼、躲毛线团，一轮轮选技能。">
 <title>Kitty Trail</title>
 <link rel="icon" href="https://game.218060.xyz/favicon.ico">
+<meta property="og:title" content="Kitty Trail">
+<meta property="og:description" content="Kitty Trail — chase fish, dodge yarn tangles, chain rounds and draft perks. 追小鱼、躲毛线团，一轮轮选技能。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://game.218060.xyz/games/kitty-trail.html">
+<meta property="og:image" content="https://game.218060.xyz/games/kitty-trail-square.png">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
 <script>
@@ -60,6 +66,7 @@ button:hover{border-color:var(--acc);color:#ffd23f}
 .dcard .ds{font-size:10.5px;color:var(--dim);line-height:1.25}
 .rowBtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 #muteBtn{position:absolute;top:8px;right:8px;z-index:25;padding:6px 8px;border-radius:12px;background:rgba(58,26,44,.92)}
+#pauseBtn{position:absolute;top:8px;left:8px;z-index:25;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border-radius:12px;background:rgba(58,26,44,.92);display:flex;align-items:center;justify-content:center;color:#ffd23f}
 #wrapBtn{font-size:12px;padding:6px 12px}
 .langRow{display:flex;gap:0;justify-content:center}
 .langBtn{font-size:12px;padding:5px 14px;border-radius:0}
@@ -147,6 +154,7 @@ body.desktop-ui .touchOnly{display:none!important}
     '<div class="goalBar"><i id="goalFill"></i></div>',
     '<div class="stageWrap" id="stageWrap"><div id="stage">',
       '<canvas id="cv" width="476" height="420"></canvas>',
+      '<button id="pauseBtn" class="hidden" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg></button>',
       '<button id="muteBtn"></button>',
       '<div class="overlay" id="ovTitle">',
         '<h2>Kitty Trail</h2>',
@@ -231,8 +239,8 @@ window.__KTAUDIO = {"bgm_kitty_trail.ogg":"data:audio/ogg;base64,T2dnUwACAAAAAAA
     const o = document.createElement("div");
     o.className = "overlay";
     o.style.zIndex = "40";
-    o.innerHTML = '<h2>'+tr("adStubTitle", null, "[AD STUB]")+'</h2><p>'+text+'</p><p class="sub">'+
-      tr("adStubNote", null, "Plain/itch build: ads are stubs — nothing is loaded, no real ad.")+'</p>';
+    o.innerHTML = '<h2>'+tr("adStubTitle", null, "Ad break")+'</h2><p>'+text+'</p><p class="sub">'+
+      tr("adStubNote", null, "Simulated ad — no real ad is shown here.")+'</p>';
     document.getElementById("stage").appendChild(o);
     setTimeout(()=>{ o.remove(); done(); }, 1100);
   }
@@ -255,12 +263,12 @@ window.__KTAUDIO = {"bgm_kitty_trail.ogg":"data:audio/ogg;base64,T2dnUwACAAAAAAA
     adBreak(placement, done){
       this.adLog.push({kind:"interstitial", placement, t:Date.now()});
       this.adShowing = true; soundRefreshSafe();
-      stubOverlay(tr("adStubInterstitial", {placement:placement}, "Interstitial stub · placement: "+placement), ()=>{ this.adShowing=false; soundRefreshSafe(); done && done(); });
+      stubOverlay(tr("adStubInterstitial", null, "A short break — back to the kittens in a moment."), ()=>{ this.adShowing=false; soundRefreshSafe(); done && done(); });
     },
     adReward(placement, onReward, onClose){
       this.adLog.push({kind:"rewarded", placement, t:Date.now()});
       this.adShowing = true; soundRefreshSafe();
-      stubOverlay(tr("adStubRewarded", {placement:placement}, "Rewarded stub · placement: "+placement), ()=>{
+      stubOverlay(tr("adStubRewarded", null, "Thanks for watching — your reward is coming right up."), ()=>{
         this.adShowing=false; soundRefreshSafe();
         onReward && onReward();     // stub always grants, so the ad path is testable offline
         onClose && onClose(true);
@@ -276,7 +284,7 @@ window.__KTAUDIO = {"bgm_kitty_trail.ogg":"data:audio/ogg;base64,T2dnUwACAAAAAAA
 </script>
 <script>
 /* =========================================================================
-   Kitty Trail v16 (v15 + explicit favicon link tags only; no gameplay/copy/numbers change)
+   Kitty Trail v17 (v16 + HUD pause button, player-facing simulated-ad copy, plain-build OG card; no gameplay/numbers change)
    Grid movement, food growth,
    obstacle collisions). All icons are canvas-drawn or inline SVG. NO emoji.
    Ad/saves go through window.__KTAdapter (stub adapter or Playgama bridge).
@@ -327,7 +335,8 @@ const I18N = {
     pauseRestart: "Restart round (perks kept)",
     pauseMenu: "Menu",
     pauseKeyNote: "Press Space or P to resume",
-    footNote: "Kitty Trail v16 · original procedural art & audio · part of the playloopdaily game set",
+    pauseBtn: "Pause",
+    footNote: "Kitty Trail v17 · original procedural art & audio · part of the playloopdaily game set",
     mute: "Mute",
     unmute: "Unmute",
     moreGames: "More games",
@@ -352,7 +361,7 @@ const I18N = {
     perkNextLv: " (lv {n})",
     perkTagLv: "lv{n}",
     shieldArmed: "Shield armed",
-    hintSteerTouch: "Swipe on the board or tap the <b>arrow pad</b> — eat fish to clear the round",
+    hintSteerTouch: "Swipe on the board or tap the <b>arrow pad</b> — eat fish to clear the round · tap the pause button (top left) to pause",
     hintSteerDesktop: "Arrow keys or <b>WASD</b> to steer · Space / P to pause — eat fish to clear the round",
     hintDraft: "Pick a perk — dying only restarts the current round and <b>keeps your perks</b>",
     perk_shield_name: "Shield",
@@ -363,10 +372,10 @@ const I18N = {
     perk_slow_desc: "Slows the kitty down. Stacks to level 2.",
     perk_double_name: "Double",
     perk_double_desc: "Fish count extra toward goal: lv1 = 2x, lv2 = 3x, lv3 = 4x.",
-    adStubTitle: "[AD STUB]",
-    adStubInterstitial: "Interstitial stub · placement: {placement}",
-    adStubRewarded: "Rewarded stub · placement: {placement}",
-    adStubNote: "Plain/itch build: ads are stubs — nothing is loaded, no real ad."
+    adStubTitle: "Ad break",
+    adStubInterstitial: "A short break — back to the kittens in a moment.",
+    adStubRewarded: "Thanks for watching — your reward is coming right up.",
+    adStubNote: "Simulated ad — no real ad is shown here."
   },
   zh: {
     subWrap: "猫妈妈带着小猫队——穿过边缘会绕回来。",
@@ -395,7 +404,8 @@ const I18N = {
     pauseRestart: "重开本轮（保留技能）",
     pauseMenu: "菜单",
     pauseKeyNote: "按空格或 P 继续",
-    footNote: "Kitty Trail v16 · 原创程序化美术与音频 · playloopdaily 游戏集",
+    pauseBtn: "暂停",
+    footNote: "Kitty Trail v17 · 原创程序化美术与音频 · playloopdaily 游戏集",
     mute: "静音",
     unmute: "取消静音",
     moreGames: "更多游戏",
@@ -420,7 +430,7 @@ const I18N = {
     perkNextLv: "（{n} 级）",
     perkTagLv: "{n} 级",
     shieldArmed: "护盾已就绪",
-    hintSteerTouch: "在棋盘上滑动或点<b>方向键</b>——吃小鱼过关",
+    hintSteerTouch: "在棋盘上滑动或点<b>方向键</b>——吃小鱼过关 · 点左上角暂停按钮可暂停",
     hintSteerDesktop: "方向键或 <b>WASD</b> 转向 · 空格 / P 暂停——吃小鱼过关",
     hintDraft: "选个技能——出局只重开本轮，<b>技能会保留</b>",
     perk_shield_name: "护盾",
@@ -431,10 +441,10 @@ const I18N = {
     perk_slow_desc: "让小猫慢下来，可叠到 2 级。",
     perk_double_name: "双倍",
     perk_double_desc: "小鱼计入目标翻倍：1 级 2 倍，2 级 3 倍，3 级 4 倍。",
-    adStubTitle: "[广告占位]",
-    adStubInterstitial: "插屏广告占位 · 广告位：{placement}",
-    adStubRewarded: "激励广告占位 · 广告位：{placement}",
-    adStubNote: "单文件/itch 版：广告为占位，不加载任何真实广告。"
+    adStubTitle: "广告时间",
+    adStubInterstitial: "休息一下——马上回到小猫队。",
+    adStubRewarded: "感谢观看——奖励马上到账。",
+    adStubNote: "模拟广告——这里不会显示真广告。"
   }
 };
 function detectLang(){
@@ -494,6 +504,7 @@ function applyLang(){
     else { a.removeAttribute("href"); a.classList.add("hidden"); }
   });
   const cvEl = $("cv"); if(cvEl) cvEl.setAttribute("aria-label", t("canvasLabel"));
+  const pb = $("pauseBtn"); if(pb){ pb.setAttribute("aria-label", t("pauseBtn")); pb.title = t("pauseBtn"); }
   document.querySelectorAll("#dpad button[data-dir]").forEach(b=>{
     b.setAttribute("aria-label", t("dir" + b.dataset.dir[0].toUpperCase() + b.dataset.dir.slice(1)));
   });
@@ -916,6 +927,7 @@ function showScreen(which){
   ["ovTitle","ovDead","ovDraft","ovPause"].forEach(id=>{ const n=$(id); if(n) n.classList.add("hidden"); });
   if(which){ const n=$(which); if(n) n.classList.remove("hidden"); }
   const pad = $("dpad"); if(pad) pad.classList.toggle("hidden", !(state==="playing" && isTouchUI()));
+  const pb = $("pauseBtn"); if(pb) pb.classList.toggle("hidden", state !== "playing");
   const idle = (state==="title" || state==="dead" || state==="draft");
   window.__KTAdapter.banner(idle, idle ? "menu" : null);
   fitLayout();
@@ -1895,6 +1907,7 @@ $("pauseMenuBtn").addEventListener("click", debounced(()=>{ if(state==="paused")
 $("rerollBtn").addEventListener("click", debounced(()=>{ if(state==="draft") rerollDraft(); }));
 $("skipBtn").addEventListener("click", debounced(()=>{ if(state==="draft") skipDraft(); }));
 $("muteBtn").addEventListener("click", debounced(()=>{ setMute(!muted); playSfx("click", 0.3); }));
+$("pauseBtn").addEventListener("click", debounced(()=>{ if(state==="playing") showPause(); }));
 document.querySelectorAll(".langBtn").forEach(b=>b.addEventListener("click", debounced(()=>setLang(b.dataset.lang))));
 $("wrapBtn").addEventListener("click", debounced(()=>{
   wrapWalls = !wrapWalls;

@@ -4,6 +4,12 @@
 <title>Neon Leap</title>
 <link rel="icon" href="https://game.218060.xyz/favicon.ico">
 <meta name="description" content="One-button neon auto-runner: tap to jump, hold for a higher jump, chain ten neon courses, collect shards and draft a perk after every clear.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Neon Leap">
+<meta property="og:description" content="One-button neon auto-runner: tap to jump, hold for a higher jump, chain ten neon courses, collect shards and draft a perk after every clear.">
+<meta property="og:url" content="https://game.218060.xyz/games/neon-leap.html">
+<meta property="og:image" content="https://game.218060.xyz/games/neon-leap-square.png">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 :root{--bg:#05070f;--card:#0d1224;--line:#2b3768;--txt:#eef2ff;--mut:#a7b4d6;--acc:#37e0a0;--acc2:#ffb84d;--haz:#ff5470;--cy:#4dc3ff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -120,6 +126,7 @@ button{font-family:inherit}
 @media (orientation:portrait) and (max-width:640px){.rot{display:block}}
 
 /* ---------- i18n: language switch + more-games (v4.3) ---------- */
+.ad-note{margin:7px 0 0;text-align:center;font-size:11px;line-height:1.45;color:var(--mut);overflow-wrap:break-word}
 .lang-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin-top:10px;font-size:12px;color:var(--mut)}
 .lang-switch{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
 .lang-btn{background:rgba(20,28,56,.9);color:var(--mut);border:0;font-weight:700;font-size:12.5px;padding:6px 16px;min-width:56px;cursor:pointer;font-family:inherit}
@@ -179,6 +186,7 @@ button{font-family:inherit}
       </div>
       <div class="foot"><span id="menuMsg"></span><button id="btnHow" class="link">How to play</button></div>
       <div class="lang-row"><span data-i18n="langLabel">Language</span><div class="lang-switch" role="group" data-i18n-aria="langAria" aria-label="Language"><button type="button" class="lang-btn" data-lang="en" data-i18n="langEn">EN</button><button type="button" class="lang-btn" data-lang="zh" data-i18n="langZh">中文</button></div></div>
+      <p class="ad-note" id="adNote" data-i18n="adNote">Simulated ad — no real ad is shown here.</p>
       <div id="how" class="how hidden">
         <span data-i18n-html="howJump"><b>Jump</b> with Space, Arrow Up, click or touch; keep holding for a higher jump</span> <span data-i18n-html="howHold">(tap clears spikes, hold clears tall blocks).</span><br>
         <span data-i18n-html="howHazards"><b>Spikes, blocks and pits</b> end the run.</span> <span data-i18n-html="howSaws"><b>Saws</b> slide on a rail: when the blade hangs low, jump it; when it rides high, stay on the ground and run under.</span><br>
@@ -423,7 +431,7 @@ function buildLevel(i){
  return {idx:i,name:def.name,speed:def.speed,dur:def.dur,len,pal,obs,cps,stars:genStars(i),far:genFar(i)};
 }
 "use strict";
-/* ================= Neon Leap v4.4 — auto-runner, one button, EN/中文 i18n (plain build) =================
+/* ================= Neon Leap v4.5 — auto-runner, one button, EN/中文 i18n (plain build) =================
    Tap / Space / click to jump, hold for a higher jump. Ten hand-authored courses,
    two checkpoints each (rewarded revive), 3-star rating, skins, best completion %.
    adBreak / adReward / adBanner are no-ops in this build; the Playgama build injects bridge calls. */
@@ -478,6 +486,7 @@ const I18N={
   "langAria":"Language",
   "langEn":"EN",
   "langZh":"中文",
+  "adNote":"Simulated ad — no real ad is shown here.",
   "metaDesc":"One-button neon auto-runner: tap to jump, hold for a higher jump, chain ten neon courses, collect shards and draft a perk after every clear.",
   "courseLabel":"COURSE {n}",
   "dailyKicker":"DAILY LEAP",
@@ -602,6 +611,7 @@ const I18N={
   "langAria":"语言",
   "langEn":"EN",
   "langZh":"中文",
+  "adNote":"模拟广告——这里不会显示真广告。",
   "metaDesc":"单键霓虹跑酷：点按跳跃、按住跳更高，连锁挑战十条赛道，收集碎片，每关后抽增益。",
   "courseLabel":"第 {n} 关",
   "dailyKicker":"每日一跃",

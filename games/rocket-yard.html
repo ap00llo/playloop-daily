@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="description" content="Rocket Yard — snap parts together, light the engine and chase the sky.">
 <link rel="icon" href="https://game.218060.xyz/favicon.ico">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Rocket Yard">
+<meta property="og:description" content="Rocket Yard — snap parts together, light the engine and chase the sky.">
+<meta property="og:url" content="https://game.218060.xyz/games/rocket-yard.html">
+<meta property="og:image" content="https://game.218060.xyz/games/rocket-yard-square.png">
+<meta name="twitter:card" content="summary_large_image">
 <title>Rocket Yard</title>
 </head>
 <body>
@@ -434,7 +440,7 @@ body.lab-on .labbtn svg{width:17px;height:17px}
         '</div>',
       '</div>',
     '</div>',
-    '<p class="footNote" id="footNote">Rocket Yard v8 · original procedural art &amp; audio · part of the playloopdaily game set</p>'
+    '<p class="footNote" id="footNote">Rocket Yard v9 · original procedural art &amp; audio · part of the playloopdaily game set</p>'
   ].join("");
   document.body.appendChild(main);
 
@@ -511,12 +517,12 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
     adBreak(placement, done){
       this.adLog.push({kind:"interstitial", placement, t:Date.now()});
       this.adShowing = true; soundRefreshSafe();
-      stubOverlay((window.__RYT ? window.__RYT("adStubInter", {id: placement}) : "Interstitial stub · placement: " + placement), ()=>{ this.adShowing = false; soundRefreshSafe(); done && done(); });
+      stubOverlay((window.__RYT ? window.__RYT("adStubInter") : "Your game continues in a moment."), ()=>{ this.adShowing = false; soundRefreshSafe(); done && done(); });
     },
     adReward(placement, onReward, onClose){
       this.adLog.push({kind:"rewarded", placement, t:Date.now()});
       this.adShowing = true; soundRefreshSafe();
-      stubOverlay((window.__RYT ? window.__RYT("adStubReward", {id: placement}) : "Rewarded stub · placement: " + placement), ()=>{
+      stubOverlay((window.__RYT ? window.__RYT("adStubReward") : "Your reward is on its way."), ()=>{
         this.adShowing = false; soundRefreshSafe();
         onReward && onReward();     // stub always grants, so the ad path is testable offline
         onClose && onClose(true);
@@ -530,7 +536,7 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
 
 </script>
 <script>
-/* Rocket Yard v8 — build bay, flight physics, canvas art, UI wiring.
+/* Rocket Yard v9 — build bay, flight physics, canvas art, UI wiring.
    v8: 6-step ladder 300 m -> 3/8/20/45/100 km (safe recovery leaves the ladder,
    landing still pays its bonus), crash flight pay halved with the reason on the
    settlement line, favicon link in all builds. Unlock part indices unchanged
@@ -624,7 +630,7 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
       "ffLabel": "Flight speed: auto or manual",
       "ffTitle": "Tap to take over speed: AUTO, 1x, 2x, 4x",
       "leftLabel": "Nudge left", "rightLabel": "Nudge right",
-      "footNote": "Rocket Yard v8 · original procedural art & audio · part of the playloopdaily game set",
+      "footNote": "Rocket Yard v9 · original procedural art & audio · part of the playloopdaily game set",
       "adBadge": "AD", "slotLabel": "Design {n}",
       "stepDone": "6/6 done",
       "titleProgressAll": "All 6 steps cleared — free build!",
@@ -767,10 +773,10 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
       "windCalm": "WIND calm", "windDir": "WIND {arrow} {v}",
       "replayBanner": "REPLAY · slow motion",
       "orbitBanner": "ORBIT LINE · 100 km",
-      "adStubTitle": "[AD STUB]",
-      "adStubNote": "Plain/itch build: ads are stubs — nothing is loaded, no real ad.",
-      "adStubInter": "Interstitial stub · placement: {id}",
-      "adStubReward": "Rewarded stub · placement: {id}",
+      "adStubTitle": "Advertisement",
+      "adStubNote": "Simulated ad — no real ad is shown here.",
+      "adStubInter": "Your game continues in a moment.",
+      "adStubReward": "Your reward is on its way.",
       "part.pod.name": "Capsule", "part.pod.desc": "Crew capsule — every rocket needs one.",
       "part.chute.name": "Parachute", "part.chute.desc": "Slow the fall with CHUTE.",
       "part.tank_s.name": "Small tank", "part.tank_s.desc": "50 L of fuel.",
@@ -882,7 +888,7 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
       "ffLabel": "飞行速度：自动或手动",
       "ffTitle": "点按接管速度：AUTO、1x、2x、4x",
       "leftLabel": "向左推", "rightLabel": "向右推",
-      "footNote": "Rocket Yard v8 · 原创程序化美术与音效 · playloopdaily 游戏集",
+      "footNote": "Rocket Yard v9 · 原创程序化美术与音效 · playloopdaily 游戏集",
       "adBadge": "广告", "slotLabel": "设计 {n}",
       "stepDone": "6/6 完成",
       "titleProgressAll": "6 个阶段全过 — 自由建造！",
@@ -1025,10 +1031,10 @@ window.__RYAUDIO = {"bgm_rocket_yard":"data:audio/ogg;base64,T2dnUwACAAAAAAAAAAB
       "windCalm": "风 平静", "windDir": "风 {arrow} {v}",
       "replayBanner": "回放 · 慢动作",
       "orbitBanner": "轨道线 · 100 km",
-      "adStubTitle": "[广告占位]",
-      "adStubNote": "plain/itch 版：广告是占位 — 不加载任何东西，没有真广告。",
-      "adStubInter": "插屏占位 · 广告位：{id}",
-      "adStubReward": "激励占位 · 广告位：{id}",
+      "adStubTitle": "广告",
+      "adStubNote": "模拟广告——这里不会显示真广告。",
+      "adStubInter": "游戏马上继续。",
+      "adStubReward": "奖励马上到账。",
       "part.pod.name": "指令舱", "part.pod.desc": "乘员舱 — 每枚火箭都得有。",
       "part.chute.name": "降落伞", "part.chute.desc": "点开伞减速下降。",
       "part.tank_s.name": "小燃料箱", "part.tank_s.desc": "50 L 燃料。",
