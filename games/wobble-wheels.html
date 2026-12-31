@@ -1372,7 +1372,57 @@ if (typeof window !== 'undefined') window.WWCore = WWCore;
 </script>
 <style>@media(pointer:coarse){button,[role=button]{position:relative}button::after,[role=button]::after{content:'';position:absolute;inset:-8px;min-height:44px}}
 #p0rotate{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:9999;background:rgba(10,16,28,.92);color:#fff;border:1px solid #7ee0c0;border-radius:999px;padding:12px 18px;font-size:15px;display:none}
-@media(orientation:portrait) and (max-width:600px){#p0rotate{display:block}}</style></head>
+@media(orientation:portrait) and (max-width:600px){#p0rotate{display:block}}</style><script id="pl-p1">
+/* P1 shared: language follow + analytics + share + hit areas */
+(function(){
+  try{
+    var s=localStorage.getItem('playloop_lang');
+    if(s==='zh'||s==='en'){
+      window.__PL_LANG=s;
+      try{Object.defineProperty(navigator,'language',{configurable:true,get:function(){return s==='zh'?'zh-CN':'en-US';}});}catch(e){}
+    }
+  }catch(e){}
+  document.addEventListener('click',function(e){
+    var t=e.target, el=t&&t.closest?t.closest('[data-lang],.langBtn,.lang-btn,#langZh,#langEn,#btnLangZh,#btnLangEn,#langZhBtn,#langEnBtn'):null;
+    if(!el)return;
+    var v=el.getAttribute('data-lang');
+    if(!v){ var k=(el.id||'')+' '+(el.className||''); v=/zh/i.test(k)?'zh':(/en/i.test(k)?'en':null); }
+    if(v==='zh'||v==='en'){ try{localStorage.setItem('playloop_lang',v);}catch(e){} }
+  },true);
+  window.plTrack=function(n,p){ try{ if(window.umami&&typeof window.umami.track==='function') window.umami.track(n,p||{}); }catch(e){} };
+  window.plShare=function(o){
+    o=o||{};
+    var base=o.url||location.href;
+    var url=base+(base.indexOf('?')>=0?'&':'?')+'utm_source=share';
+    var title=o.title||document.title;
+    var text=o.text||'';
+    var body=(text?text+' ':'')+url;
+    function done(m){ try{ if(o.onDone)o.onDone(m); }catch(e){} }
+    function fallback(){ window.plTrack('share_click',{method:'fallback'}); try{ window.prompt(o.copyLabel||'Copy link',body); }catch(e){} done('prompt'); }
+    function copy(){ try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(body).then(function(){ window.plTrack('share_click',{method:'clipboard'}); done('copied'); },fallback); return; } }catch(e){} fallback(); }
+    try{
+      if(navigator.share){ window.plTrack('share_click',{method:'native'}); navigator.share({title:title,text:body,url:url}).then(function(){done('shared');},function(err){ if(err&&err.name==='AbortError'){done('cancelled');} else { copy(); } }); return; }
+    }catch(e){}
+    copy();
+  };
+  window.plTrack('page_view',{path:location.pathname});
+  document.addEventListener('click',function(e){
+    var t=e.target, el=t&&t.closest?t.closest('[id]'):null; if(!el) return;
+    var id=(el.id||'');
+    if(/^(play|playBtn|btnPlay|startBtn|start|daily|dailyBtn)$/.test(id)) window.plTrack('game_start',{via:id});
+    if(/ad/i.test(id)&&/btn|Btn|ad|Ad/.test(id)) window.plTrack('ad_click',{via:id});
+  },true);
+  window.addEventListener('pagehide',function(){ window.plTrack('game_quit',{path:location.pathname}); });
+  try{
+    var d=new Date(), today=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    var last=localStorage.getItem('pl_last_visit');
+    if(last&&last!==today&&localStorage.getItem('kt_daily')) window.plTrack('daily_return',{last:last});
+    localStorage.setItem('pl_last_visit',today);
+  }catch(e){}
+})();
+</script>
+<style id="pl-p1-css">#pauseBtn,#btnPause,#pause,#muteBtn,#mute{min-width:44px;min-height:44px}#pauseBtn::after,#btnPause::after,#pause::after,#muteBtn::after,#mute::after{content:"";position:absolute;left:50%;top:50%;width:100%;height:100%;min-width:48px;min-height:48px;transform:translate(-50%,-50%);background:transparent;pointer-events:auto}.pl-share{display:inline-flex;align-items:center;gap:6px;min-height:44px}</style>
+</head>
 <body>
 <canvas id="cv"></canvas>
 <script>/* Wobble Wheels 摇摇车 UI 壳 V6（全部 canvas 自绘，原创素材；激励按钮按平台规范带 🎬 图标）
