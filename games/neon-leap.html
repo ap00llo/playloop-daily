@@ -136,7 +136,9 @@ button{font-family:inherit}
 .big,.ghost{max-width:92vw;white-space:normal;text-align:center}
 
 </style>
-</head>
+<style>@media(pointer:coarse){button,[role=button]{position:relative}button::after,[role=button]::after{content:'';position:absolute;inset:-8px;min-height:44px}}
+#p0rotate{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:9999;background:rgba(10,16,28,.92);color:#fff;border:1px solid #7ee0c0;border-radius:999px;padding:12px 18px;font-size:15px;display:none}
+@media(orientation:portrait) and (max-width:600px){#p0rotate{display:block}}</style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
@@ -1450,5 +1452,7 @@ if(location.hash==="#qa"){
 /* PLAYGAMA_INJECT */
 </script>
 <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7c1e13e37eed43c490fbc33dcd19b76c"}'></script><!-- End Cloudflare Web Analytics -->
+<button id="p0rotate" type="button">⟳ 横屏玩 / Play landscape</button>
+<script>document.getElementById('p0rotate').addEventListener('click',function(){try{var p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();var go=function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){});}catch(e){}};if(p&&p.then)p.then(go).catch(go);else go();}catch(e){}});</script>
 </body>
 </html>
