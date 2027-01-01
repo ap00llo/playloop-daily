@@ -51,7 +51,7 @@
   document.addEventListener('click',function(e){
     var t=e.target, el=t&&t.closest?t.closest('[id]'):null; if(!el) return;
     var id=(el.id||'');
-    if(/^(play|playBtn|btnPlay|startBtn|start|daily|dailyBtn)$/.test(id)) window.plTrack('game_start',{via:id});
+    if(/^(play|playBtn|btnPlay|startBtn|btnStart|start|ovBtn|daily|dailyBtn|playChain|btnLaunch|launch)$/i.test(id)) window.plTrack('game_start',{via:id});
     if(/ad/i.test(id)&&/btn|Btn|ad|Ad/.test(id)) window.plTrack('ad_click',{via:id});
   },true);
   window.addEventListener('pagehide',function(){ window.plTrack('game_quit',{path:location.pathname}); });
@@ -1140,7 +1140,7 @@ button small{opacity:.75;font-weight:400;font-size:12px}
   var keys = { left: false, right: false, jump: false };
   var saveTimer = null;
   var nightSpawnT = 0, daySpawnT = 0;
-  var nightWarned = false, dailyCheckT = 0, duskWarned60 = false;
+  var nightWarned = false, dailyCheckT = 0, duskWarned60 = false, completeSent = false;
   var lastTipId = null, slot8WasTnt = false;
   var USE_KEYS = { dirt: 1, cobble: 1, planks: 1, log: 1, sand: 1, torch: 1, door: 1, ladder: 1, bench: 1, furnace: 1, tnt: 1 };
   function useText(key) { return USE_KEYS[key] ? t("use." + key) : ""; }
@@ -1362,12 +1362,14 @@ button small{opacity:.75;font-weight:400;font-size:12px}
     for (var k in CFG.startKit) state.inv[k] = CFG.startKit[k];
     state.quests = { chapter: 1, done: [] };
     state.stats = defaultStats();
-    state.daily = { date: todayUTC(), id: "", progress: 0, done: false, rerolled: false };
-    pickDailyTask(false);
+    /* daily record is per UTC day, not per run: keep streak/done across run resets */
+    if (!state.daily || state.daily.date !== todayUTC()) dailyRollover();
+    if (!state.daily.id) pickDailyTask(false);
     mobs = [];
     particles = [];
     player.x = world.spawn.x; player.y = world.spawn.y; player.vx = 0; player.vy = 0; player.dig = null;
     state.unlockedFree = false;
+    completeSent = false;
     lastTipId = null; slot8WasTnt = false; duskWarned60 = false; nightWarned = false;
   }
 
@@ -1683,15 +1685,14 @@ button small{opacity:.75;font-weight:400;font-size:12px}
     }
     var dbtn = $("dailyBtn");
     if (dbtn) {
-      dbtn.disabled = !state.unlockedFree;
-      dbtn.textContent = dbtn.dataset.arm === "1" ? t("menu.dailyArm") : t(state.unlockedFree ? "menu.daily" : "menu.dailyLocked");
+      dbtn.disabled = false;
+      dbtn.textContent = (dbtn.dataset.arm === "1" ? t("menu.dailyArm") : t("menu.daily")) + " · UTC " + todayUTC();
     }
     var rbtn = $("rerollBtn");
     if (rbtn) {
       var def = dailyTaskDef();
-      var unlocked = state.unlockedFree;
-      rbtn.disabled = !unlocked || state.daily.rerolled;
-      rbtn.innerHTML = !unlocked ? t("menu.rerollLocked") : (state.daily.rerolled ? t("menu.rerolled") : t("menu.reroll", { task: dailyText(def) }));
+      rbtn.disabled = state.daily.rerolled;
+      rbtn.innerHTML = state.daily.rerolled ? t("menu.rerolled") : t("menu.reroll", { task: dailyText(def) });
     }
     var sbtn = $("starterBtn");
     if (sbtn) { sbtn.disabled = state.starterUsed; sbtn.innerHTML = t(state.starterUsed ? "menu.starterClaimed" : "menu.starter"); }
@@ -1876,7 +1877,8 @@ button small{opacity:.75;font-weight:400;font-size:12px}
       rv.innerHTML = canRevive ? t("death.revive") : t(state.phase === "night" ? "death.revived" : "death.reviveNightBtn");
     }
   }
-  function die() {
+  function die(){
+    if(!completeSent){ completeSent = true; window.plTrack&&window.plTrack('game_complete',{game:'pocket-terra',trigger:'death',depth:depthNow(),days:state.stats.days,placed:state.stats.blocksPlacedTotal}); }
     state.dead = true;
     player.dig = null;
     pointer.down = false;
@@ -1890,7 +1892,7 @@ button small{opacity:.75;font-weight:400;font-size:12px}
     if (state.reviveUsedNight) { toast(t("death.alreadyRevived")); return; }
     showRewarded("revive").then(function (ok) {
       if (!ok) { toast(t("death.adFail")); return; }
-      state.reviveUsedNight = true;
+      state.reviveUsedNight = true; completeSent = false;
       state.hp = CFG.player.hp;
       state.dead = false;
       player.hurtT = 1.0;
@@ -1901,6 +1903,7 @@ button small{opacity:.75;font-weight:400;font-size:12px}
     });
   }
   function respawn() {
+    completeSent = false;
     state.dead = false;
     state.hp = CFG.player.hp;
     player.hurtT = 0.6;
@@ -2041,8 +2044,11 @@ button small{opacity:.75;font-weight:400;font-size:12px}
     var cur = getTile(x, y);
     if (cur !== 0) return false;
     if (Math.abs(x + 0.5 - player.x) > CFG.physics.reach || Math.abs(y + 0.5 - (player.y - 0.9)) > CFG.physics.reach) return false;
-    // don't place inside the player
-    if (BLOCK[id].solid && x + 1 > player.x - CFG.player.w / 2 && x < player.x + CFG.player.w / 2 && y + 1 > player.y - CFG.player.h && y < player.y) return false;
+    // don't place inside the player. P2 fix: a cell whose top edge only *touches* the feet
+    // (pillar-jump / stacking in a 1-wide shaft) is no longer treated as inside the body —
+    // the old inclusive bound rejected every block placed right under the feet while airborne.
+    if (BLOCK[id].solid && x + 1 > player.x - CFG.player.w / 2 && x < player.x + CFG.player.w / 2
+        && y + 1 > player.y - CFG.player.h + 0.02 && y < player.y - 0.02) return false;
     if (invCount(key) <= 0) return false;
     invTake(key, 1);
     setTile(x, y, id);
@@ -2307,15 +2313,15 @@ button small{opacity:.75;font-weight:400;font-size:12px}
   function copyShare() {
     var txt = shareText();
     var done = function () { toast(t("share.copied")); };
-    var fail = function () {
-      try {
-        var ta = document.createElement("textarea");
-        ta.value = txt; document.body.appendChild(ta); ta.select();
-        document.execCommand("copy"); document.body.removeChild(ta); done();
-      } catch (e) { toast(t("share.copyFail")); }
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, fail);
-    else fail();
+    if (window.plShare) {
+      window.plShare({ title: "Pocket Terra", text: txt, url: CFG.shareUrl, onDone: function (m) { if (m === "copied") done(); } });
+      return;
+    }
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = txt; document.body.appendChild(ta); ta.select();
+      document.execCommand("copy"); document.body.removeChild(ta); done();
+    } catch (e) { toast(t("share.copyFail")); }
   }
 
   /* -------------------------------------------------------------- fullscreen */
@@ -2944,7 +2950,6 @@ button small{opacity:.75;font-weight:400;font-size:12px}
       });
     });
     $("dailyBtn").addEventListener("click", function () {
-      if (!state.unlockedFree) { toast(t("daily.lockedToast")); return; }
       var btn = $("dailyBtn");
       if (btn.dataset.arm !== "1") {
         btn.dataset.arm = "1"; btn.textContent = t("menu.dailyArm");
@@ -2959,7 +2964,6 @@ button small{opacity:.75;font-weight:400;font-size:12px}
       updateHud(); saveNow();
     });
     $("rerollBtn").addEventListener("click", function () {
-      if (!state.unlockedFree) { toast(t("daily.lockedToast")); return; }
       if (state.daily.rerolled) { toast(t("daily.alreadyRerolled")); return; }
       showRewarded("reroll_daily").then(function (ok) {
         if (!ok) { toast(t("daily.rerollAdFail")); return; }
@@ -3305,5 +3309,139 @@ button small{opacity:.75;font-weight:400;font-size:12px}
 
 </script>
 <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7c1e13e37eed43c490fbc33dcd19b76c"}'></script><!-- End Cloudflare Web Analytics -->
+<script id="pl-p2">
+/* P2 shared: first-run guard + analytics + share normalisation + daily helper.
+   Injected inline as <script id="pl-p2"> into every game except rocket-yard (read-only batch). */
+(function () {
+  var P = window.plTrack || function () {};
+  var today = function () {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  };
+  var utcToday = function () { return new Date().toISOString().slice(0, 10); };
+
+  /* ---------- 1. result-screen shield: block accidental share/ad taps ---------- */
+  var shieldUntil = 0, seen = new WeakMap();
+  var OV_SEL = '[id*="ov"],[id*="Over"],[id*="over"],[id*="dead"],[id*="Dead"],[class*="overlay"],[class*="modal"]';
+  var RISK_SEL = '[data-share],.pl-share,#shareBtn,#btnShare,#btnShare2,#btnPauseShare,#btnRoomShare,#btnSkipTut,' +
+    '[data-ad],[id^="ad_"],[id^="ad-"],[id*="AdSlot"],[id*="adSlot"],[id*="Rewarded"],[id*="rewarded"],[id*="btnAd"],[id*="AdBtn"]';
+  function risky(t) { return t && t.closest && t.closest(RISK_SEL); }
+  setInterval(function () {
+    var els = document.querySelectorAll(OV_SEL), i, e, vis, prev;
+    for (i = 0; i < els.length; i++) {
+      e = els[i];
+      vis = e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
+      prev = seen.get(e);
+      if (vis && !prev) shieldUntil = Date.now() + 700;
+      seen.set(e, vis);
+    }
+  }, 120);
+  document.addEventListener('click', function (ev) {
+    if (Date.now() < shieldUntil && risky(ev.target)) { ev.preventDefault(); ev.stopPropagation(); }
+  }, true);
+  document.addEventListener('keydown', function (ev) {
+    if ((ev.key === ' ' || ev.key === 'Enter') && Date.now() < shieldUntil && risky(document.activeElement)) {
+      ev.preventDefault(); ev.stopPropagation();
+    }
+  }, true);
+
+  /* ---------- 2. first input + retry + tutorial_skip ---------- */
+  var firstDone = false;
+  function onFirst(e) {
+    if (firstDone) return; firstDone = true;
+    P('first_input', { type: e.type, path: location.pathname });
+  }
+  ['pointerdown', 'touchstart', 'keydown'].forEach(function (n) { document.addEventListener(n, onFirst, true); });
+
+  document.addEventListener('click', function (e) {
+    var t = e.target, el;
+    if (!t || !t.closest) return;
+    el = t.closest('#again,#btnAgain,#retry,#btnRetry,#restart,#btnRestart,#btnRetry2,#playAgain');
+    if (el) P('retry', { via: el.id || 'btn' });
+    el = t.closest('#btnSkipTut,#skipTut,#tutSkip,.skip-tut,[data-skip-tut]');
+    if (el) P('tutorial_skip', { via: el.id || 'btn' });
+  }, true);
+
+  /* ---------- 3. ad_impression: only when a labelled ad/simulated slot is really on screen ----------
+     Never match generic status banners (#banner / role=status): the slot must be an ad container
+     whose visible text explicitly labels itself as an ad (or simulated ad). */
+  var AD_SEL = '[data-ad-slot],[data-ad],[id*="adSlot"],[id*="AdSlot"],[id*="adBanner"],[id*="AdBanner"],' +
+    '#bannerSlot,[class*="adbanner"],[class*="adSim"],[id*="modalAd"]';
+  var AD_TXT = /(^|[^a-z])ad([^a-z]|$)|advert|sponsor|simulat|广告|模拟/i;
+  var adShown = new WeakMap();
+  setInterval(function () {
+    var els = document.querySelectorAll(AD_SEL), i, e, vis, txt;
+    for (i = 0; i < els.length; i++) {
+      e = els[i];
+      if (e.closest && e.closest('[role="status"]')) continue;
+      vis = e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
+      txt = (e.textContent || '').replace(/\s+/g, ' ').trim();
+      if (vis && txt.length > 0 && AD_TXT.test(txt) && !adShown.get(e)) {
+        adShown.set(e, true);
+        P('ad_impression', { slot: e.id || 'slot', simulated: /simulat|模拟/i.test(txt) ? true : false });
+      }
+    }
+  }, 400);
+
+  /* ---------- 4. daily_return (first visit of a new day when a daily record exists) ---------- */
+  try {
+    var td = today(), last = localStorage.getItem('pl_last_visit');
+    if (last && last !== td && (localStorage.getItem('kt_daily') || localStorage.getItem('pl_daily'))) {
+      P('daily_return', { last: last });
+    }
+    localStorage.setItem('pl_last_visit', td);
+  } catch (e) {}
+
+  /* ---------- 5. share normalisation: date + precise text cap ---------- */
+  var rawShare = window.plShare;
+  if (rawShare) {
+    window.plShare = function (o) {
+      o = o || {};
+      var t = (o.text || '').replace(/\s+/g, ' ').trim();
+      if (t.length > 220) t = t.slice(0, 217) + '…';
+      if (t.indexOf(today()) < 0) t = (t ? t + ' · ' : '') + today();
+      o.text = t;
+      o.url = o.url || location.href;
+      return rawShare(o);
+    };
+  }
+
+  /* ---------- 6. daily helper: UTC date seed + streak with weekly freeze ---------- */
+  function weekKey(d) {
+    var x = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+    var day = x.getUTCDay() || 7;
+    x.setUTCDate(x.getUTCDate() - day + 1);
+    return x.toISOString().slice(0, 10);
+  }
+  function loadDaily(key) {
+    try { return JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) { return {}; }
+  }
+  window.plDaily = {
+    today: utcToday,
+    state: function (key) { return loadDaily(key); },
+    streak: function (key) {
+      var st = loadDaily(key), d = new Date(), y = new Date(d.getTime() - 864e5);
+      if (!st.last) return 0;
+      if (st.last === utcToday() || st.last === y.toISOString().slice(0, 10)) return st.streak || 1;
+      return 0;
+    },
+    mark: function (key) {
+      var st = loadDaily(key), t = utcToday();
+      var y = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+      if (st.last === t) return st.streak || 1;
+      var froze = false;
+      if (st.last && st.last !== y && st.freezeWeek !== weekKey(new Date()) && st.streak > 0) {
+        st.freezeWeek = weekKey(new Date());
+        froze = true;
+      }
+      st.streak = (froze || st.last === y) ? (st.streak || 0) + 1 : 1;
+      st.last = t;
+      try { localStorage.setItem(key, JSON.stringify(st)); } catch (e) {}
+      return st.streak;
+    },
+    frozen: function (key) { return loadDaily(key).freezeWeek === weekKey(new Date()); }
+  };
+})();
+</script>
 </body>
 </html>

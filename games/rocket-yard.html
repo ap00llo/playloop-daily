@@ -68,14 +68,16 @@ localStorage.setItem('pl_last_visit',today);
 <body>
 <script src="../shared/rocket-i18n.js"></script>
 <script>
-/* Rocket Yard page shell: injects CSS + DOM (no static HTML, no emoji icons, no bitmaps). */
+window.__RY_I18N_BASE="../shared/rocket-i18n-";(function(){var l=null;try{var eu=JSON.parse(localStorage.getItem("playloop_ry_early_unlocks")||"[]");for(var i=0;i<eu.length;i++){if(eu[i]==="lang:zh"||eu[i]==="lang:en")l=eu[i].slice(5);}}catch(e){}if(!l)l=/^zh/i.test(navigator.language||"")?"zh":"en";window.__RY_LANG0=l;try{document.documentElement.style.visibility="hidden";}catch(e){}window.__RY_I18N_READY=new Promise(function(res){var s=document.createElement("script");s.src=window.__RY_I18N_BASE+l+".js";s.onload=function(){res(true)};s.onerror=function(){res(false)};document.head.appendChild(s);});})();
+</script>
+<script>
 "use strict";
 (function(){
 function el(tag, cls, html){ const e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e; }
 const CSS = `
 :root{--card:#14263d;--card2:#1b3350;--line:#2f5378;--txt:#eaf3ff;--dim:#9fc0e0;--acc:#ff8a3d;--good:#37c7c0;--gold:#ffd23f}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;overscroll-behavior:none}
+html,body{margin:0;padding:0;overscroll-behavior:none;overflow-x:clip}
 body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;min-height:100dvh;
 background:radial-gradient(900px 520px at 80% -10%,#1c3f63,#0b1728);color:var(--txt);
 user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -122,7 +124,7 @@ background:rgba(255,138,61,.96);color:#1a0d05;font-weight:700;font-size:12.5px;p
 #buildBar{margin:6px auto 0;width:100%;max-width:860px;flex:0 0 auto}
 .pal{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;max-width:700px;margin:0 auto}
 .pbtn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 1px 3px;
-border-radius:11px;border:2px solid var(--line);background:var(--card);font-size:12px;line-height:1.1;min-height:52px;color:var(--txt)}
+border-radius:11px;border:2px solid var(--line);background:var(--card);font-size:10px;line-height:1.1;min-height:52px;color:var(--txt)}
 .pbtn svg{display:block;width:24px;height:24px}
 .pbtn.on{border-color:var(--acc);background:#2b3f5c;box-shadow:0 0 0 2px rgba(255,138,61,.25) inset}
 .pbtn.locked{opacity:.5}
@@ -163,7 +165,7 @@ body.desktop-ui .touchOnly{display:none!important}
 main{padding:5px 5px 10px}
 .hud{font-size:12px;gap:4px}
 .chip{padding:3px 7px}
-.pbtn{min-height:50px;font-size:12px}
+.pbtn{min-height:50px;font-size:9.5px}
 .pbtn svg{width:22px;height:22px}
 .overlay{padding:9px;gap:5px}
 .overlay h2{font-size:20px}
@@ -171,14 +173,14 @@ main{padding:5px 5px 10px}
 button{padding:8px 12px;font-size:13px}
 .big{font-size:16px;padding:10px 24px}
 .actRow{gap:4px;margin-top:5px}
-.actRow button{font-size:12px;padding:5px 7px}
+.actRow button{font-size:11px;padding:5px 7px}
 .slotsRow{gap:4px;margin-top:5px}
 .slotsRow span.lbl{display:none}
-.slotBtn{font-size:12px;padding:5px 8px}
-#saveBtn{font-size:12px;padding:5px 9px}
+.slotBtn{font-size:11px;padding:5px 8px}
+#saveBtn{font-size:11px;padding:5px 9px}
 .launchRow{gap:6px;margin-top:6px}
 #launchBtn{min-width:128px;font-size:15px;padding:8px 18px}
-#fuelAdBtn{font-size:12px;padding:6px 8px}
+#fuelAdBtn{font-size:11px;padding:6px 8px}
 .footNote{display:none}
 .pal{gap:4px}
 .pbtn{min-height:46px}
@@ -194,10 +196,10 @@ h1{font-size:19px;margin:0}
 .stageWrap.land #stage{width:auto;flex:1 1 auto;min-width:0}
 .stageWrap.land #buildBar,.stageWrap.land #flightBar{margin-top:0;flex:0 1 350px;max-width:350px;overflow-y:auto;align-self:stretch}
 .pal{grid-template-columns:repeat(5,1fr);gap:4px}
-.pbtn{min-height:44px;font-size:12px}
+.pbtn{min-height:44px;font-size:9px}
 .pbtn svg{width:19px;height:19px}
 .overlay h2{font-size:17px}
-.overlay p{font-size:12px;line-height:1.25}
+.overlay p{font-size:11.5px;line-height:1.25}
 .big{font-size:15px;padding:8px 22px}
 button{padding:6px 11px;font-size:12px}
 .flyBtns button{padding:9px 4px;font-size:13px}
@@ -237,19 +239,31 @@ user-select:text;-webkit-user-select:text}
 .labRow.hidden{display:none}
 .labTag{font-size:12px;color:var(--good);align-self:center;font-weight:800;letter-spacing:.4px}
 .labbtn{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:3px 9px;border-radius:10px;
-border:1.5px solid var(--good);background:#163a44;font-size:12px;line-height:1.1;min-height:44px;color:var(--txt)}
+border:1.5px solid var(--good);background:#163a44;font-size:10px;line-height:1.1;min-height:44px;color:var(--txt)}
 .labbtn svg{display:block;width:22px;height:22px}
 .labbtn.on{border-color:var(--acc);background:#2b3f5c;box-shadow:0 0 0 2px rgba(255,138,61,.25) inset}
 .payLine{color:var(--gold)!important;font-weight:800;font-size:12.5px}
+.predictLine{text-align:center;font-size:12.5px;font-weight:700;color:var(--dim);margin-top:6px;min-height:16px}
+.predictLine.warn{color:#ff9d5c}.predictLine.good{color:var(--good)}
+.bpRow{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.bpRow button{font-size:12.5px;padding:7px 11px}
+#blueprintBtn{border-color:var(--gold);color:var(--gold);font-weight:800}
+#blueprintBtn:disabled{border-color:var(--line);color:var(--dim);font-weight:400}
+#blueprintNote{text-align:center;font-size:11px;color:var(--dim);margin-top:3px;min-height:13px}
+.medalWall{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:430px}
+.medal{font-size:10.5px;padding:2px 7px;border-radius:999px;border:1px solid var(--line);color:var(--dim);opacity:.75}
+.medal.got{border-color:var(--gold);color:var(--gold);opacity:1;font-weight:700}
+.medalLine{color:var(--gold)!important;font-weight:700;font-size:12px}
+@media (max-width:430px){.bpRow{gap:3px}.bpRow button{font-size:10.5px;padding:4px 6px}.predictLine{font-size:11px;margin-top:4px}}
 #labBal{color:var(--gold);font-weight:800;font-size:14px}
 #labTree{display:flex;gap:8px;width:100%;max-width:430px;justify-content:center;align-items:stretch;flex-wrap:wrap}
 .labCol{flex:1 1 175px;min-width:160px;display:flex;flex-direction:column;gap:5px;background:var(--card);
 border:1px solid var(--line);border-radius:12px;padding:6px}
 .labCol h3{margin:0 0 2px;font-size:12px;color:var(--good);text-align:center;letter-spacing:.3px}
 .labNode{display:flex;gap:6px;align-items:center;text-align:left;background:var(--card2);border:1px solid var(--line);
-border-radius:10px;padding:5px 7px;font-size:12px;line-height:1.25}
+border-radius:10px;padding:5px 7px;font-size:11px;line-height:1.25}
 .labNode .lbIco{flex:0 0 20px;height:20px;border-radius:50%;background:#0c1a2c;color:var(--gold);
-display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px}
+display:flex;align-items:center;justify-content:center;font-weight:800;font-size:10px}
 .labNode .lbTxt{flex:1;min-width:0;color:var(--txt)}
 .labNode .lbTxt b{display:block;color:#fff;font-size:12px}
 .labNode .lbTxt i{display:block;color:var(--dim);font-style:normal;font-size:12px}
@@ -268,13 +282,13 @@ body.lab-on .labbtn{min-height:34px;padding:2px 6px;font-size:12px}
 body.lab-on .labbtn svg{width:17px;height:17px}
 @media (max-width:430px){
 body.lab-on #launchBtn{min-width:98px;font-size:13px;padding:7px 10px}
-body.lab-on #fuelAdBtn{font-size:12px;padding:5px 6px}
+body.lab-on #fuelAdBtn{font-size:9.5px;padding:5px 6px}
 body.lab-on .launchRow{gap:4px}
 .labCol{flex:1 1 100%;min-width:0}
-.labNode{font-size:12px;padding:4px 6px}
-.labNode .lbTxt b{font-size:12px}
-.labNode .lbTxt i{font-size:12px}
-.labbtn{min-height:40px;padding:2px 7px;font-size:12px}
+.labNode{font-size:10.5px;padding:4px 6px}
+.labNode .lbTxt b{font-size:11px}
+.labNode .lbTxt i{font-size:9.5px}
+.labbtn{min-height:40px;padding:2px 7px;font-size:9.5px}
 .labbtn svg{width:19px;height:19px}
 }
 /* ---------- v6: full-viewport stage, fullscreen, chute/stage warnings, compact HUD ---------- */
@@ -293,8 +307,8 @@ body.lab-on .launchRow{gap:4px}
 @media (max-width:640px){
 .topRow{gap:7px}
 h1{font-size:19px}
-.topRow .sub{font-size:12px;text-align:left}
-.hud{flex-wrap:nowrap;overflow:hidden;font-size:12px;gap:4px;margin:2px 0 3px}
+.topRow .sub{font-size:11px;text-align:left}
+.hud{flex-wrap:wrap;overflow:visible;font-size:11.5px;gap:4px;margin:2px 0 3px}
 .chip{padding:2px 6px}
 .optChip{display:none!important}
 #dailyChip{flex:1 1 auto;min-width:0}
@@ -372,6 +386,9 @@ main.innerHTML = [
 '<p id="titleHelp">Tap parts to snap a rocket together, then hit Launch. Climb higher to unlock new parts.</p>',
 '<button id="startBtn" class="big">Start building</button>',
 '<p class="sub" id="titleProgress">Step 1/6 · Liftoff — Climb 300 m</p>',
+'<button id="titleBlueprintBtn">Load recommended build</button>',
+'<p class="sub" id="medalTitleLbl">Medals 0/12</p>',
+'<div class="medalWall" id="medalWall"></div>',
 '</div>',
 '<div class="overlay hidden" id="ovLock">',
 '<h2 id="lockTitle">Part locked</h2>',
@@ -390,6 +407,8 @@ main.innerHTML = [
 '<p id="doneDaily" class="sub"></p>',
 '<p id="doneMini" class="miniLine"></p>',
 '<p id="donePay" class="payLine"></p>',
+'<p id="doneMedal" class="medalLine"></p>',
+'<div class="medalWall" id="medalWallDone"></div>',
 '<div class="rowBtns"><button id="nextBtn" class="big">Continue</button><button id="shareBtnDone">Share card</button></div>',
 '<div class="rowBtns"><a id="moreGamesDone" class="moreGamesBtn " href="https://game.218060.xyz/" target="_blank" rel="noopener">More games</a></div>',
 '</div>',
@@ -401,6 +420,8 @@ main.innerHTML = [
 '<p id="endDaily" class="sub"></p>',
 '<p id="endMini" class="miniLine"></p>',
 '<p id="endPay" class="payLine"></p>',
+'<p id="endMedal" class="medalLine"></p>',
+'<div class="medalWall" id="medalWallEnd"></div>',
 '<div class="rowBtns">',
 '<button id="reviveBtn">' + svgAd + 'Watch ad · rescue drone</button>',
 '<button id="backBayBtn" class="big">Back to bay (free)</button>',
@@ -457,6 +478,13 @@ main.innerHTML = [
 '<button id="zoomOutBtn" aria-label="Zoom bay out">−</button>',
 '<button id="zoomInBtn" aria-label="Zoom bay in">+</button>',
 '</div>',
+'<div class="predictLine" id="predictLine"></div>',
+'<div class="bpRow">',
+'<button id="blueprintBtn">Load recommended build</button>',
+'<button id="undoBtn">Undo</button>',
+'<button id="sellBtn">Sell back</button>',
+'</div>',
+'<div id="blueprintNote"></div>',
 '<div class="slotsRow">',
 '<span class="lbl" id="designsLbl">Designs</span>',
 '<button class="slotBtn" data-slot="0">1</button>',
@@ -490,7 +518,6 @@ main.innerHTML = [
 ].join("");
 document.body.appendChild(main);
 window.__RYIcon = ICON;
-// palette buttons (icons from inline SVG map, no emoji)
 const pal = document.getElementById("pal");
 ["pod","chute","tank_s","tank_b","engine","fin","decoupler","land","strut"].forEach(id=>{
 const b = document.createElement("button");
@@ -501,12 +528,9 @@ pal.appendChild(b);
 })();
 </script>
 <script>
-window.__RYAUDIO = {"bgm_rocket_yard":"audio/rocket-yard/a1.ogg","sfx_launch":"audio/rocket-yard/a2.ogg","sfx_explode":"audio/rocket-yard/a3.ogg","sfx_chute":"audio/rocket-yard/a4.ogg","sfx_stage":"audio/rocket-yard/a5.ogg","sfx_unlock":"audio/rocket-yard/a6.ogg","sfx_land":"audio/rocket-yard/a7.ogg","sfx_click":"audio/rocket-yard/a8.ogg"};
+window.__RYAUDIO = {"bgm_rocket_yard": "audio/rocket-yard/a1.ogg", "sfx_launch": "audio/rocket-yard/a2.ogg", "sfx_explode": "audio/rocket-yard/a3.ogg", "sfx_chute": "audio/rocket-yard/a4.ogg", "sfx_stage": "audio/rocket-yard/a5.ogg", "sfx_unlock": "audio/rocket-yard/a6.ogg", "sfx_land": "audio/rocket-yard/a7.ogg", "sfx_click": "audio/rocket-yard/a8.ogg"};
 </script>
 <script>
-/* Stub adapter — used by the plain single-file build and the itch build.
-Ads are local stubs (clearly labelled); saves use localStorage (playloop_ry_ prefix).
-Contract matches adapter-bridge.js so the game code is build-agnostic. */
 "use strict";
 (function(){
 let memStore = {};
@@ -527,16 +551,15 @@ if(!lsOK){ memStore[k] = v; return; }
 localStorage.setItem("playloop_ry_" + k, JSON.stringify(v));
 }catch(e){}
 }
-// AUDIO map is injected by the build (data URIs for plain, ./audio/ paths for itch)
 window.__RYAUDIO = window.__RYAUDIO || {};
-// tiny stub overlay shown during a fake ad so the break is visible in QA
-function stubOverlay(text, done){
+function stubOverlay(text, done, onShown){
 const o = document.createElement("div");
 o.className = "overlay";
 o.style.zIndex = "40";
-const tr = window.__RYT || ((k)=>k);   // v7: copy follows the game language
+const tr = window.__RYT || ((k)=>k);
 o.innerHTML = '<h2>' + tr("adStubTitle") + '</h2><p>' + text + '</p><p class="sub">' + tr("adStubNote") + '</p>';
 document.getElementById("stage").appendChild(o);
+if(onShown) onShown();
 setTimeout(()=>{ o.remove(); done(); }, 1000);
 }
 function detectTouch(){
@@ -554,19 +577,19 @@ platformAudioEnabled(){ return true; },
 saveGet: rawGet,
 saveSet: rawSet,
 rewardedAvailable(){ return true; },
-adBreak(placement, done){
+adBreak(placement, done, onShown){
 this.adLog.push({kind:"interstitial", placement, t:Date.now()});
 this.adShowing = true; soundRefreshSafe();
-stubOverlay((window.__RYT ? window.__RYT("adStubInter") : "Your game continues in a moment."), ()=>{ this.adShowing = false; soundRefreshSafe(); done && done(); });
+stubOverlay((window.__RYT ? window.__RYT("adStubInter") : "Your game continues in a moment."), ()=>{ this.adShowing = false; soundRefreshSafe(); done && done(); }, onShown);
 },
-adReward(placement, onReward, onClose){
+adReward(placement, onReward, onClose, onShown){
 this.adLog.push({kind:"rewarded", placement, t:Date.now()});
 this.adShowing = true; soundRefreshSafe();
 stubOverlay((window.__RYT ? window.__RYT("adStubReward") : "Your reward is on its way."), ()=>{
 this.adShowing = false; soundRefreshSafe();
-onReward && onReward();     // stub always grants, so the ad path is testable offline
+onReward && onReward();
 onClose && onClose(true);
-});
+}, onShown);
 },
 banner(on, placement){ this.adLog.push({kind:"banner", placement, on:!!on, t:Date.now()}); },
 markBooted(){}
@@ -575,17 +598,6 @@ window.__RYBridgeReady = Promise.resolve();
 })();
 </script>
 <script>
-/* Rocket Yard v9 — build bay, flight physics, canvas art, UI wiring.
-v8: 6-step ladder 300 m -> 3/8/20/45/100 km (safe recovery leaves the ladder,
-landing still pays its bonus), crash flight pay halved with the reason on the
-settlement line, favicon link in all builds. Unlock part indices unchanged
-from v7 so saved steps keep the same parts; step 6 awards the Orbit Veteran
-title instead of a part.
-v7: full EN/中文 i18n (lang token in early_unlocks) + More games entry (plain only).
-v6: chute-speed warning, coast auto fast-forward, per-build shareUrl, single-stage STAGE greyed,
-predicted-landing marker + wind readout + one-time first-landing grace, compact small-screen HUD,
-full-viewport responsive stage + fullscreen button. v5 central CFG; base physics/ladder untouched.
-Original code & procedural art. No external assets, no bitmaps, no emoji. */
 "use strict";
 (function(){
 const $ = id => document.getElementById(id);
@@ -593,11 +605,8 @@ const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
 const lerp = (a,b,t)=>a+(b-a)*t;
 const rnd = (a,b)=>a+Math.random()*(b-a);
 const fmtM = m => m >= 1000 ? (m >= 10000 ? (m/1000).toFixed(1) : (m/1000).toFixed(2)) + " km" : Math.round(m) + " m";
-/* ---------- v5 central config: every tunable a buyer/operator may retune lives HERE.
-Change a value here and nowhere else. shareUrl is THE single backfill point:
-replace the placeholder with the live link after launch (one line). ---------- */
 const CFG = {
-shareUrl: "https://game.218060.xyz/games/rocket-yard.html",  // BACKFILL after launch (single source)
+shareUrl: "https://game.218060.xyz/games/rocket-yard.html",
 physics: { gravity: 9.8, fuelDensity: 0.01, dragK: 0.00002, dragH: 8000,
 chuteTerminal: -6, safeV: 7, safeVx: 5, padHalf: 60,
 wind: 0.55, rcs: 4, orbitAlt: 100000, extraFuel: 1.3 },
@@ -606,7 +615,6 @@ missionComplete: "mission_complete", menuBanner: "menu" },
 colors: { accent: "#ff8a3d", gold: "#ffd23f", teal: "#37c7c0", sky: "#8fdcff", ink: "#9fb4c9" },
 particles: { smoke: 120, smokeReduced: 36, spark: 44, sparkReduced: 16 }
 };
-/* ---------- geometry & physics constants (aliases of CFG, behaviour unchanged) ---------- */
 const W = 476, H = 500;
 const COLS = 7, ROWS = 9, CELL = 42;
 const GX = (W - COLS*CELL)/2, GY = H - ROWS*CELL - 20;
@@ -617,27 +625,31 @@ const CHUTE_TERMINAL = CFG.physics.chuteTerminal, SAFE_V = CFG.physics.safeV, SA
 const WIND_A = CFG.physics.wind, RCS_A = CFG.physics.rcs;
 const ORBIT_ALT = CFG.physics.orbitAlt;
 const EXTRA_FUEL = CFG.physics.extraFuel;
-/* ---------- v7 i18n: full EN/中文 dictionary ----------
-Every player-visible string goes through t(key, {params}); en values keep the
-v6 wording verbatim so existing QA text assertions stay valid. The chosen
-language rides in the existing early_unlocks save key as a lang:zh/lang:en
-token (same packing precedent as the v4 $-economy tokens), so the Bridge
-preload list stays at 12 keys. No token (v6 save) -> browser language:
-zh* -> 中文, everything else -> English. */
-const I18N = window.__RY_I18N;;
+const I18N = window.__RY_I18N || (window.__RY_I18N = {});
+const I18N_BASE = window.__RY_I18N_BASE || "rocket-i18n-";
+function loadDict(l){
+if(I18N[l]) return Promise.resolve(true);
+return new Promise(res=>{
+try{
+const sc = document.createElement("script");
+sc.src = I18N_BASE + l + ".js";
+sc.onload = ()=>res(!!I18N[l]);
+sc.onerror = ()=>res(false);
+document.head.appendChild(sc);
+}catch(e){ res(false); }
+});
+}
 function autoLang(){
 try{ return /^zh/i.test(String((navigator && navigator.language) || "")) ? "zh" : "en"; }
 catch(e){ return "en"; }
 }
-let LANG = autoLang();
+let LANG = (window.__RY_LANG0 === "zh" || window.__RY_LANG0 === "en") ? window.__RY_LANG0 : autoLang();
 function t(key, params){
-let s = (I18N[LANG] && I18N[LANG][key]) || I18N.en[key] || key;
+let s = (I18N[LANG] && I18N[LANG][key]) || (I18N.en && I18N.en[key]) || (I18N.zh && I18N.zh[key]) || key;
 if(params) for(const k of Object.keys(params)) s = s.split("{" + k + "}").join(String(params[k]));
 return s;
 }
-window.__RYT = t;   // ad-stub overlay (adapter loads before game.js) reads copy here
-/* canonical English data (PARTS/TECH/LADDER/DAILY_TASKS/MINI titles) stays the
-storage/QA identity; only display goes through these lookups. */
+window.__RYT = t;
 function partName(id){ return t("part." + id + ".name"); }
 function partDesc(id){ return t("part." + id + ".desc"); }
 function techName(id){ return t("tech." + id + ".name"); }
@@ -662,8 +674,9 @@ function titleName(enTitle){ const k = TITLE_KEYS[enTitle]; return k ? t(k) : St
 function setLang(l){
 if(l !== "en" && l !== "zh") return;
 LANG = l;
-persistAll();          // lang token joins early_unlocks; 12 save keys unchanged
-applyLang();
+persistAll();
+if(I18N[l]) applyLang();
+else loadDict(l).then(()=>{ if(LANG === l) applyLang(); });
 }
 function applyLang(){
 document.documentElement.lang = LANG === "zh" ? "zh-CN" : "en";
@@ -677,7 +690,8 @@ const set = (id, key)=>{ const e = $(id); if(e) e.textContent = t(key); };
 "shareNote","importTitle","importHelp","importBtn","importCancelBtn","labTitle",
 "labNote","labCloseBtn","pauseTitle","pauseResumeBtn","pauseBayBtn","langLbl",
 "labTag","rotBtn","delBtn","exampleBtn","clearBtn","designsLbl","saveBtn",
-"copyCodeBtn","importCodeBtn","launchBtn","throttleLbl","footNote"].forEach(id=>set(id, id));
+"copyCodeBtn","importCodeBtn","launchBtn","throttleLbl","footNote",
+"blueprintBtn","undoBtn","sellBtn","medalTitleLbl"].forEach(id=>set(id, id));
 ["moreGamesPause","moreGamesDone","moreGamesEnd","langEnBtn","langZhBtn"].forEach(id=>set(id, id));
 const ua = $("unlockAdBtn"); if(ua) ua.innerHTML = AD_ICO + t("unlockAdBtn");
 const rv = $("reviveBtn"); if(rv) rv.innerHTML = AD_ICO + t("reviveBtn");
@@ -707,7 +721,7 @@ if(le) le.classList.toggle("on", LANG === "en");
 if(lz) lz.classList.toggle("on", LANG === "zh");
 syncFsBtn();
 disarm();
-updatePalette(); updateFuelAdBtn(); updateHud();
+updatePalette(); updateFuelAdBtn(); updateHud(); updateMedalWalls();
 if(tut) tutShow(tut);
 if(state === "ended" && F){
 if(!$("ovDone").classList.contains("hidden")) $("doneTitle").textContent = doneTitleText();
@@ -721,7 +735,6 @@ if(!$("ovLab").classList.contains("hidden")) openLab();
 bayDirty = true;
 fitLayout();
 }
-/* ---------- parts ---------- */
 const PARTS = {
 pod:       {name:"Capsule",     mass:1.2,  fuel:0,   thrust:0,   isp:0,   unlock:0, desc:"Crew capsule — every rocket needs one."},
 chute:     {name:"Parachute",   mass:0.3,  fuel:0,   thrust:0,   isp:0,   unlock:0, desc:"Slow the fall with CHUTE."},
@@ -736,8 +749,6 @@ booster:   {name:"Booster",     mass:0.7,  fuel:35,  thrust:155, isp:210, unlock
 gyro:      {name:"Gyro",        mass:0.2,  fuel:0,   thrust:0,   isp:0,   unlock:0, desc:"R&D attitude gyro — steadier flight.", lab:true}
 };
 const ORDER = ["pod","chute","tank_s","tank_b","engine","fin","decoupler","land","strut","booster","gyro"];
-/* v4 R&D tree: strictly additive, optional, never gates a ladder step.
-Every node makes flying easier (or adds a prototype part); no node raises a requirement. */
 const TECH = [
 {id:"p1",   col:"p", cost:60,  name:"High-flow injector", desc:"+10% main engine thrust", req:[]},
 {id:"p2",   col:"p", cost:120, name:"Booster module",     desc:"Unlocks Booster part (155 kN, 35 L)", req:["p1"]},
@@ -749,11 +760,6 @@ const TECH = [
 ];
 const TECH_BY_ID = {}; TECH.forEach(n=>TECH_BY_ID[n.id] = n);
 const TECH_MASK = {}; TECH.forEach((n,i)=>TECH_MASK[n.id] = 1 << i);
-/* v8 ladder: smooth altitude staircase 300 m -> 3/8/20/45/100 km. Part
-unlock indices are unchanged from v7 (tank_b 1, fin 2, decoupler 3,
-land 4, strut 5) so a saved step keeps the same parts; the final orbit
-step awards the Orbit Veteran title, not a part (null). The old
-landing step leaves the ladder: landing still pays its bonus and the gentle daily. */
 const LADDER = [
 {name:"Liftoff",    desc:"Climb 300 m",  alt:300},
 {name:"3 km club",  desc:"Reach 3 km",   alt:3000},
@@ -762,7 +768,18 @@ const LADDER = [
 {name:"45 km club", desc:"Reach 45 km",  alt:45000},
 {name:"Orbit line", desc:"Reach 100 km", alt:100000}
 ];
-const UNLOCK = ["tank_b","fin","decoupler","land","strut",null];   // step i+1 unlocks UNLOCK[i]
+const UNLOCK = ["tank_b","fin","decoupler","land","strut",null];
+const PRICE = {pod:6, chute:3, tank_s:4, tank_b:6, engine:8, fin:2,
+decoupler:4, land:6, strut:2, booster:8, gyro:5};
+const BLUEPRINT = [["pod",3,1],["chute",3,2],["tank_b",2,3],["tank_b",3,3],["tank_b",4,3],
+["engine",3,4],["decoupler",3,5],["tank_b",2,6],["tank_b",3,6],["tank_b",4,6],
+["tank_b",2,7],["tank_b",3,7],["tank_b",4,7],["engine",3,8]];
+const MEDALS = [
+{id:"firstLaunch", reward:3}, {id:"blueprint", reward:3}, {id:"firstStage", reward:5},
+{id:"alt10", reward:8}, {id:"alt45", reward:12}, {id:"orbit", reward:20},
+{id:"precision", reward:8}, {id:"chuteLand", reward:5}, {id:"salvage", reward:3},
+{id:"dailyWin", reward:5}, {id:"bigRocket", reward:5}, {id:"lean20", reward:8}
+];
 const QUIPS = [
 "The pad is fine. The rocket, less so.",
 "Gravity: 1 — Rocket: 0.",
@@ -776,7 +793,6 @@ explosion: ["That was less a landing, more a crater.", "The rocket is now modern
 tumble: ["It rolled in like it owned the place. It did not.", "A graceful tumble. The judges award no points.", "Sideways is a direction. Not the right one."],
 headfirst: ["Nose-first. The ground was not impressed.", "Planted it. Sadly, rockets do not grow.", "Head-first landing: bold, brief, buried."]
 };
-/* daily task: ONE task for everyone, seeded by the UTC date (Wordle-style same puzzle) */
 const DAILY_TASKS = [
 {id:"feather", text:"Daily: 20 km with 5 parts or fewer", title:"Featherweight", test:F=>F.launchParts <= 5 && F.maxAlt >= 20000},
 {id:"gentle", text:"Daily: land softly on the pad", title:"Gentle Giant", test:F=>F.status === "landed" && F.maxAlt >= 300},
@@ -787,7 +803,7 @@ const DAILY_TASKS = [
 const pad2 = n => (n < 10 ? "0" : "") + n;
 function utcKey(d){ d = d || new Date(); return d.getUTCFullYear() + "-" + pad2(d.getUTCMonth()+1) + "-" + pad2(d.getUTCDate()); }
 function utcKeyOffset(days){ const d = new Date(); d.setUTCDate(d.getUTCDate() + days); return utcKey(d); }
-function dateKey(){ return utcKey(); }   // all daily/share dates are UTC in v3
+function dateKey(){ return utcKey(); }
 function dailyTaskFor(key){
 let h = 0;
 for(let i=0;i<key.length;i++) h = (h*31 + key.charCodeAt(i)) >>> 0;
@@ -796,23 +812,18 @@ return DAILY_TASKS[h % DAILY_TASKS.length];
 function dailyTask(){ return dailyTaskFor(utcKey()); }
 function dailyDoneToday(){ return S.daily && S.daily.date === utcKey() && S.daily.done; }
 function weekKey(key){ return String(Math.floor(Date.parse(key + "T00:00:00Z") / 604800000)); }
-/* streak: consecutive UTC days; one missed day per week is forgiven by a freeze */
 function bumpStreak(){
 const today = utcKey(), st = S.streak;
 let froze = false;
-if(st.last === today){ /* already counted */ }
+if(st.last === today){   }
 else if(st.last === utcKeyOffset(-1)) st.count++;
 else if(st.last === utcKeyOffset(-2) && st.freezeWeek !== weekKey(today)){
-st.count++; st.freezeWeek = weekKey(today); froze = true;   // freeze saves the streak
+st.count++; st.freezeWeek = weekKey(today); froze = true;
 }
 else st.count = 1;
 st.last = today;
 return froze;
 }
-/* minimalist records: fewest parts per ladder tier + a title at the threshold */
-/* v8 thresholds = part counts of the sim-verified intended build per gate
-(example 4 / example 4 / big-tank x1 4 / x2 5 / x3 6 / lean 2-stage 11),
-so flying the natural build earns the title; trimming below it is the record. */
 const MINI = [
 {max:4,  title:"Pocket Rocket"},
 {max:4,  title:"Light Climber"},
@@ -821,37 +832,35 @@ const MINI = [
 {max:6,  title:"Sky Piercer"},
 {max:11, title:"Orbit Minimalist"}
 ];
-/* ---------- state ---------- */
 let adapter = window.__RYAdapter;
-let state = "title";          // title | build | flying | paused | ended
-let parts = [];               // build design: {id,x,y,rot}
+let state = "title";
+let parts = [];
 let sel = -1, held = null;
 let drag = null;
 let activeSlot = 0;
 let extraFuel = false;
-let F = null;                 // flight state
-let tAmb = 0;                 // ambient clock for build/title animation
+let F = null;
+let tAmb = 0;
 let hudAcc = 0;
 let toastT = 0;
 let lockPart = null;
-/* v2 state */
 const REDUCED = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 const SMOKE_CAP = REDUCED ? CFG.particles.smokeReduced : CFG.particles.smoke, SPARK_CAP = REDUCED ? CFG.particles.sparkReduced : CFG.particles.spark;
-let tut = 0;               // 0 off, 1 tap launch, 2 watch it fly, 3 back in bay add a tank, 4 tank added launch again
+let tut = 0;
 let tutStep3Visible = false;
 let bayZoom = 1, viewX = 0, viewY = 0;
-let bounce = null;         // invalid-drop bounce-back animation
+let bounce = null;
 let armDel = null, armClear = false;
 let shelfTimer = 0;
 let shareReturn = null, lastShareText = "", shareBox = null, lastFailText = "";
-let replay = null;   // {pts, t0, dur, snap} slow-motion failure replay from recorded trajectory
-const pointers = new Map(); let pinch = null;   // {d0,z0,ax,ay}: absolute pinch, stable against event order
+let replay = null;
+let undoStack = [], pendingSnap = null, snapFlash = null, armBlueprint = 0;
+let buildValidFired = false, gameStartFired = false, predictCache = {key:"", val:null};
+const EVLOG = [];
+const pointers = new Map(); let pinch = null;
 let S = {slots:[null,null,null], step:0, earlyUnlocks:[], muted:false, bestAlt:0, flights:0, tutSeen:false, daily:{date:"",done:false}, titles:[], streak:{count:0,last:"",freezeWeek:""}, mini:{}};
-/* v4 economy lives in the existing early_unlocks save key as $-prefixed tokens,
-so the Bridge preload list stays at 12 keys and every V3 save/QA check is untouched. */
-let S_eco = {credits:0, tech:0, earned:0, spent:0, graceUsed:false};
+let S_eco = {credits:0, tech:0, earned:0, spent:0, graceUsed:false, medals:0};
 const cv = $("cv"), c = cv.getContext("2d");
-/* ---------- audio ---------- */
 const BGM_KEY = "bgm_rocket_yard";
 const SFX = ["sfx_launch","sfx_explode","sfx_chute","sfx_stage","sfx_unlock","sfx_land","sfx_click"];
 let bgm = null, bgmWanted = false;
@@ -886,7 +895,6 @@ window.__RYPlatformPause = (paused)=>{
 if(paused){ if(state === "flying") togglePause(true); }
 soundRefresh();
 };
-/* ---------- save ---------- */
 function persistAll(){
 try{
 adapter.saveSet("save_version", 3);
@@ -906,16 +914,14 @@ adapter.saveSet("mini_records", S.mini);
 function loadSave(){
 try{
 const v = adapter.saveGet("slots");
-if(Array.isArray(v)) S.slots = v.slice(0,3).map(x=>Array.isArray(x) && x.length ? x.filter(p=>p&&PARTS[p.id]).map(p=>({id:p.id, x:clamp(p.x|0,0,COLS-1), y:clamp(p.y|0,0,ROWS-1), rot:((p.rot|0)%4+4)%4, li:!!p.li})) : null);
+if(Array.isArray(v)) S.slots = v.slice(0,3).map(x=>Array.isArray(x) && x.length ? x.filter(p=>p&&PARTS[p.id]).map(p=>({id:p.id, x:clamp(p.x|0,0,COLS-1), y:clamp(p.y|0,0,ROWS-1), rot:((p.rot|0)%4+4)%4, li:!!p.li, paid:0}))    : null);
 while(S.slots.length < 3) S.slots.push(null);
 const st = adapter.saveGet("step"); if(typeof st === "number") S.step = clamp(Math.round(st), 0, LADDER.length);
 const eu = adapter.saveGet("early_unlocks");
 if(Array.isArray(eu)){ S.earlyUnlocks = eu.filter(x=>PARTS[x]); ecoParse(eu);
-/* v7 lang token: v6 saves have none (keep browser auto-detect); a v6 build
-reading a v7 save filters the token out harmlessly and drops it on its
-next persist, so downgrading only loses the language choice. */
 const lt = eu.find(x=>x === "lang:zh" || x === "lang:en");
-if(lt) LANG = lt.slice(5); }
+if(lt && lt.slice(5) !== LANG){ LANG = lt.slice(5);
+if(!I18N[LANG]) loadDict(LANG).then(()=>applyLang()); } }
 S.muted = !!adapter.saveGet("muted");
 const b = adapter.saveGet("best_alt"); if(typeof b === "number" && isFinite(b)) S.bestAlt = b;
 const f = adapter.saveGet("flights"); if(typeof f === "number" && isFinite(f)) S.flights = Math.max(0, Math.round(f));
@@ -926,16 +932,10 @@ const sk = adapter.saveGet("streak");
 if(sk && typeof sk === "object") S.streak = {count: Math.max(0, sk.count|0), last: String(sk.last||""), freezeWeek: String(sk.freezeWeek||"")};
 const mn = adapter.saveGet("mini_records");
 if(mn && typeof mn === "object"){ S.mini = {}; for(const k of Object.keys(mn)){ const v = mn[k]|0; if(v > 0 && v <= 63) S.mini[k] = v; } }
-/* v8 ladder migration: a v7 save's step meant different gates, but its
-best_alt is ground truth — advance step to every v8 gate that altitude
-already cleared, so nobody re-earns a gate they have flown past.
-Part unlock indices are unchanged, so unlocked parts never regress.
-No-op for v8 saves (step and best_alt advance together in endFlight). */
 while(S.step < LADDER.length && S.bestAlt >= LADDER[S.step].alt) S.step++;
 if(S.step >= LADDER.length && S.titles.indexOf("Orbit Veteran") < 0) S.titles.push("Orbit Veteran");
 }catch(e){}
 }
-/* ---------- helpers: parts, stats, staging ---------- */
 function exampleRocket(){
 return [
 {id:"pod",    x:3, y:2, rot:0},
@@ -944,12 +944,9 @@ return [
 {id:"engine", x:3, y:5, rot:0}
 ];
 }
-function cloneParts(pl){ return pl.map(p=>({id:p.id, x:p.x, y:p.y, rot:p.rot, li:!!p.li})); }
-/* ---------- v4: economy + tech helpers ---------- */
+function cloneParts(pl){ return pl.map(p=>({id:p.id, x:p.x, y:p.y, rot:p.rot, li:!!p.li, paid:p.paid|0})); }
 function techOn(id){ return !!(S_eco.tech & (TECH_MASK[id] || 0)); }
-/* v6: single source for the chute deployment limit (R1 research raises it) */
 function chuteSafeV(){ return techOn("r1") ? 220 : 180; }
-/* v6: current wind acceleration (same formula physics uses; 0 under canopy) */
 function windNow(){
 if(!F || F.chute || F.reviving) return 0;
 const st = flightStats(F.parts);
@@ -957,7 +954,6 @@ const hasGyro = F.parts.some(p=>p.id === "gyro");
 const wMul = (techOn("r3") ? 0.85 : 1) * (hasGyro ? 0.90 : 1);
 return Math.sin(F.t * 0.31 + 1.3) * WIND_A * (1.25 - st.stab) * wMul;
 }
-/* v6: predicted touchdown point if nothing changes (ballistic / canopy descent) */
 function predictedLanding(){
 if(!F) return null;
 const alt = Math.max(0, F.alt);
@@ -965,19 +961,20 @@ let t;
 if(F.chute || F.reviving) t = alt / 9;
 else t = (F.v + Math.sqrt(F.v * F.v + 2 * G * alt)) / G;
 let x;
-if(F.chute || F.reviving) x = F.x + F.vx * Math.min(t, 1.1);   // canopy kills sideways speed fast
+if(F.chute || F.reviving) x = F.x + F.vx * Math.min(t, 1.1);
 else x = F.x + F.vx * t * 0.82 + windNow() * Math.min(t * t * 0.5, 260);
 return {x, t};
 }
 function ecoTokens(){
-const out = ["$c" + Math.max(0, Math.round(S_eco.credits)),
+const out = ["$c" + Math.max(0, Math.round(S_eco.credits + depositsHeld(parts))),
 "$t" + (S_eco.tech >>> 0).toString(36),
 "$e" + Math.max(0, Math.round(S_eco.earned))];
-if(S_eco.graceUsed) out.push("$g1");   // one-time first-landing grace already spent
+if(S_eco.graceUsed) out.push("$g1");
+if(S_eco.medals) out.push("$m" + (S_eco.medals >>> 0).toString(36));
 return out;
 }
 function ecoParse(arr){
-S_eco = {credits:0, tech:0, earned:0, spent:0, graceUsed:false};
+S_eco = {credits:0, tech:0, earned:0, spent:0, graceUsed:false, medals:0};
 for(const raw of arr){
 const t = String(raw || "");
 if(t.charAt(0) !== "$") continue;
@@ -986,6 +983,7 @@ if(t.charAt(1) === "c") S_eco.credits = Math.max(0, Math.min(999999, Math.round(
 else if(t.charAt(1) === "t") S_eco.tech = (parseInt(v, 36) || 0) & ((1 << TECH.length) - 1);
 else if(t.charAt(1) === "e") S_eco.earned = Math.max(0, Math.min(999999, Math.round(+v) || 0));
 else if(t.charAt(1) === "g") S_eco.graceUsed = true;
+else if(t.charAt(1) === "m") S_eco.medals = (parseInt(v, 36) || 0) & ((1 << MEDALS.length) - 1);
 }
 S_eco.spent = TECH.reduce((sum, n)=>sum + (techOn(n.id) ? n.cost : 0), 0);
 }
@@ -1008,12 +1006,6 @@ toast(t("researched", {name: techName(n.id),
 extra: n.id === "p2" ? t("researchedBooster") : n.id === "r2" ? t("researchedGyro") : ""}));
 return true;
 }
-/* v8 flight pay: every launch pays; a crash pays HALF the flight wage
-(altitude + daily + new-step bonuses, before the landed/orbit bonus a
-crash by definition did not earn) and the settlement line says so.
-Reaching a ladder step while crashing still advances the step and
-unlocks the part — only the wage is halved. flightPayFull is the
-pre-halving amount shown on the settlement line. */
 function flightPayFull(F){
 const alt = Math.max(0, F.maxAlt || 0);
 let pay = 6 + Math.floor(Math.log10(1 + alt) * 9);
@@ -1026,11 +1018,6 @@ return pay;
 function flightPay(F){
 const full = flightPayFull(F);
 const pay = F.status === "crashed" ? Math.round(full / 2) : full;
-/* Crash floor is 3, not 4: the smallest full wage is 6 (alt ~0, no
-bonuses), whose exact half is 3 — a floor of 4 would pay 4 and make
-the "halved +4 (full 6)" settlement line contradict itself.
-Landed/orbit keep the old floor of 4 (their bonuses put them far
-above it anyway). */
 return clamp(pay, F.status === "crashed" ? 3 : 4, 110);
 }
 function payLine(){
@@ -1072,7 +1059,6 @@ if(p.id === "pod") hasPod = true;
 const stab = Math.min(1, 0.25 + (fins ? 0.30 : 0) + (struts ? 0.12 : 0) + (hasPod ? 0.15 : 0));
 return {dry, fuelCap, fuel: fuelOf(pl), thrust, isp: ispDen ? ispNum/ispDen : 250, stab, hasChute, hasLander, hasMain, hasPod, fins, struts};
 }
-// split the stack into stage components (decouplers are the cut points) with per-stage thrust & fuel
 function stageComps(pl, chuteOut){
 const comps = compsOf(pl).map(idx=>{
 let thrust = 0, ispNum = 0, ispDen = 0, fuel = 0, maxY = -1, hasLand = false;
@@ -1090,8 +1076,6 @@ return {idx, thrust, isp: ispDen ? ispNum/ispDen : 250, fuel, maxY, hasLand};
 });
 return comps;
 }
-// the lowest component with a live engine is the firing stage (even if its tanks are dry —
-// that is the cue to press STAGE and light the next stage up)
 function activeStage(pl, chuteOut){
 const comps = stageComps(pl, chuteOut);
 let best = null;
@@ -1157,9 +1141,222 @@ if(lockedIn) return {ok:false, msg:t("valLocked", {name: partName(lockedIn.id)})
 if(!allConnected(parts)) return {ok:false, msg:t("valConnect")};
 return {ok:true, msg:""};
 }
-/* ---------- v3: design codes (blueprint sharing, no server) ----------
-RY3-XXXX-... Crockford base32 bitstream: 6-bit count, then per part
-id(4) x(3) y(4) rot(2) = 13 bits, plus a 10-bit checksum. No URL inside. */
+function track(name, props){
+const ev = Object.assign({game:"rocket-yard", ts:Date.now()}, props || {});
+EVLOG.push({name, props:ev}); if(EVLOG.length > 50) EVLOG.shift();
+try{
+if(typeof window.plTrack === "function") window.plTrack(name, ev);
+else if(window.umami && typeof window.umami.track === "function") window.umami.track(name, ev);
+}catch(e){}
+}
+function trackAd(placement){
+track("ad_impression", {placement, simulated: !adapter || adapter.name === "stub"});
+}
+function adShownTracker(placement){
+let fired = false;
+return ()=>{ if(!fired){ fired = true; trackAd(placement); } };
+}
+function checkBuildValid(){
+if(state !== "build" || buildValidFired) return;
+if(validate().ok){ buildValidFired = true; track("build_valid", {parts:parts.length}); }
+}
+function chargePart(p){
+const want = PRICE[p.id] || 0;
+p.paid = Math.max(0, Math.min(want, S_eco.credits));
+S_eco.credits -= p.paid;
+return p.paid;
+}
+function refundPart(p){ const n = p.paid | 0; p.paid = 0; S_eco.credits += n; return n; }
+function refundAll(pl){ let n = 0; for(const p of pl) n += refundPart(p); return n; }
+function depositsHeld(pl){ return pl.reduce((sum,p)=>sum + (p.paid|0), 0); }
+function pushUndo(){
+undoStack.push({parts:cloneParts(parts), sel, held});
+if(undoStack.length > 30) undoStack.shift();
+}
+function doUndo(){
+if(state !== "build" || !undoStack.length) return false;
+const u = undoStack.pop();
+refundAll(parts);
+parts = u.parts;
+for(const p of parts){
+p.paid = Math.max(0, Math.min(p.paid | 0, S_eco.credits));
+S_eco.credits -= p.paid;
+}
+sel = u.sel; held = u.held;
+armBlueprint = 0; disarm(); bayDirty = true;
+persistAll(); updatePalette(); updateHud();
+toast(t("toastUndo")); sfx("sfx_click", 0.4);
+return true;
+}
+function swapDesign(newParts){
+pushUndo();
+refundAll(parts);
+parts = newParts;
+for(const p of parts) chargePart(p);
+sel = -1; held = null; drag = null; armBlueprint = 0;
+disarm(); bayDirty = true;
+persistAll(); updatePalette(); updateHud();
+checkBuildValid();
+}
+function nearestFree(x, y){
+let best = null, bestKey = null;
+for(let cy = 0; cy < ROWS; cy++) for(let cx = 0; cx < COLS; cx++){
+if(partAt(cx, cy) >= 0) continue;
+const d = Math.abs(cx - x) + Math.abs(cy - y);
+if(d === 0 || d > 3) continue;
+const key = [d, cx < x ? 0 : cx > x ? 1 : 2, Math.abs(cy - y), cy];
+if(!bestKey || key.join() < bestKey.join()){ best = {x:cx, y:cy}; bestKey = key; }
+}
+return best;
+}
+function placeHeld(cell){
+pushUndo();
+let tx = cell.x, ty = cell.y, snapped = false;
+if(partAt(tx, ty) >= 0){
+const near = nearestFree(tx, ty);
+if(!near){ undoStack.pop(); toast(t("toastNoRoom")); sfx("sfx_click", 0.3); return null; }
+tx = near.x; ty = near.y; snapped = true;
+}
+const p = {id:held, x:tx, y:ty, rot:0, paid:0};
+chargePart(p);
+parts.push(p);
+sel = -1; drag = null;
+if(snapped){ snapFlash = {x:tx, y:ty, t:0}; toast(t("toastSnapped", {name:partName(p.id)})); }
+sfx("sfx_click", 0.45);
+if(tut === 3 && (p.id === "tank_s" || p.id === "tank_b")) tutShow(4);
+pendingSnap = null;
+persistAll(); updatePalette(); updateHud();
+checkBuildValid();
+return {x:tx, y:ty, snapped};
+}
+function blueprintState(){
+const locked = [];
+let total = 0;
+for(const [id] of BLUEPRINT){
+total += PRICE[id] || 0;
+if(!isUnlocked(id) && locked.indexOf(id) < 0) locked.push(id);
+}
+const avail = S_eco.credits + depositsHeld(parts);
+return {locked, total, avail, missingCr: Math.max(0, total - avail),
+ok: !locked.length};
+}
+function loadBlueprint(){
+if(state !== "build") return false;
+const bs = blueprintState();
+if(!bs.ok){ toast(blueprintReason(bs)); return false; }
+const isBp = parts.length === BLUEPRINT.length &&
+BLUEPRINT.every(([id,x,y])=>parts.some(p=>p.id === id && p.x === x && p.y === y));
+if(parts.length && !isBp && Date.now() - armBlueprint > 3000){
+armBlueprint = Date.now();
+toast(t("toastBlueprintConfirm"));
+updateBuildTools();
+setTimeout(()=>{ if(Date.now() - armBlueprint >= 2900){ armBlueprint = 0; updateBuildTools(); } }, 3100);
+return false;
+}
+swapDesign(BLUEPRINT.map(([id,x,y])=>({id, x, y, rot:0, paid:0})));
+awardMedal("blueprint");
+toast(t("toastBlueprintLoaded"));
+sfx("sfx_unlock", 0.6);
+return true;
+}
+function blueprintReason(bs){
+if(bs.locked.length)
+return t("blueprintLocked", {names: bs.locked.map(partName).join(LANG === "zh" ? "、" : ", ")});
+if(bs.missingCr > 0) return t("blueprintPoor", {avail: bs.avail, total: bs.total});
+return t("blueprintReady", {total: bs.total});
+}
+function predictBuild(){
+const key = parts.map(p=>p.id + p.x + "," + p.y).join("|") + "#" + (extraFuel ? 1 : 0) + "#" + S_eco.tech;
+if(predictCache.key === key) return predictCache.val;
+let val = null;
+if(parts.length){
+const fMul = techOn("apex") ? 1.10 : 1;
+let pl = parts.map(p=>({id:p.id, x:p.x, y:p.y,
+fuel: PARTS[p.id].fuel * (extraFuel ? EXTRA_FUEL : 1) * fMul}));
+const st0 = flightStats(pl);
+const comps0 = stageComps(pl.map(p=>Object.assign({fuel:p.fuel}, p)), false);
+const act0 = comps0.filter(c=>c.thrust > 0).sort((a,b)=>b.maxY - a.maxY)[0];
+const mass0 = st0.dry + pl.reduce((s,p)=>s + p.fuel, 0) * FUEL_DENSITY;
+const twr = act0 && mass0 > 0 ? act0.thrust / (mass0 * G) : 0;
+let alt = 0, v = 0, tSim = 0, peak = 0, comps = null;
+for(let i = 0; i < 60000; i++){
+if(!comps) comps = stageComps(pl, false);
+const act = comps.filter(c=>c.thrust > 0).sort((a,b)=>b.maxY - a.maxY)[0];
+const fuelNow = pl.reduce((s,p)=>s + (p.fuel || 0), 0);
+const burning = act && act.fuel > 0;
+if(act && act.fuel <= 0 && tSim > 0.8 &&
+comps.some(c=>c !== act && c.thrust > 0 && c.fuel > 0)){
+const info = stageInfo(pl);
+if(info.lowers.length){
+const dropSet = new Set(info.lowers[0].comp);
+const posSet = new Set(info.lowers[0].comp.map(j=>pl[j].x + "," + pl[j].y));
+for(const di of info.decs){
+const p = pl[di];
+for(const d of [[1,0],[-1,0],[0,1],[0,-1]])
+if(posSet.has((p.x+d[0]) + "," + (p.y+d[1]))){ dropSet.add(di); break; }
+}
+pl = pl.filter((p,j)=>!dropSet.has(j));
+comps = null;
+continue;
+}
+}
+const dt = burning ? 0.02 : 0.2;
+const dry = pl.reduce((s,p)=>s + PARTS[p.id].mass, 0);
+const m = dry + fuelNow * FUEL_DENSITY;
+let a = -G;
+if(burning){
+const burnL = Math.min(act.fuel, act.thrust / (act.isp * 9.8) * dt / FUEL_DENSITY);
+for(const j of act.idx){
+if(PARTS[pl[j].id].fuel > 0)
+pl[j].fuel -= Math.min(pl[j].fuel, burnL * (act.fuel > 0 ? pl[j].fuel / act.fuel : 0));
+}
+act.fuel -= burnL;
+a += act.thrust / Math.max(0.01, m);
+}
+a -= DRAG_K * v * Math.abs(v) * (alt >= 0 ? Math.exp(-alt / DRAG_H) : 1);
+v += a * dt; alt += v * dt; tSim += dt;
+if(alt > peak) peak = alt;
+if(alt >= ORBIT_ALT && v > 0) break;
+if(alt <= 0 && tSim > 0.3) break;
+if(!burning && v < 0 && alt < peak - 1 && fuelNow <= 0) break;
+}
+val = {peak, twr, orbit: peak >= ORBIT_ALT};
+}
+predictCache = {key, val};
+return val;
+}
+function medalName(id){ return t("medal." + id); }
+function awardMedal(id){
+const i = MEDALS.findIndex(m=>m.id === id);
+if(i < 0 || (S_eco.medals & (1 << i))) return false;
+S_eco.medals |= (1 << i);
+S_eco.credits += MEDALS[i].reward;
+S_eco.earned += MEDALS[i].reward;
+if(F) (F.newMedals = F.newMedals || []).push(id);
+persistAll(); updateHud(); updateMedalWalls();
+toast(t("toastMedal", {name: medalName(id), n: MEDALS[i].reward}));
+sfx("sfx_unlock", 0.7);
+return true;
+}
+function medalWallHtml(){
+return MEDALS.map((m,i)=>{
+const got = !!(S_eco.medals & (1 << i));
+return '<span class="medal' + (got ? " got" : "") + '" title="' +
+t("medalHint." + m.id) + '">' + medalName(m.id) + (got ? "" : " · +" + m.reward) + '</span>';
+}).join("");
+}
+function updateMedalWalls(){
+const html = medalWallHtml();
+for(const id of ["medalWall","medalWallDone","medalWallEnd"]){
+const w = $(id); if(w) w.innerHTML = html;
+}
+const line = t("medalCount", {a: MEDALS.filter((m,i)=>S_eco.medals & (1 << i)).length, b: MEDALS.length});
+const ml = $("medalTitleLbl"); if(ml) ml.textContent = line;
+}
+function medalLine(){
+if(!F || !F.newMedals || !F.newMedals.length) return "";
+return t("medalNewLine", {names: F.newMedals.map(medalName).join(LANG === "zh" ? "、" : ", ")});
+}
 const CODE_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 function encodeDesign(pl){
 if(!pl || !pl.length) return "";
@@ -1178,7 +1375,7 @@ const fail = msg => ({ok:false, msg});
 if(typeof raw !== "string") return fail(t("codePaste"));
 let code = raw.toUpperCase().replace(/[\s-]/g, "");
 if(code.indexOf("RY3") === 0) code = code.slice(3);
-code = code.replace(/O/g, "0").replace(/[IL]/g, "1");   // friendly aliases
+code = code.replace(/O/g, "0").replace(/[IL]/g, "1");
 if(code.length < 5) return fail(t("codeShort"));
 for(const ch of code) if(CODE_ALPHABET.indexOf(ch) < 0) return fail(t("codeChars"));
 const body = code.slice(0, -2), chk = code.slice(-2);
@@ -1216,7 +1413,6 @@ const ok = document.execCommand("copy"); ta.remove(); return !!ok;
 }catch(e){ return false; }
 }
 function miniText(){
-// fewest-parts record line: highest tier this flight cleared, else the next tier
 let idx = S.step < LADDER.length ? S.step : LADDER.length - 1;
 if(F) for(let i=LADDER.length-1;i>=0;i--) if(achieved(i, F.status, F.maxAlt)){ idx = i; break; }
 const rec = S.mini[idx], th = MINI[idx];
@@ -1228,7 +1424,6 @@ if(mine != null && mine > rec) gap = t("miniGapTrim", {mine, n: mine - rec});
 else if(mine != null && mine === rec) gap = t("miniGapHold");
 return t("miniRec", {name, rec, title: titleName(th.title), max: th.max, gap});
 }
-/* ---------- UI helpers ---------- */
 function toast(msg){
 const el = $("toast"); if(!el) return;
 el.textContent = msg; el.classList.add("on");
@@ -1239,8 +1434,6 @@ function showScreen(id){
 const e = $(k); if(!e) return;
 if(k === id) e.classList.remove("hidden"); else e.classList.add("hidden");
 });
-// 实测修复: 教程条 z-index 高于 overlay, 任一 overlay 打开时先藏起防叠字;
-// 关闭后若教程仍在进行则恢复 (goBuild 随后会把 step2 推进到 step3)
 const tb = $("tutBar");
 if(tb){
 if(id) tb.classList.add("hidden");
@@ -1252,9 +1445,6 @@ const touch = adapter && adapter.isTouchDevice ? adapter.isTouchDevice() : true;
 document.body.classList.toggle("touch-ui", touch);
 document.body.classList.toggle("desktop-ui", !touch);
 }
-/* v6: the game fills the viewport. main is 100dvh flex; #stage flexes to whatever
-height the header/HUD/control bars leave, and the canvas is scaled (aspect kept)
-to the largest size that fits that box — big on desktop, full-width on phones. */
 let fitKey = "";
 function fitLayout(){
 const wrap = $("stageWrap"), stage = $("stage");
@@ -1271,7 +1461,6 @@ const scale = Math.min(aw / W, ah / H);
 cv.style.width = Math.max(160, Math.floor(W * scale)) + "px";
 cv.style.height = Math.max(168, Math.floor(H * scale)) + "px";
 }
-/* v6: fullscreen toggle — graceful when the host/iframe refuses */
 function isFullscreen(){ return !!(document.fullscreenElement || document.webkitFullscreenElement); }
 function syncFsBtn(){
 const b = $("fsBtn"); if(!b) return;
@@ -1321,9 +1510,44 @@ b.title = partDesc(id);
 b.innerHTML = (window.__RYIcon && window.__RYIcon[id] ? window.__RYIcon[id] : "") + "<span>" + partName(id) + "</span>";
 row.appendChild(b);
 }
-fitLayout();   // prototype shelf changes height: re-fit so no page scroll on small phones
+fitLayout();
 } else {
 row.querySelectorAll(".labbtn").forEach(b=>b.classList.toggle("on", b.dataset.part === held));
+}
+}
+function updateBuildTools(){
+const bb = $("blueprintBtn"); if(!bb) return;
+const bs = blueprintState();
+bb.disabled = !bs.ok;
+bb.textContent = Date.now() - armBlueprint <= 3000 && armBlueprint
+? t("blueprintConfirmBtn") : t("blueprintBtn");
+const note = $("blueprintNote");
+if(note) note.textContent = blueprintReason(bs);
+const tb = $("titleBlueprintBtn");
+if(tb){ tb.disabled = !bs.ok; tb.textContent = t("blueprintBtn"); tb.title = blueprintReason(bs); }
+const ub = $("undoBtn"); if(ub) ub.disabled = !undoStack.length;
+const sb = $("sellBtn");
+if(sb){
+const cur = sel >= 0 ? parts[sel] : null;
+sb.disabled = !cur;
+sb.textContent = cur ? t("sellBtnAmt", {n: cur.paid | 0}) : t("sellBtn");
+}
+const pl = $("predictLine");
+if(pl){
+const pr = state === "build" ? predictBuild() : null;
+if(parts.length && state === "build" && !validate().ok){
+pl.textContent = t("predictInvalid"); pl.className = "predictLine warn";
+} else if(!pr || !parts.length){ pl.textContent = t("predictEmpty"); pl.className = "predictLine"; }
+else{
+const target = S.step < LADDER.length ? LADDER[S.step].alt : null;
+let msg = t("predictLine", {alt: fmtM(pr.peak), twr: pr.twr.toFixed(2)});
+let cls = "predictLine";
+if(pr.twr < 1){ msg += " " + t("predictLowTwr"); cls += " warn"; }
+else if(target && pr.peak < target){
+msg += " " + t("predictBelow", {alt: fmtM(target)}); cls += " warn";
+} else if(target){ msg += " " + t("predictOk", {alt: fmtM(target)}); cls += " good"; }
+pl.textContent = msg; pl.className = cls;
+}
 }
 }
 function updatePalette(){
@@ -1339,6 +1563,7 @@ b.classList.toggle("on", held === id && un);
 b.querySelector(".lk").classList.toggle("hidden", un);
 b.querySelector(".adbadge").classList.toggle("hidden", un);
 });
+updateBuildTools();
 }
 function updateSlots(){
 document.querySelectorAll(".slotBtn").forEach(b=>{
@@ -1374,7 +1599,6 @@ $("hudFuel").style.width = Math.round(pct * 100) + "%";
 $("hudFuelPct").textContent = Math.round(pct * 100) + "%";
 const lowers = stageInfo(F.parts).lowers.length;
 $("hudStage").innerHTML = t("hudStages", {n: lowers + 1});
-/* v6 item 4: single-stage STAGE greyed out; dry tank + stage waiting = urgent */
 const sb = $("stageBtn");
 const actNow = activeStage(F.parts, F.chute);
 const stageWaiting = lowers > 0 && !!actNow && actNow.fuel <= 0 &&
@@ -1384,7 +1608,6 @@ sb.classList.toggle("urgent", stageWaiting);
 sb.innerHTML = t("stageBtnName") + (stageWaiting ? "!" : "") + "<small>" +
 t(stageWaiting ? "stageUrgentSub" : lowers === 0 ? "stageSingleSub" : "stageDropSub") + "</small>";
 sb.title = t(lowers === 0 ? "stageTitleSingle" : "stageTitleDrop");
-/* v6 item 1: chute safe speed always visible; flashing warning when too fast */
 const safeV = chuteSafeV(), spd = Math.abs(F.v);
 const hasChutePart = flightStats(F.parts).hasChute;
 const tooFast = hasChutePart && !F.chute && !F.chuteRipped && spd > safeV;
@@ -1410,7 +1633,6 @@ $("spdChip").classList.toggle("warn", tooFast);
 const wNow = windNow();
 $("hudWind").innerHTML = Math.abs(wNow) < 0.05 ? t("hudWindCalm")
 : t("hudWindDir", {arrow: wNow > 0 ? "&gt;&gt;" : "&lt;&lt;", v: Math.abs(wNow).toFixed(1)});
-/* v6 item 2: speed button shows AUTO factor until the player takes over */
 const fb = $("ffBtn");
 if(F.ffManual){ fb.textContent = F.ff + "x"; fb.classList.toggle("on", F.ff > 1); }
 else {
@@ -1420,13 +1642,13 @@ fb.classList.toggle("on", aw > 1.05);
 }
 $("throttleVal").textContent = Math.round(F.throttle * 100) + "%";
 }
+if(state === "build" || state === "title") updateBuildTools();
 }
 function saveActiveSlot(){
 if(!parts.length) return;
-S.slots[activeSlot] = cloneParts(parts);
+S.slots[activeSlot] = cloneParts(parts).map(p=>Object.assign({}, p, {paid:0}));
 persistAll(); updateSlots();
 }
-/* ---------- v2: tutorial / daily / gap / celebration / share ---------- */
 function updateDailyChip(){
 const task = dailyTask(), done = dailyDoneToday();
 $("dailyTxt").textContent = done ? t("dailyDoneChip", {title: dailyTitle(task)}) : dailyShort(task);
@@ -1449,8 +1671,6 @@ if(!step){ bar.classList.add("hidden"); return; }
 const msgs = {1:t("tut1"), 2:t("tut2", {v: chuteSafeV()}), 3:t("tut3"), 4:t("tut4")};
 $("tutStep").textContent = Math.min(step,3) + "/3";
 $("tutTxt").textContent = msgs[step];
-// 实测修复: 结算/暂停 overlay 期间教程条不得叠字 (z23 高于 overlay);
-// 步骤状态保留, 回建造区/恢复飞行时由 showScreen(null)/goBuild 重新显示
 if(state === "ended" || state === "paused") bar.classList.add("hidden");
 else bar.classList.remove("hidden");
 if(step === 1 || step === 4) $("launchBtn").classList.add("tutPulse");
@@ -1462,13 +1682,11 @@ if(b) b.classList.add("tutPulse");
 fitLayout();
 }
 function tutFinish(){
-// seen-flag is persisted ONLY here: after a hint was actually on screen in real play
 tutShow(0);
 if(!S.tutSeen){ S.tutSeen = true; persistAll(); }
 }
 function maybeStartTut(){
 if(S.tutSeen || state !== "build") return;
-// first visit -> step 1; reloaded mid-tutorial (already flew once) -> resume at the add-a-tank step
 tutShow(S.flights === 0 ? 1 : 3);
 }
 function celebrate(){
@@ -1515,7 +1733,6 @@ const sky = skyAt(alt); g.addColorStop(0, rgb(sky[0])); g.addColorStop(1, rgb(sk
 x2.fillStyle = g; x2.fillRect(0,0,W2,H2);
 x2.fillStyle = "rgba(255,255,255,.85)";
 for(let i=0;i<50;i++){ x2.beginPath(); x2.arc((i*97)%W2, (i*53)%(H2-90), 1.4, 0, 6.283); x2.fill(); }
-// rocket silhouette from the actual design, scaled to fit the card whatever the stack size
 const design = (F && F.parts.length) ? F.parts : (parts.length ? parts : exampleRocket());
 const bb = bounds(design);
 const rowsN = Math.max(1, bb.maxY - bb.minY + 1), colsN = Math.max(1, bb.maxX - bb.minX + 1);
@@ -1523,7 +1740,6 @@ const sc = Math.min(250 / rowsN, 176 / colsN, 44);
 const cx0 = 152, baseY = H2 - 58;
 const bx0 = cx0 - (colsN * sc) / 2, bx1 = cx0 + (colsN * sc) / 2;
 const byTop = baseY - rowsN * sc;
-// engine glow + flame under the lowest part
 const glow = x2.createRadialGradient(cx0, baseY + 4, 2, cx0, baseY + 4, sc * 2.1);
 glow.addColorStop(0, "rgba(255,170,80,.55)"); glow.addColorStop(1, "rgba(255,170,80,0)");
 x2.fillStyle = glow; x2.beginPath(); x2.arc(cx0, baseY + 4, sc * 2.1, 0, 6.283); x2.fill();
@@ -1542,7 +1758,6 @@ drawPart(x2, p.id, lx, ly, sc, p.rot);
 }
 x2.restore();
 shareBox = {x0: bx0, x1: bx1, y0: byTop, y1: baseY, sc: sc};
-// dark panel behind the text block: readable on the pale low-altitude sky too
 x2.fillStyle = "rgba(8,20,36,.62)";
 rr(x2, 284, 52, 300, 224, 16); x2.fill();
 x2.strokeStyle = "rgba(143,220,255,.35)"; x2.lineWidth = 1.5; rr(x2, 284, 52, 300, 224, 16); x2.stroke();
@@ -1570,7 +1785,9 @@ a: techList().length, b: TECH.length, code, url: CFG.shareUrl});
 $("shareTxt").textContent = lastShareText;
 }
 function openLab(){
-$("labBal").textContent = t("labBal", {n: S_eco.credits, a: techList().length, b: TECH.length});
+const frozen = depositsHeld(parts);
+$("labBal").textContent = t("labBal", {n: S_eco.credits, a: techList().length, b: TECH.length}) +
+(frozen > 0 ? " · " + t("labFrozen", {n: frozen}) : "");
 const cols = [
 {key:"p", title:t("labColP")},
 {key:"r", title:t("labColR")},
@@ -1597,12 +1814,13 @@ shareReturn = !$("ovDone").classList.contains("hidden") ? "ovDone" : "ovEnd";
 drawShareCard();
 showScreen("ovShare");
 }
-/* ---------- state transitions ---------- */
 function startBuild(){
 if(state !== "title") return;
+if(!gameStartFired){ gameStartFired = true; track("game_start", {}); }
 if(!bgmWanted){ bgmWanted = true; }
 const sl = S.slots[activeSlot];
 parts = sl && sl.length ? cloneParts(sl) : exampleRocket();
+for(const p of parts) chargePart(p);
 goBuild();
 if(S.flights === 0 && S.tutSeen) toast(t("toastTapPart"));
 maybeStartTut();
@@ -1611,6 +1829,7 @@ sfx("sfx_click", 0.5);
 function goBuild(){
 replay = null;
 state = "build"; F = null; sel = -1; held = null; drag = null;
+buildValidFired = false; undoStack = []; armBlueprint = 0;
 showScreen(null);
 $("hudBuild").classList.remove("hidden"); $("hudFlight").classList.add("hidden");
 $("buildBar").classList.remove("hidden"); $("flightBar").classList.add("hidden");
@@ -1619,12 +1838,13 @@ $("throttle").value = 100;
 if(adapter) adapter.banner(true, CFG.ads.menuBanner);
 bayDirty = true;
 updatePalette(); updateSlots(); updateHud(); fitLayout(); soundRefresh();
-if(tut === 2) tutShow(3);   // back in the bay after the guided flight
+if(tut === 2) tutShow(3);
 }
 function launch(){
 if(state !== "build") return;
 const v = validate();
 if(!v.ok){ toast(v.msg); sfx("sfx_click", 0.3); return; }
+refundAll(parts);
 saveActiveSlot();
 const fp = cloneParts(parts);
 const usedExtra = extraFuel;
@@ -1636,10 +1856,13 @@ parts: fp, fuelCap0: cap, alt: 0, v: 0, x: 0, vx: 0, t: 0,
 throttle: 1, rcs: 0, chute: false, chuteRipped: false, maxAlt: 0, maxV: 0,
 status: "flying", reviveUsed: false, reviving: false, newly: [], launchParts: fp.length, failType: null, dailyWon: false,
 drops: [], debris: [], smoke: [], sparks: [], flash: 0, crashV: 0, crashX: 0, endT: 0, stageHinted: false,
-traj: [], trajAcc: 0, ff: 1, ffManual: false, autoHinted: false, chuteWarned: false, stageHintKey: "", grace: false, nearMiss: false, freezeUsed: false, miniWon: []
+traj: [], trajAcc: 0, ff: 1, ffManual: false, autoHinted: false, chuteWarned: false, stageHintKey: "", grace: false, nearMiss: false, freezeUsed: false, miniWon: [],
+evStage: false, evComplete: false, chuteUsed: false, touchV: 0, touchX: 0, newMedals: []
 };
 extraFuel = false; updateFuelAdBtn();
 S.flights++; persistAll();
+awardMedal("firstLaunch");
+if(fp.length >= 14) awardMedal("bigRocket");
 state = "flying"; sel = -1; held = null; drag = null;
 showScreen(null);
 $("hudBuild").classList.add("hidden"); $("hudFlight").classList.remove("hidden");
@@ -1665,32 +1888,25 @@ showScreen("ovPause");
 state = "flying"; showScreen(null);
 }
 }
-/* ---------- flight logic ---------- */
-/* v6 item 2: automatic coast fast-forward. Fuel out -> time accelerates, then
-eases back to 1x at the moments that need hands: apex, the chute window
-(speed entering the safe band), a dry tank waiting on STAGE, and final approach.
-Tapping the speed button takes manual control (AUTO -> 1x -> 2x -> 4x -> AUTO). */
 function autoWarp(){
 if(!F || F.reviving || F.status !== "flying") return 1;
 const act = activeStage(F.parts, F.chute);
 const burning = F.throttle > 0.05 && !!act && act.fuel > 0 && !F.chute;
 if(burning) return 1;
-// dry firing stage with a fueled stage above: wait for the player to press STAGE
 if(act && act.fuel <= 0 && stageComps(F.parts, F.chute).some(c=>c !== act && c.thrust > 0 && c.fuel > 0)) return 1;
 const safeV = chuteSafeV(), spd = Math.abs(F.v);
 const hasChutePart = flightStats(F.parts).hasChute;
-if(F.chute && F.v < 0) return F.alt > 90 ? clamp(F.alt / 5, 2, 60) : 1;   // canopy descent, 1x for touchdown
-if(F.v < 0 && F.alt < 300) return 1;                                       // final approach / deploy-or-crash
-if(F.v < 0 && hasChutePart && !F.chuteRipped && spd >= safeV * 0.62 && spd <= safeV * 1.18) return 1; // chute window
-if(Math.abs(F.v) < 30 && F.alt > 500 && !F.chute) return 1;                // apex moment
-if(F.alt > 400) return clamp(F.alt / 420, 2, 9);                           // the long coast
+if(F.chute && F.v < 0) return F.alt > 90 ? clamp(F.alt / 5, 2, 60) : 1;
+if(F.v < 0 && F.alt < 300) return 1;
+if(F.v < 0 && hasChutePart && !F.chuteRipped && spd >= safeV * 0.62 && spd <= safeV * 1.18) return 1;
+if(Math.abs(F.v) < 30 && F.alt > 500 && !F.chute) return 1;
+if(F.alt > 400) return clamp(F.alt / 420, 2, 9);
 if(F.v < 0 && F.alt > 150) return 2;
 return 1;
 }
 function timeWarp(){
 if(!F || F.reviving || F.status !== "flying") return 1;
 if(F.ffManual){
-// manual takeover keeps the old behaviour: base descent/coast warp x player factor
 const act = activeStage(F.parts, F.chute);
 const burning = F.throttle > 0.05 && !!act && act.fuel > 0;
 let base = 1;
@@ -1701,7 +1917,7 @@ return base * (F.ff || 1);
 return autoWarp();
 }
 function stepFlight(dt){
-const w = timeWarp();   // auto coast warp, or manual factor when the player took over
+const w = timeWarp();
 const n = Math.min(36, Math.max(1, Math.ceil(w * 2)));
 const sub = dt * w / n;
 for(let i = 0; i < n; i++){
@@ -1726,24 +1942,15 @@ const m = st.dry + totalFuel * FUEL_DENSITY;
 let a = -G;
 const act = activeStage(F.parts, F.chute);
 if(act && act.fuel <= 0 && !F.reviving){
-/* v6 item 4: prompt STAGE once per dry stage (not just once per flight) */
 const above = stageComps(F.parts, F.chute).some(c=>c !== act && c.thrust > 0 && c.fuel > 0);
 if(above && F.t > 0.8){
-/* v9 revision (100 km reproducibility): auto-stage the instant the
-lower stage runs dry. The lean 11-part orbit build only reaches
-100 km if staging happens within ~0.5 s of flame-out (2 s delay
-peaks at 98.96 km in the real physics), a window no human can
-reliably hit; the sim policy always staged instantly, so the
-game now does the same. Manual STAGE still works earlier. */
 doStage(true);
 }
-/* v6 item 2: announce auto fast-forward once when the burn ends */
 if(!above && !F.autoHinted && !F.ffManual && F.t > 0.8 && fuelOf(F.parts) <= 0){
 F.autoHinted = true;
 toast(t("toastAutoFf"));
 }
 }
-/* v6 item 1: warn once while falling too fast to open the chute */
 if(!F.chuteWarned && !F.chute && !F.chuteRipped && F.v < 0 && Math.abs(F.v) > chuteSafeV() &&
 flightStats(F.parts).hasChute){
 F.chuteWarned = true;
@@ -1752,7 +1959,6 @@ toast(t("toastChuteTooFast", {v: chuteSafeV()}));
 if(F.throttle > 0 && act && act.fuel > 0 && !F.reviving){
 const Fn = act.thrust * F.throttle;
 const burnL = Math.min(act.fuel, Fn / (act.isp * 9.8) * dt / FUEL_DENSITY);
-// drain this stage's tanks proportionally
 let left = burnL;
 const tanks = act.idx.filter(i=>PARTS[F.parts[i].id].fuel > 0);
 for(const i of tanks){
@@ -1765,7 +1971,7 @@ a += Fn / Math.max(0.01, m);
 }
 const rho = F.alt >= 0 ? Math.exp(-F.alt / DRAG_H) : 1;
 a -= DRAG_K * F.v * Math.abs(F.v) * rho;
-if(F.chute && F.v < CHUTE_TERMINAL) a += G + (CHUTE_TERMINAL - F.v) * 1.8; // terminal is true equilibrium (-6 < SAFE_V 7): chute-only recovery is safe
+if(F.chute && F.v < CHUTE_TERMINAL) a += G + (CHUTE_TERMINAL - F.v) * 1.8;
 if(F.reviving){
 F.v += (-5.5 - F.v) * Math.min(1, 3 * dt);
 F.vx += (0 - F.vx) * Math.min(1, 3 * dt);
@@ -1785,12 +1991,10 @@ if(F.alt > F.maxAlt) F.maxAlt = F.alt;
 if(Math.abs(F.v) > F.maxV) F.maxV = Math.abs(F.v);
 if(F.alt >= ORBIT_ALT && F.v > 0){ endFlight("orbit"); return; }
 if(F.alt <= 0 && F.t > 0.3){
-F.alt = 0;
+F.alt = 0; F.touchV = F.v; F.touchX = F.x;
 if(F.reviving){ endFlight("landed"); return; }
 const safeV = techOn("r2") ? 8.5 : SAFE_V, safeVx = techOn("r2") ? 6.5 : SAFE_VX;
 let safe = Math.abs(F.v) <= safeV && Math.abs(F.vx) <= safeVx && Math.abs(F.x) <= PAD_HALF;
-/* v6 item 5 (chosen grace): a first near-miss touchdown is caught once —
-slightly fast / sideways / off-pad still counts, then the grace is spent. */
 if(!safe && !S_eco.graceUsed && Math.abs(F.v) <= safeV + 4 && Math.abs(F.vx) <= safeVx + 3 && Math.abs(F.x) <= PAD_HALF + 15){
 safe = true; F.grace = true; S_eco.graceUsed = true;
 }
@@ -1798,10 +2002,13 @@ endFlight(safe ? "landed" : "crashed");
 }
 }
 function achieved(stepIdx, status, maxAlt){
-/* v8: every step is an altitude gate; reaching it while crashing still
-counts (step + unlock kept, wage halved — see flightPay). */
 const L = LADDER[stepIdx]; if(!L) return false;
 return maxAlt >= L.alt;
+}
+function emitGameComplete(status){
+if(!F || F.evComplete) return;
+F.evComplete = true;
+track("game_complete", {status: status || F.status, alt: Math.round(F.maxAlt), parts: F.launchParts});
 }
 function endFlight(status){
 F.status = status; F.endT = 0;
@@ -1813,7 +2020,7 @@ F.failType = F.chuteRipped ? "headfirst"
 : Math.abs(F.v) > 40 ? "explosion" : "tumble";
 F.flash = F.failType === "explosion" ? 1 : 0.35;
 if(F.failType === "explosion") makeExplosion();
-else makeDust();               // tumble / head-first: rocket stays whole, dust + roll/plant
+else makeDust();
 sfx("sfx_explode", F.failType === "explosion" ? 0.9 : 0.55);
 } else if(status === "landed"){
 sfx("sfx_land", 0.8);
@@ -1833,7 +2040,6 @@ if(S.titles.indexOf(dtask.title) < 0) S.titles.push(dtask.title);
 F.dailyWon = true;
 F.freezeUsed = bumpStreak();
 }
-// minimalist records: fewest parts that cleared each tier, title at the threshold
 F.miniWon = [];
 for(let i=0;i<LADDER.length;i++){
 if(!achieved(i, status, F.maxAlt)) continue;
@@ -1842,7 +2048,6 @@ if(F.launchParts <= MINI[i].max && S.titles.indexOf(MINI[i].title) < 0){
 S.titles.push(MINI[i].title); F.miniWon.push(MINI[i].title);
 }
 }
-// near miss: within 10% of the next altitude tier
 F.nearMiss = false;
 if(crashed && S.step < LADDER.length){
 const target = LADDER[S.step].alt;
@@ -1852,13 +2057,22 @@ F.payFull = flightPayFull(F);
 F.pay = flightPay(F);
 S_eco.credits += F.pay; S_eco.earned += F.pay;
 persistAll();
+if(status === "orbit") track("orbit_reached", {alt: Math.round(F.maxAlt)});
+if(!(crashed && !F.reviveUsed && !newly.length)) emitGameComplete(status);
+if(F.maxAlt >= 10000) awardMedal("alt10");
+if(F.maxAlt >= 45000) awardMedal("alt45");
+if(status === "orbit") awardMedal("orbit");
+if(status === "landed" && Math.abs(F.touchX) <= 20 && Math.abs(F.touchV) <= 5) awardMedal("precision");
+if(status === "landed" && F.chuteUsed) awardMedal("chuteLand");
+if(crashed && F.maxAlt >= 1000) awardMedal("salvage");
+if(F.dailyWon) awardMedal("dailyWin");
+if(F.maxAlt >= 20000 && F.launchParts <= 6) awardMedal("lean20");
 state = "ended";
 F.rcs = 0;
 $("pauseBtn").classList.add("hidden");
 if(newly.length) showDone(); else showEnd(status);
 updateHud(); fitLayout();
 }
-// 实测修复: 坠毁达成阶梯目标时标题须与安全完成区分 (解锁/奖励照发, 只改标题与庆祝)
 function doneTitleText(){
 if(F.status === "crashed") return t("doneCrashed");
 if(F.status === "orbit") return t("doneOrbit");
@@ -1870,7 +2084,7 @@ for(let i = S.step - F.newly.length; i < S.step; i++) names.push(ladderName(i));
 $("doneTitle").textContent = doneTitleText();
 $("doneDesc").textContent = t("doneCleared", {names: names.join(" · ")});
 $("doneUnlock").innerHTML = F.newly.map(id=>{
-if(!id)   // final orbit step: title card instead of a part
+if(!id)
 return '<div class="unlockCard"><span><b>' + t("newTitle", {name: titleName("Orbit Veteran")}) + '</b><i>' + ladderDesc(LADDER.length - 1) + '</i></span></div>';
 const ico = window.__RYIcon && window.__RYIcon[id] ? window.__RYIcon[id] : "";
 return '<div class="unlockCard">' + ico + '<span><b>' + t("newPart", {name: partName(id)}) + '</b><i>' + partDesc(id) + '</i></span></div>';
@@ -1885,6 +2099,7 @@ freeze: F.freezeUsed ? t("dailyFreeze") : ""})
 $("doneMini").textContent = miniText() +
 (F.miniWon && F.miniWon.length ? t("miniNewTitle", {titles: F.miniWon.map(titleName).join(LANG === "zh" ? "、" : ", ")}) : "");
 $("donePay").textContent = payLine();
+$("doneMedal").textContent = medalLine();
 $("nextBtn").disabled = false;
 showScreen("ovDone");
 if(F.status !== "crashed") celebrate();
@@ -1918,6 +2133,7 @@ freeze: F.freezeUsed ? t("dailyFreeze") : ""})
 $("endMini").textContent = miniText() +
 (F.miniWon && F.miniWon.length ? t("miniNewTitle", {titles: F.miniWon.map(titleName).join(LANG === "zh" ? "、" : ", ")}) : "");
 $("endPay").textContent = payLine();
+$("endMedal").textContent = medalLine();
 $("replayBtn").classList.toggle("hidden", !(crashed && F.traj && F.traj.length >= 4));
 $("copyFailBtn").classList.toggle("hidden", !crashed);
 lastFailText = crashed
@@ -1949,13 +2165,14 @@ if(posSet.has((p.x+d[0]) + "," + (p.y+d[1]))){ dropSet.add(di); break; }
 const keep = F.parts.filter((p,i)=>!dropSet.has(i));
 if(!keep.some(p=>p.id === "pod")){ toast(t("toastCantDropPod")); return; }
 const dropped = F.parts.filter((p,i)=>dropSet.has(i));
-// visual: capture screen positions of the dropped parts before removing them
 const T = rocketTransform();
 F.drops.push({items: dropped.map(p=>{
 const s = partScreen(p, T);
 return {id:p.id, rot:p.rot, x:s.x, y:s.y, vx: rnd(-60,60) - F.vx*8, vy: rnd(-40,20), vr: rnd(-2.2,2.2)};
 }), t: 0});
 F.parts = keep;
+if(auto && !F.evStage){ F.evStage = true; track("auto_stage", {alt: Math.round(F.alt)}); }
+awardMedal("firstStage");
 sfx("sfx_stage", 0.85);
 toast(t(auto ? "toastTankDry" : "toastStageSep"));
 updateHud();
@@ -1973,7 +2190,7 @@ sfx("sfx_explode", 0.35);
 updateHud();
 return;
 }
-F.chute = true;
+F.chute = true; F.chuteUsed = true;
 sfx("sfx_chute", 0.85);
 toast(t("toastChuteOut"));
 updateHud();
@@ -1992,16 +2209,15 @@ toast(t("toastRescue"));
 sfx("sfx_chute", 0.7);
 updateHud();
 }
-/* ---------- v3: failure replay (recorded trajectory, slow motion) ---------- */
 function startReplay(){
 if(!F || F.status !== "crashed" || !F.traj || F.traj.length < 4 || replay) return;
 const endT = F.traj[F.traj.length-1].t;
 const pts = F.traj.filter(p=>p.t >= endT - 3.05);
 if(pts.length < 3) return;
-replay = {pts, t0: performance.now(), dur: REDUCED ? 3200 : 5200,   // last ~3 s at ~0.6x
+replay = {pts, t0: performance.now(), dur: REDUCED ? 3200 : 5200,
 snap: {alt:F.alt, x:F.x, v:F.v, vx:F.vx, chute:F.chute, status:F.status, endT:F.endT},
 fx: {debris:F.debris, sparks:F.sparks, smoke:F.smoke, flash:F.flash}};
-F.debris = []; F.sparks = []; F.smoke = []; F.flash = 0;   // clean stage for the replay
+F.debris = []; F.sparks = []; F.smoke = []; F.flash = 0;
 showScreen(null);
 toast(t("toastReplay"));
 }
@@ -2031,7 +2247,6 @@ replay.u = u;
 updateHud();
 if(u >= 1 && now - replay.t0 > replay.dur + 650) stopReplay();
 }
-/* ---------- FX ---------- */
 function rocketTransform(){
 const bb = bounds(F.parts);
 const s = CELL * 0.92;
@@ -2081,7 +2296,6 @@ F.smoke.push({x: T.baseX + rnd(-30,30), y: T.groundY - 2, vx: rnd(-70,70), vy: r
 function updateFx(dt){
 if(!F) return;
 if(F.flash > 0) F.flash = Math.max(0, F.flash - dt * 2.2);
-// exhaust smoke while thrusting
 if(state === "flying" && !F.reviving && F.throttle > 0.05 && F.status === "flying" && activeStage(F.parts, F.chute)){
 const T = rocketTransform();
 const bb = T.bb;
@@ -2104,7 +2318,6 @@ F.sparks = F.sparks.filter(s=>s.age < s.life);
 for(const d of F.drops){ d.t += dt; for(const it of d.items){ it.vy += 420*dt; it.x += it.vx*dt; it.y += it.vy*dt; it.rot += it.vr*dt; } }
 F.drops = F.drops.filter(d=>d.t < 3.2);
 }
-/* ---------- rendering: parts ---------- */
 function rr(ctx,x,y,w,h,r){
 r = Math.min(r, w/2, h/2);
 ctx.beginPath();
@@ -2238,27 +2451,22 @@ break;
 }
 ctx.restore();
 }
-/* ---------- rendering: build bay ---------- */
 function drawBuild(){
 const g = c.createLinearGradient(0,0,0,H);
 g.addColorStop(0, "#13263f"); g.addColorStop(1, "#0a1626");
 c.fillStyle = g; c.fillRect(0,0,W,H);
 c.save();
 c.translate(W/2 + viewX, H/2 + viewY); c.scale(bayZoom, bayZoom); c.translate(-W/2, -H/2);
-// blueprint grid
 c.fillStyle = "rgba(120,180,255,.05)"; c.fillRect(GX-8, GY-8, COLS*CELL+16, ROWS*CELL+16);
 c.strokeStyle = "rgba(140,190,255,.13)"; c.lineWidth = 1;
 for(let i=0;i<=COLS;i++){ c.beginPath(); c.moveTo(GX+i*CELL+.5, GY-8); c.lineTo(GX+i*CELL+.5, GY+ROWS*CELL+8); c.stroke(); }
 for(let j=0;j<=ROWS;j++){ c.beginPath(); c.moveTo(GX-8, GY+j*CELL+.5); c.lineTo(GX+COLS*CELL+8, GY+j*CELL+.5); c.stroke(); }
-// side rulers (workshop feel)
 c.fillStyle = "rgba(159,192,224,.35)"; c.font = "9px system-ui,sans-serif"; c.textAlign = "center";
 c.save(); c.translate(20, H/2); c.rotate(-Math.PI/2); c.fillText(t("bayBuild"), 0, 3); c.restore();
 c.save(); c.translate(W-18, H/2); c.rotate(Math.PI/2); c.fillText(t("baySnap"), 0, 3); c.restore();
-// floor
 c.fillStyle = "#0c2034"; c.fillRect(0, H-20, W, 20);
 c.strokeStyle = "rgba(55,199,192,.35)"; c.lineWidth = 1.5;
 c.beginPath(); c.moveTo(0, H-20.5); c.lineTo(W, H-20.5); c.stroke();
-// pad marking under grid
 const padX = GX + COLS*CELL/2;
 c.strokeStyle = "rgba(255,210,63,.5)"; c.lineWidth = 2;
 c.beginPath(); c.ellipse(padX, H-10, 46, 6, 0, 0, 6.283); c.stroke();
@@ -2267,7 +2475,6 @@ for(const s of [-1,1]){
 c.fillStyle = "rgba(255,138,61," + (0.35 + 0.5*blink) + ")";
 c.beginPath(); c.arc(padX + s*58, H-10, 3.0, 0, 6.283); c.fill();
 }
-// parts
 for(const p of parts){
 drawPart(c, p.id, GX + p.x*CELL + CELL/2, GY + p.y*CELL + CELL/2, CELL*0.94, p.rot);
 if(p.li && !isUnlocked(p.id)){
@@ -2281,7 +2488,6 @@ c.fillText(t("lockedTag"), x + CELL/2, y + CELL - 6.5);
 c.restore();
 }
 }
-// selection
 if(sel >= 0 && parts[sel]){
 const p = parts[sel];
 const x = GX + p.x*CELL, y = GY + p.y*CELL;
@@ -2289,11 +2495,21 @@ c.save();
 c.strokeStyle = CFG.colors.accent; c.lineWidth = 2; c.setLineDash([5,4]);
 rr(c, x+2, y+2, CELL-4, CELL-4, 6); c.stroke();
 c.restore();
-// rotate hint arrow
 c.fillStyle = CFG.colors.gold;
 c.beginPath(); c.arc(x+CELL-8, y+8, 3, 0, 6.283); c.fill();
 }
-// drag snap preview: highlighted target cell + ghost part under the finger
+if(snapFlash){
+const x = GX + snapFlash.x*CELL, y = GY + snapFlash.y*CELL;
+const u = snapFlash.t / 1.1;
+const pulse = 0.45 + 0.4*Math.sin(snapFlash.t * 18);
+c.save();
+c.globalAlpha = Math.max(0, 1 - u);
+c.fillStyle = "rgba(55,199,192," + (0.35*pulse).toFixed(3) + ")";
+rr(c, x+1, y+1, CELL-2, CELL-2, 8); c.fill();
+c.strokeStyle = "#37c7c0"; c.lineWidth = 3;
+rr(c, x+1.5, y+1.5, CELL-3, CELL-3, 8); c.stroke();
+c.restore();
+}
 if(drag && drag.mode === "part" && drag.moved && parts[drag.idx]){
 const p = parts[drag.idx];
 if(drag.cur){
@@ -2317,7 +2533,6 @@ drawPart(c, bounce.id, bx, by, CELL*0.98, bounce.rot);
 c.restore();
 }
 c.restore();
-// status line bottom of canvas
 c.fillStyle = "rgba(234,243,255,.75)"; c.font = "600 11px system-ui,sans-serif"; c.textAlign = "center";
 const v = validate();
 c.fillStyle = v.ok ? "rgba(55,199,192,.95)" : "rgba(255,138,61,.95)";
@@ -2331,7 +2546,6 @@ c.fillStyle = "rgba(255,210,63,.9)";
 c.fillText(t("placing", {name: partName(held)}), W/2, GY - 32);
 }
 }
-/* ---------- rendering: flight ---------- */
 const STARS = [];
 for(let i=0;i<80;i++) STARS.push({x: Math.random()*W, y: Math.random()*H*0.8, r: 0.6 + Math.random()*1.5, ph: Math.random()*6.283});
 function skyAt(alt){
@@ -2359,7 +2573,6 @@ const [top, bot] = skyAt(alt);
 const g = c.createLinearGradient(0,0,0,H);
 g.addColorStop(0, rgb(top)); g.addColorStop(1, rgb(bot));
 c.fillStyle = g; c.fillRect(0,0,W,H);
-// stars
 const starA = clamp((alt - 12000) / 18000, 0, 1);
 if(starA > 0.02){
 for(const s of STARS){
@@ -2368,13 +2581,11 @@ c.fillStyle = "rgba(255,255,255," + (starA * tw * 0.9).toFixed(3) + ")";
 c.beginPath(); c.arc(s.x, s.y, s.r, 0, 6.283); c.fill();
 }
 }
-// sun
 const sunA = 1 - clamp(alt / 30000, 0, 1) * 0.5;
 c.fillStyle = "rgba(255,240,190," + (0.55*sunA).toFixed(2) + ")";
 c.beginPath(); c.arc(W-64, 78, 30, 0, 6.283); c.fill();
 c.fillStyle = "rgba(255,250,225," + (0.9*sunA).toFixed(2) + ")";
 c.beginPath(); c.arc(W-64, 78, 17, 0, 6.283); c.fill();
-// clouds (parallax, only low altitude)
 if(alt < 6000){
 const ca = 1 - alt/6000;
 for(let i=0;i<4;i++){
@@ -2389,7 +2600,6 @@ c.fill();
 }
 }
 const T = rocketTransform();
-/* v6 item 5: wind made visible — streaks drift with the actual wind push */
 const wNow = windNow();
 if(Math.abs(wNow) > 0.04 && alt < 7000 && F.status === "flying"){
 c.strokeStyle = "rgba(255,255,255," + clamp(Math.abs(wNow) * 0.55, 0.08, 0.4).toFixed(2) + ")";
@@ -2401,19 +2611,16 @@ const xx = ((i * 173 + tAmb * sp * dir) % (W + 90) + W + 90) % (W + 90) - 45;
 c.beginPath(); c.moveTo(xx, yy); c.lineTo(xx + dir * (16 + Math.abs(wNow) * 26), yy); c.stroke();
 }
 }
-// ground
 if(T.groundY < H + 40){
 const gy = T.groundY;
 c.fillStyle = "#1b4257"; c.fillRect(0, gy, W, H - gy + 4);
 c.fillStyle = "#14344a"; c.fillRect(0, gy, W, 6);
-// launch tower to the left of pad
 const padScreenX = W/2 - F.x * 0.9;
 const tw = padScreenX - 96;
 c.strokeStyle = "rgba(180,205,230,.55)"; c.lineWidth = 3;
 c.beginPath(); c.moveTo(tw, gy); c.lineTo(tw, gy - 118); c.stroke();
 c.lineWidth = 1.6;
 for(let i=0;i<6;i++){ c.beginPath(); c.moveTo(tw-9, gy - i*20); c.lineTo(tw+9, gy - i*20 - 10); c.stroke(); }
-// pad
 c.fillStyle = "#2d5670";
 c.beginPath(); c.ellipse(padScreenX, gy + 2, 74, 13, 0, 0, 6.283); c.fill();
 c.strokeStyle = CFG.colors.gold; c.lineWidth = 2.5;
@@ -2421,15 +2628,12 @@ c.beginPath(); c.ellipse(padScreenX, gy + 2, 74, 13, 0, 0, 6.283); c.stroke();
 c.strokeStyle = "rgba(255,210,63,.6)"; c.lineWidth = 2;
 c.beginPath(); c.ellipse(padScreenX, gy + 2, 40, 7, 0, 0, 6.283); c.stroke();
 }
-// altitude tape
 drawTape(alt);
-// smoke (behind rocket)
 for(const s of F.smoke){
 const a = clamp(1 - s.age / s.life, 0, 1);
 c.fillStyle = s.dust ? "rgba(190,205,215," + (a*0.5).toFixed(2) + ")" : "rgba(220,225,232," + (a*0.55).toFixed(2) + ")";
 c.beginPath(); c.arc(s.x, s.y, s.r, 0, 6.283); c.fill();
 }
-// separated stages falling
 for(const d of F.drops){
 const a = clamp(1 - (d.t - 2.2) / 1.0, 0, 1);
 if(a <= 0) continue;
@@ -2437,7 +2641,6 @@ c.save(); c.globalAlpha = a;
 for(const it of d.items) drawPart(c, it.id, it.x, it.y, T.s, it.rot);
 c.restore();
 }
-// rocket
 if(F.status !== "orbit" && !(F.status === "crashed" && F.failType === "explosion")){
 c.save();
 c.translate(T.baseX, T.baseY);
@@ -2449,7 +2652,6 @@ c.rotate(u * 2.4 * (F.crashX < 0 ? -1 : 1));
 c.translate(0, 26);
 c.rotate(Math.PI + Math.sin(F.endT * 9) * 0.12 * Math.exp(-F.endT * 1.8));
 } else c.rotate(T.tilt);
-// flame
 const actBurn = activeStage(F.parts, F.chute);
 const burning = !F.reviving && F.throttle > 0.04 && !!actBurn;
 if(burning){
@@ -2473,17 +2675,14 @@ c.beginPath(); c.moveTo(-w*0.3, 0); c.lineTo(0, len*0.42); c.lineTo(w*0.3, 0); c
 c.restore();
 }
 }
-// parts
 const bb = T.bb, cx = (bb.minX + bb.maxX) / 2;
 for(const p of F.parts){
 const lx = (p.x - cx) * T.s, ly = -(bb.maxY - p.y + 0.5) * T.s;
 drawPart(c, p.id, lx, ly, T.s, p.rot);
 }
-// parachute / rescue drone
 if(F.chute || F.reviving){
 const topY = -(bb.maxY - bb.minY + 1) * T.s - 10;
 if(F.reviving){
-// rescue drone with cable
 c.strokeStyle = "rgba(230,240,250,.85)"; c.lineWidth = 2;
 c.beginPath(); c.moveTo(0, topY + 18); c.lineTo(0, topY); c.stroke();
 c.fillStyle = "#37c7c0"; rr(c, -26, topY - 14, 52, 14, 7); c.fill();
@@ -2522,21 +2721,17 @@ c.fill();
 }
 c.restore();
 }
-// debris
 for(const d of F.debris) drawPart(c, d.id, d.x, d.y, T.s, d.rot);
-// sparks
 for(const s of F.sparks){
 const a = clamp(1 - s.age / s.life, 0, 1);
 c.fillStyle = s.col; c.globalAlpha = a;
 c.beginPath(); c.arc(s.x, s.y, s.r, 0, 6.283); c.fill();
 }
 c.globalAlpha = 1;
-// flash
 if(F.flash > 0){
 c.fillStyle = "rgba(255,240,210," + (F.flash * (REDUCED ? 0.15 : 0.55)).toFixed(3) + ")";
 c.fillRect(0, 0, W, H);
 }
-/* v6 item 5: predicted touchdown marker (diamond) + dashed aim line */
 const pred = (F.status === "flying" && F.v < 0) ? predictedLanding() : null;
 if(pred){
 const padScreenX2 = W/2 - F.x * 0.9;
@@ -2562,14 +2757,12 @@ c.fillStyle = onPad ? "#7de8e2" : "#ffc59d";
 c.fillText(lab, clamp(mxp, lw/2 + 4, W - lw/2 - 4), myp - 22);
 c.restore();
 }
-// drift + wind + predicted-landing indicator (top center)
 if(F.status === "flying" || F.status === "paused"){
 const bw = 168, bx = W/2 - bw/2, by = 58;
 c.fillStyle = "rgba(8,20,36,.55)"; rr(c, bx-4, by-8, bw+8, 30, 9); c.fill();
 c.fillStyle = "rgba(234,243,255,.75)"; c.font = "800 9.5px system-ui,sans-serif"; c.textAlign = "center";
 const wTxt = Math.abs(wNow) < 0.05 ? t("windCalm") : t("windDir", {arrow: wNow > 0 ? ">>" : "<<", v: Math.abs(wNow).toFixed(1)});
 c.fillText(t("drift", {x: Math.round(F.x), wind: wTxt}), W/2, by + 4);
-// pad band
 c.fillStyle = "rgba(55,199,192,.35)";
 c.fillRect(W/2 - (bw/2 - 6), by + 10, bw - 12, 4);
 const mx = W/2 + clamp(F.x, -PAD_HALF * 2.4, PAD_HALF * 2.4) / (PAD_HALF * 2.4) * (bw/2 - 6);
@@ -2584,7 +2777,6 @@ c.moveTo(px2, by + 9); c.lineTo(px2 + 4.5, by + 14); c.lineTo(px2, by + 19); c.l
 c.closePath(); c.fill();
 }
 }
-// replay banner + progress
 if(replay){
 c.fillStyle = "rgba(8,20,36,.62)"; rr(c, W/2 - 118, 16, 236, 34, 12); c.fill();
 c.fillStyle = CFG.colors.gold; c.font = "800 14px system-ui,sans-serif"; c.textAlign = "center";
@@ -2592,7 +2784,6 @@ c.fillText(t("replayBanner"), W/2, 31);
 c.fillStyle = "rgba(234,243,255,.35)"; c.fillRect(W/2 - 100, 40, 200, 4);
 c.fillStyle = "#37c7c0"; c.fillRect(W/2 - 100, 40, 200 * clamp(replay.u || 0, 0, 1), 4);
 }
-// orbit banner
 if(F.status === "orbit"){
 c.fillStyle = "rgba(255,210,63,.95)"; c.font = "800 20px system-ui,sans-serif"; c.textAlign = "center";
 c.fillText(t("orbitBanner"), W/2, 100);
@@ -2617,7 +2808,7 @@ c.fillStyle = "rgba(255,210,63,.9)"; c.fillRect(x + 3, y - 1.5, w - 6, 3);
 }
 let dprScale = 1;
 function setupCanvas(){
-dprScale = Math.min(2, window.devicePixelRatio || 1);   // DPR cap 2 for low-end GPUs
+dprScale = Math.min(2, window.devicePixelRatio || 1);
 cv.width = Math.round(W * dprScale);
 cv.height = Math.round(H * dprScale);
 bayDirty = true;
@@ -2634,7 +2825,6 @@ if(F && (state === "flying" || state === "paused" || state === "ended")) drawFli
 else drawBuild();
 drawCount++;
 }
-/* ---------- main loop ---------- */
 let lastTs = 0;
 function frame(ts){
 if(!lastTs) lastTs = ts;
@@ -2642,18 +2832,17 @@ let dt = (ts - lastTs) / 1000; lastTs = ts;
 if(dt > 0.06) dt = 0.06; if(dt < 0) dt = 0;
 tAmb += dt;
 if(bounce){ bounce.t += dt; if(bounce.t > 0.42) bounce = null; }
+if(snapFlash){ snapFlash.t += dt; if(snapFlash.t > 1.1) snapFlash = null; }
 if(shelfTimer > 0){ shelfTimer -= dt; if(shelfTimer <= 0) clearShelf(); }
 if(toastT > 0){ toastT -= dt; if(toastT <= 0) $("toast").classList.remove("on"); }
 if(replay) stepReplay(ts);
 if(state === "flying" && F){ stepFlight(dt); updateFx(dt); }
 else if((state === "ended" || state === "paused") && F && !replay){ F.endT += dt; updateFx(dt * 0.6); }
-// the bay only repaints when something actually changed (drag, bounce, selection, zoom, parts)
-const animating = state !== "build" || !!drag || !!bounce;
+const animating = state !== "build" || !!drag || !!bounce || !!snapFlash;
 const key = animating ? "" : bayKey();
 if(animating || bayDirty || key !== lastBayKey){ lastBayKey = key; bayDirty = false; draw(); }
 requestAnimationFrame(frame);
 }
-/* ---------- input: canvas ---------- */
 function canvasPos(e){
 const r = cv.getBoundingClientRect();
 return {x: (e.clientX - r.left) * (W / r.width), y: (e.clientY - r.top) * (H / r.height)};
@@ -2684,29 +2873,24 @@ if(pointers.size === 2){
 const ps = Array.from(pointers.values());
 const d = Math.hypot(ps[0].x-ps[1].x, ps[0].y-ps[1].y);
 const mx = (ps[0].x+ps[1].x)/2, my = (ps[0].y+ps[1].y)/2;
-// anchor the content point that sits under the fingers: zoom + pan stay consistent while both move
 pinch = {d0: Math.max(20, d), z0: bayZoom,
 ax: W/2 + (mx - W/2 - viewX) / bayZoom, ay: H/2 + (my - H/2 - viewY) / bayZoom};
 drag = null; return;
 }
 const {x:px, y:py} = buildPos(raw.x, raw.y);
 const cell = cellAt(px, py);
+pendingSnap = {parts:cloneParts(parts), sel, held};
 if(cell){
 const idx = partAt(cell.x, cell.y);
-if(idx >= 0){
+if(held){
+disarm();
+placeHeld(cell);
+} else if(idx >= 0){
 if(sel !== idx) disarm();
 sel = idx; held = null;
 drag = {mode:"part", idx, ox: cell.x - parts[idx].x, oy: cell.y - parts[idx].y,
 sx: px, sy: py, px, py, moved: false, cur: {x:parts[idx].x, y:parts[idx].y}, valid: true,
 fromX: parts[idx].x, fromY: parts[idx].y};
-} else if(held){
-disarm();
-parts.push({id: held, x: cell.x, y: cell.y, rot: 0});
-const placed = held;
-sel = -1; drag = null;
-sfx("sfx_click", 0.45);
-if(tut === 3 && (placed === "tank_s" || placed === "tank_b")) tutShow(4);
-updatePalette();
 } else {
 if(sel !== -1) disarm();
 sel = -1;
@@ -2729,7 +2913,6 @@ const d = Math.hypot(ps[0].x-ps[1].x, ps[0].y-ps[1].y);
 const mx = (ps[0].x+ps[1].x)/2, my = (ps[0].y+ps[1].y)/2;
 if(pinch){
 bayZoom = clamp(pinch.z0 * d / pinch.d0, 1, 1.9);
-// keep the anchored content point under the fingers -> pinch zooms around them, and dragging pans
 viewX = mx - ((pinch.ax - W/2) * bayZoom + W/2);
 viewY = my - ((pinch.ay - H/2) * bayZoom + H/2);
 clampView();
@@ -2767,10 +2950,15 @@ if(pointers.size < 2) pinch = null;
 if(drag && drag.mode === "part" && drag.moved && parts[drag.idx]){
 const p = parts[drag.idx];
 if(drag.valid && drag.cur){
-p.x = drag.cur.x; p.y = drag.cur.y;   // snap into the highlighted cell
+p.x = drag.cur.x; p.y = drag.cur.y;
 sfx("sfx_click", 0.4);
+} else if(drag.cur && nearestFree(drag.cur.x, drag.cur.y)){
+const near = nearestFree(drag.cur.x, drag.cur.y);
+p.x = near.x; p.y = near.y;
+snapFlash = {x:near.x, y:near.y, t:0};
+toast(t("toastSnapped", {name: partName(p.id)}));
+sfx("sfx_click", 0.45);
 } else {
-// invalid drop: bounce back to the original cell, part is never lost
 bounce = {id: p.id, rot: p.rot, fx: drag.px, fy: drag.py,
 tx: GX + drag.fromX*CELL + CELL/2, ty: GY + drag.fromY*CELL + CELL/2, t: 0};
 p.x = drag.fromX; p.y = drag.fromY;
@@ -2778,6 +2966,12 @@ toast(t("toastNoRoom"));
 sfx("sfx_click", 0.3);
 }
 }
+if(pendingSnap && state === "build"){
+const changed = JSON.stringify(pendingSnap.parts) !== JSON.stringify(cloneParts(parts));
+if(changed){ undoStack.push(pendingSnap); if(undoStack.length > 30) undoStack.shift();
+persistAll(); updatePalette(); updateHud(); checkBuildValid(); }
+}
+pendingSnap = null;
 drag = null;
 }
 cv.addEventListener("pointerup", endDrag);
@@ -2789,7 +2983,6 @@ $("lockTitle").textContent = t("lockTitleFmt", {name: partName(id)});
 $("lockDesc").textContent = t("lockDesc", {n: PARTS[id].unlock, ladder: ladderName(PARTS[id].unlock - 1)});
 showScreen("ovLock");
 }
-/* ---------- input: buttons & keys ---------- */
 $("startBtn").addEventListener("click", startBuild);
 $("pal").addEventListener("click", e=>{
 const b = e.target.closest(".pbtn"); if(!b || state !== "build") return;
@@ -2823,16 +3016,34 @@ toast(t("toastUnlocked", {name: partName(id)})); sfx("sfx_unlock", 0.8);
 }, (rewarded)=>{
 $("unlockAdBtn").disabled = false;
 if(!rewarded) toast(t("toastAdLocked"));
-});
+}, adShownTracker(CFG.ads.unlockPart));
 });
 $("rotBtn").addEventListener("click", ()=>{
 if(state !== "build" || sel < 0 || !parts[sel]) return;
+pushUndo();
 parts[sel].rot = (parts[sel].rot + 1) % 4; sfx("sfx_click", 0.4);
+updateBuildTools();
+});
+$("blueprintBtn").addEventListener("click", ()=>{ loadBlueprint(); });
+$("titleBlueprintBtn").addEventListener("click", ()=>{
+if(state !== "title") return;
+startBuild();
+loadBlueprint();
+});
+$("undoBtn").addEventListener("click", ()=>{ doUndo(); });
+$("sellBtn").addEventListener("click", ()=>{
+if(state !== "build" || sel < 0 || !parts[sel]) return;
+pushUndo();
+const cur = parts[sel];
+const back = refundPart(cur);
+parts.splice(sel, 1); sel = -1;
+toast(t("toastSold", {name: partName(cur.id), n: back}));
+sfx("sfx_click", 0.45);
+persistAll(); updatePalette(); updateHud();
 });
 $("delBtn").addEventListener("click", ()=>{
 if(state !== "build" || sel < 0 || !parts[sel]) return;
 const cur = parts[sel];
-// the confirm is bound to THIS part: arm on part A, select part B -> B needs its own confirm
 if(!armDel || armDel.idx !== sel || armDel.id !== cur.id || Date.now() - armDel.t > 2600){
 armDel = {idx: sel, id: cur.id, t: Date.now()};
 $("delBtn").textContent = t("delSure");
@@ -2841,7 +3052,11 @@ setTimeout(()=>{ if(armDel && Date.now() - armDel.t >= 2500) disarm(); }, 2650);
 return;
 }
 armDel = null; $("delBtn").textContent = t("delBtn");
+pushUndo();
+const back = refundPart(cur);
 parts.splice(sel, 1); sel = -1; sfx("sfx_click", 0.4);
+if(back) toast(t("toastSold", {name: partName(cur.id), n: back}));
+persistAll(); updatePalette(); updateHud();
 });
 $("clearBtn").addEventListener("click", ()=>{
 if(state !== "build" || !parts.length) return;
@@ -2853,11 +3068,15 @@ setTimeout(()=>{ if(armClear && Date.now() - armClear >= 2500){ armClear = false
 return;
 }
 armClear = false; $("clearBtn").textContent = t("clearBtn");
-parts = []; sel = -1; held = null; updatePalette(); sfx("sfx_click", 0.4);
+pushUndo();
+const back = refundAll(parts);
+parts = []; sel = -1; held = null;
+if(back) toast(t("toastClearRefund", {n: back}));
+persistAll(); updatePalette(); updateHud(); sfx("sfx_click", 0.4);
 });
 $("exampleBtn").addEventListener("click", ()=>{
 if(state !== "build") return;
-parts = exampleRocket(); sel = -1; held = null; updatePalette(); toast(t("toastExample")); sfx("sfx_click", 0.4);
+swapDesign(exampleRocket()); toast(t("toastExample")); sfx("sfx_click", 0.4);
 });
 $("saveBtn").addEventListener("click", ()=>{
 if(state !== "build") return;
@@ -2869,8 +3088,8 @@ b.addEventListener("click", ()=>{
 if(state !== "build") return;
 const i = +b.dataset.slot;
 if(S.slots[i] && S.slots[i].length){
-activeSlot = i; parts = cloneParts(S.slots[i]); sel = -1; held = null;
-updateSlots(); updatePalette(); toast(t("toastLoadedDesign", {n: i + 1})); sfx("sfx_click", 0.5);
+activeSlot = i; swapDesign(cloneParts(S.slots[i]));
+updateSlots(); toast(t("toastLoadedDesign", {n: i + 1})); sfx("sfx_click", 0.5);
 } else {
 activeSlot = i; saveActiveSlot(); toast(t("toastSavedDesign", {n: i + 1})); sfx("sfx_click", 0.5);
 }
@@ -2886,14 +3105,14 @@ extraFuel = true; updateFuelAdBtn(); toast(t("toastFuelLoaded"));
 }, (rewarded)=>{
 $("fuelAdBtn").disabled = false;
 if(!rewarded) toast(t("toastAdNoFuel"));
-});
+}, adShownTracker(CFG.ads.extraFuel));
 });
 $("throttle").addEventListener("input", e=>{
 if(!F) return;
 F.throttle = clamp(+e.target.value / 100, 0, 1);
 $("throttleVal").textContent = Math.round(F.throttle * 100) + "%";
 });
-$("stageBtn").addEventListener("click", doStage);
+$("stageBtn").addEventListener("click", ()=>doStage(false));
 $("chuteBtn").addEventListener("click", deployChute);
 function rcsBtn(id, dir){
 const b = $(id);
@@ -2916,9 +3135,9 @@ const newly = (F && F.newly) ? F.newly.slice() : [];
 adapter.adBreak(CFG.ads.missionComplete, ()=>{
 goBuild();
 const shelfId = newly.filter(Boolean).pop(); if(shelfId) pointAtShelf(shelfId);
+}, adShownTracker(CFG.ads.missionComplete));
 });
-});
-$("backBayBtn").addEventListener("click", ()=>{ goBuild(); });
+$("backBayBtn").addEventListener("click", ()=>{ emitGameComplete(); goBuild(); });
 $("reviveBtn").addEventListener("click", ()=>{
 if(!F || F.reviveUsed) return;
 $("reviveBtn").disabled = true;
@@ -2927,7 +3146,7 @@ reviveFlight();
 }, (rewarded)=>{
 $("reviveBtn").disabled = false;
 if(!rewarded) toast(t("toastAdNoRevive"));
-});
+}, adShownTracker(CFG.ads.revive));
 });
 $("zoomInBtn").addEventListener("click", ()=>{ bayZoom = clamp(bayZoom + 0.25, 1, 1.9); clampView(); sfx("sfx_click", 0.35); });
 $("zoomOutBtn").addEventListener("click", ()=>{ bayZoom = clamp(bayZoom - 0.25, 1, 1.9); clampView(); sfx("sfx_click", 0.35); });
@@ -2946,7 +3165,6 @@ const ok = await copyText(lastShareText || "");
 $("copyShareBtn").textContent = ok ? t("copied") : t("copyShareFail");
 setTimeout(()=>{ $("copyShareBtn").textContent = t("copyShareBtn"); }, 2200);
 });
-/* v3: design-code copy / import, failure replay + copy, fast-forward */
 $("copyCodeBtn").addEventListener("click", async ()=>{
 if(state !== "build") return;
 if(!parts.length){ toast(t("toastBuildFirst")); return; }
@@ -2968,14 +3186,13 @@ $("importCancelBtn").addEventListener("click", ()=>{ showScreen(null); });
 $("importBtn").addEventListener("click", ()=>{
 const res = decodeDesign($("codeInput").value);
 if(!res.ok){ $("codeMsg").textContent = res.msg; sfx("sfx_click", 0.3); return; }
-// locked parts import visibly marked; launch stays blocked until they are unlocked
 const lockedNames = [];
 for(const p of res.parts){
 p.li = !isUnlocked(p.id);
 if(p.li && lockedNames.indexOf(partName(p.id)) < 0) lockedNames.push(partName(p.id));
 }
-parts = res.parts; sel = -1; held = null; drag = null;
-disarm(); updatePalette(); saveActiveSlot(); bayDirty = true;
+swapDesign(res.parts);
+saveActiveSlot();
 showScreen(null);
 toast(lockedNames.length
 ? t("toastImportedLocked", {names: lockedNames.join(LANG === "zh" ? "、" : ", ")})
@@ -2991,7 +3208,6 @@ setTimeout(()=>{ $("copyFailBtn").textContent = t("copyFailBtn"); }, 2200);
 });
 $("ffBtn").addEventListener("click", ()=>{
 if(!F) return;
-/* v6: tap to take over from AUTO; cycle manual 1x/2x/4x, then back to AUTO */
 if(!F.ffManual){ F.ffManual = true; F.ff = 1; toast(t("toastManualSpeed")); }
 else if(F.ff < 4){ F.ff *= 2; }
 else { F.ffManual = false; F.ff = 1; toast(t("toastAutoOn")); }
@@ -3035,6 +3251,7 @@ else if(state === "build") launch();
 else if(state === "ended" && !$("ovDone").classList.contains("hidden")) $("nextBtn").click();
 return;
 }
+if((k === "z" || k === "Z") && (e.ctrlKey || e.metaKey) && state === "build"){ doUndo(); e.preventDefault(); return; }
 if((k === "r" || k === "R") && state === "build"){ $("rotBtn").click(); return; }
 if((k === "Delete" || k === "Backspace") && state === "build"){ $("delBtn").click(); return; }
 });
@@ -3048,18 +3265,22 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", ()=>{
 if(window.ResizeObserver){
 try{ new ResizeObserver(()=>fitLayout()).observe($("stageWrap")); }catch(e){}
 }
-/* ---------- boot & QA hooks ---------- */
 function boot(){
 adapter = window.__RYAdapter;
+const dictReady = window.__RY_I18N_READY || loadDict(LANG);
+Promise.resolve(dictReady).then(()=>{ bootReady(); }).catch(()=>bootReady());
+}
+function bootReady(){
 setupCanvas();
 audioInit();
 parts = exampleRocket();
 applyDeviceUI();
-applyLang();   // browser-language first paint; saved lang token re-applies after loadSave
+applyLang();
 updateSlots(); fitLayout();
 $("muteBtn").style.opacity = S.muted ? "0.45" : "1";
 showScreen("ovTitle");
 state = "title";
+try{ document.documentElement.style.visibility = ""; }catch(e){}
 requestAnimationFrame(frame);
 const ready = window.__RYBridgeReady || Promise.resolve();
 Promise.resolve(ready).then(()=>{
@@ -3084,7 +3305,7 @@ return {alt:F.alt, v:F.v, x:F.x, vx:F.vx, t:F.t, throttle:F.throttle, fuel:fuelO
 chute:F.chute, chuteRipped:F.chuteRipped, reviving:F.reviving, reviveUsed:F.reviveUsed,
 maxAlt:F.maxAlt, maxV:F.maxV, status:F.status, newly:(F.newly||[]).slice(), parts:F.parts.map(p=>p.id),
 drops:F.drops.length, debris:F.debris.length, sparks:F.sparks.length, smoke:F.smoke.length,
-failType:F.failType, launchParts:F.launchParts, pay:F.pay, payFull:F.payFull, dailyWon:F.dailyWon, nearMiss:!!F.nearMiss, freezeUsed:!!F.freezeUsed, miniWon:(F.miniWon||[]).slice(), ff:F.ff||1, ffManual:!!F.ffManual, autoWarp:autoWarp(), chuteSafeV:chuteSafeV(), wind:windNow(), predX:(predictedLanding()||{}).x, grace:!!F.grace, traj:F.traj?F.traj.length:0};
+failType:F.failType, launchParts:F.launchParts, newMedals:(F.newMedals||[]).slice(), pay:F.pay, payFull:F.payFull, dailyWon:F.dailyWon, nearMiss:!!F.nearMiss, freezeUsed:!!F.freezeUsed, miniWon:(F.miniWon||[]).slice(), ff:F.ff||1, ffManual:!!F.ffManual, autoWarp:autoWarp(), chuteSafeV:chuteSafeV(), wind:windNow(), predX:(predictedLanding()||{}).x, grace:!!F.grace, traj:F.traj?F.traj.length:0};
 },
 get validate(){ return validate(); },
 get tut(){ return tut; },
@@ -3097,6 +3318,15 @@ get shareBox(){ return shareBox; },
 get sharePng(){ try{ return $("shareCv").toDataURL("image/png").length; }catch(e){ return 0; } },
 get shareUrl(){ return CFG.shareUrl; },
 get lang(){ return LANG; }, setLang,
+get predict(){ return predictBuild(); },
+get blueprint(){ return blueprintState(); },
+loadBlueprint, doUndo,
+get undoDepth(){ return undoStack.length; },
+get snapFlash(){ return snapFlash ? {x:snapFlash.x, y:snapFlash.y} : null; },
+get medals(){ return MEDALS.map((m,i)=>({id:m.id, reward:m.reward, got:!!(S_eco.medals & (1 << i))})); },
+get events(){ return EVLOG.slice(); },
+get deposits(){ return depositsHeld(parts); },
+get price(){ return Object.assign({}, PRICE); },
 get i18n(){ return {en: Object.keys(I18N.en), zh: Object.keys(I18N.zh)}; },
 get config(){ return CFG; },
 get armState(){ return {del: armDel ? armDel.idx : -1, clear: !!armClear}; },
@@ -3128,13 +3358,12 @@ get bgm(){ return bgm ? {paused: bgm.paused, muted: bgm.muted, vol: bgm.volume} 
 startBuild, launch, doStage, deployChute, goBuild, togglePause, saveActiveSlot,
 setThrottle(v){ if(F){ F.throttle = clamp(+v, 0, 1); $("throttle").value = Math.round(F.throttle*100); updateHud(); } },
 setRcs(v){ if(F) F.rcs = v; },
-// QA staging only: place a part directly (still goes through normal placement rules on next tap)
-qaPlace(id, x, y, rot){ parts.push({id, x, y, rot: rot||0}); updatePalette(); },
-qaClear(){ parts = []; sel = -1; held = null; updatePalette(); },
+qaPlace(id, x, y, rot){ const p = {id, x, y, rot: rot||0, paid:0}; chargePart(p); parts.push(p); updatePalette(); },
+qaClear(){ refundAll(parts); parts = []; sel = -1; held = null; undoStack = []; updatePalette(); updateHud(); },
 qaSetStep(n){ S.step = clamp(n|0, 0, LADDER.length); persistAll(); updatePalette(); updateHud(); },
 qaEndFlight(status, maxAlt){ if(!F) return; F.maxAlt = maxAlt || 0; F.maxV = Math.max(F.maxV, 120); F.t = Math.max(F.t, 10); F.v = status === "crashed" ? -160 : 0; endFlight(status); },
-qaShare(){ openShare(); },   // QA: open the share overlay without a flight (does not post anything)
-qaSeedStreak(count, lastOffset, freezeWeek){   // QA staging: yesterday / day-before streak states
+qaShare(){ openShare(); },
+qaSeedStreak(count, lastOffset, freezeWeek){
 S.streak = {count: count|0, last: utcKeyOffset(lastOffset|0), freezeWeek: freezeWeek || ""};
 S.daily = {date:"", done:false}; persistAll(); updateHud();
 }
