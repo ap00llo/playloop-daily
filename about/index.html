@@ -6,6 +6,9 @@
 <title>Free Browser Games Online — No Download | PlayLoop Daily</title>
 <meta name="description" content="Nine free browser games to play online — Rocket Yard, Kitty Trail, Neon Leap and more. No download, no sign-up, phone and desktop, English and Chinese, daily challenges.">
 <link rel="canonical" href="https://game.218060.xyz/about/">
+<link rel="alternate" hreflang="en" href="https://game.218060.xyz/about/?lang=en">
+<link rel="alternate" hreflang="zh-Hans" href="https://game.218060.xyz/about/?lang=zh">
+<link rel="alternate" hreflang="x-default" href="https://game.218060.xyz/about/">
 <meta property="og:title" content="Free Browser Games Online — No Download | PlayLoop Daily">
 <meta property="og:description" content="Nine free browser games to play online. No download, no sign-up, daily challenges. 九款免费网页游戏在线玩，免下载、免注册。">
 <meta property="og:type" content="website">
@@ -47,10 +50,11 @@ h1{font-size:clamp(28px,5vw,42px);margin:4px 0 8px;line-height:1.15}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;grid-auto-flow:dense}
 .card{position:relative;background:#1e1733;border:1px solid #3a2c5e;border-radius:18px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.35);display:flex;flex-direction:column}
 .card[hidden]{display:none}
-.card.featured{grid-column:span 2;grid-row:span 2}
+.card.featured{grid-column:span 2}
 .grid.filtering .card.featured{grid-column:auto;grid-row:auto}
 .cover{position:relative;overflow:hidden;aspect-ratio:16/10;flex:0 0 auto;background:#241b3d}
-.card.featured .cover{aspect-ratio:auto;flex:1 1 auto;min-height:300px}
+.card.featured .cover{aspect-ratio:21/9;flex:0 0 auto}
+.card.featured .cover-img{object-position:50% 18%}
 .grid.filtering .card.featured .cover{aspect-ratio:16/10;flex:0 0 auto;min-height:0}
 .cover-img,.preview{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .cover-img{transition:transform .5s ease}
@@ -60,7 +64,7 @@ h1{font-size:clamp(28px,5vw,42px);margin:4px 0 8px;line-height:1.15}
 .card.featured .badge{background:#37e0a0;color:#06351f}
 .hook{pointer-events:none;position:absolute;left:12px;right:12px;bottom:10px;z-index:3;color:#fff;font-weight:800;font-size:16px;text-shadow:0 1px 6px rgba(0,0,0,.7)}
 .card.featured .hook{font-size:21px}
-.body{position:relative;padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1;min-height:150px}
+.body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1;min-height:0}
 h3{margin:0;font-size:20px}h3 small{color:#b9aede;font-size:14px;font-weight:600}
 .one{margin:0;color:#e9e3fa;font-size:14.5px}
 .tags{margin:0 0 6px;display:flex;gap:6px;flex-wrap:wrap}
@@ -81,17 +85,11 @@ details{background:#1e1733;border:1px solid #3a2c5e;border-radius:14px;padding:6
 summary{font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:center}details p{margin:8px 0 10px;color:#e9e3fa}
 footer{border-top:1px solid #352a52;margin-top:48px;padding:22px 0 8px;color:#a99cc9;font-size:13px}
 footer a{color:#b9aede}
-@media(min-width:861px){
- .one{max-height:0;opacity:0;overflow:hidden;transition:max-height .3s,opacity .3s}
- .more{position:absolute;left:12px;right:12px;bottom:78px;z-index:4;background:rgba(24,17,42,.96);border:1px solid #453366;border-radius:14px;padding:12px 14px;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .25s,transform .25s}
- .play{opacity:0;transform:translateY(6px)}
- .card:hover .one,.card:focus-within .one,.card.expanded .one,.card.featured .one{max-height:48px;opacity:1}
- .card:hover .more,.card:focus-within .more{opacity:1;transform:none}
- .card:hover .play,.card:focus-within .play,.card.expanded .play,.card.featured .play{opacity:1;transform:none}
- .card.featured .more,.card.expanded .more{position:static;opacity:1;transform:none;pointer-events:auto;background:none;border:0;padding:0}
- .grid.filtering .card.featured .more{position:absolute;background:rgba(24,17,42,.96);border:1px solid #453366;padding:12px 14px;opacity:0}
- .grid.filtering .card.featured:hover .more,.grid.filtering .card.featured:focus-within .more{opacity:1}
-}
+/* P0: Play/one-liner/tags always visible; Details is an overlay, never grows the card */
+.more{display:none}
+.card.expanded .more{display:block;position:absolute;left:12px;right:12px;bottom:76px;z-index:5;background:rgba(24,17,42,.97);border:1px solid #6d4c9e;border-radius:14px;padding:12px 14px;max-height:62%;overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.card.expanded .shots{position:absolute;left:12px;right:12px;top:12px;z-index:6;grid-template-columns:1fr 1fr}
+.card.expanded .shots img{height:96px;object-fit:cover}
 @media(hover:hover) and (min-width:861px){
  .card:hover .cover-img,.card:focus-within .cover-img{transform:scale(1.07)}
  .card:hover .pv1,.card:focus-within .pv1{animation:pv 4s linear infinite}
@@ -108,7 +106,7 @@ footer a{color:#b9aede}
  .trust{font-size:14.5px;padding:8px 13px;margin-bottom:12px}.trust small{display:none}
  .chips{margin-bottom:14px}.chip{padding:8px 15px}
  .body{padding:12px 14px 14px;gap:6px;min-height:0}
- .more{display:none}.card.expanded .more{display:block}
+ .card.expanded .more{bottom:72px;max-height:70%}
  .desc{font-size:14.5px}.hook{font-size:15px}.card.featured .hook{font-size:17px}
  .wrap{padding:68px 16px 40px}.logo{font-size:16px}.nav-in{gap:12px;padding:0 14px}}
 </style>
@@ -136,11 +134,11 @@ footer a{color:#b9aede}
 </div>
 <div class="grid" id="grid">
 <article class="card" data-cat="daily" data-slug="rocket-yard">
- <div class="cover"><img class="cover-img" src="assets/rocket-yard-cover.webp" width="640" height="640" loading="eager" fetchpriority="high" decoding="async" alt="Rocket Yard 火箭工坊 cover — free rocket builder browser game / 免费火箭建造网页游戏封面"><img class="preview pv1" src="assets/rocket-yard-shot1.webp" width="960" height="600" loading="lazy" decoding="async" alt="" aria-hidden="true"><img class="preview pv2" src="assets/rocket-yard-shot2.webp" width="640" height="1385" loading="lazy" decoding="async" alt="" aria-hidden="true"><span class="badge" data-en="Streak" data-zh="连签">Streak</span><span class="hook" data-en="Build it. Launch it. Land it." data-zh="拼火箭，冲上天，稳稳落地">Build it. Launch it. Land it.</span></div>
+ <div class="cover"><img class="cover-img" src="assets/rocket-yard-cover-p0.webp" width="640" height="400" loading="eager" fetchpriority="high" decoding="async" alt="Rocket Yard 火箭工坊 cover — free rocket builder browser game / 免费火箭建造网页游戏封面"><img class="preview pv1" src="assets/rocket-yard-shot1.webp" width="960" height="600" loading="lazy" decoding="async" alt="" aria-hidden="true"><img class="preview pv2" src="assets/rocket-yard-shot2.webp" width="640" height="1385" loading="lazy" decoding="async" alt="" aria-hidden="true"><span class="badge" data-en="Streak" data-zh="连签">Streak</span><span class="hook" data-en="Build it. Launch it. Land it." data-zh="拼火箭，冲上天，稳稳落地">Build it. Launch it. Land it.</span></div>
  <div class="body">
   <h3><span data-en="Rocket Yard" data-zh="火箭工坊">Rocket Yard</span> <small data-en="火箭工坊" data-zh="Rocket Yard">火箭工坊</small></h3>
   <p class="one" data-en="Build a rocket, launch, stage and land softly." data-zh="拼火箭发射升空，分离助推并软着陆。">Build a rocket, launch, stage and land softly.</p>
-  <div class="more"><p class="tags"><span data-en="Builder" data-zh="建造">Builder</span><span data-en="Touch + Mouse" data-zh="触屏+鼠标">Touch + Mouse</span></p>
+  <p class="tags"><span data-en="Builder" data-zh="建造">Builder</span><span data-en="Touch + Mouse" data-zh="触屏+鼠标">Touch + Mouse</span></p><div class="more">
   <p class="desc" data-en="Snap capsules, tanks and engines together on the build grid, then launch your rocket toward six altitude tiers. Stage the booster, open the parachute and land softly to earn credits for better parts — a crash that still reaches the target keeps your tier progress. Daily missions and a streak reward short return visits. Drag parts with mouse or touch, rotate them, and tap Launch when the stack looks right." data-zh="在建造网格上把舱体、燃料罐和发动机拼成一枚火箭，冲向六档高度目标。飞行中分离助推器、打开降落伞并软着陆，赚取点数解锁更好的零件；即使坠毁但到达目标高度，档位进度仍会保留。每日任务与连签适合每天回来飞一趟。用鼠标或触屏拖放零件、旋转调整，拼好后点发射。">Snap capsules, tanks and engines together on the build grid, then launch your rocket toward six altitude tiers. Stage the booster, open the parachute and land softly to earn credits for better parts — a crash that still reaches the target keeps your tier progress. Daily missions and a streak reward short return visits. Drag parts with mouse or touch, rotate them, and tap Launch when the stack looks right.</p>
   <p class="progress" data-progress="rocket-yard"><span data-en="Not started yet" data-zh="未开始">Not started yet</span></p></div>
   <div class="row"><a class="play" href="/games/rocket-yard.html" data-en="▶ Play Rocket Yard free" data-zh="▶ 免费玩火箭工坊">▶ Play Rocket Yard free</a>
@@ -152,11 +150,11 @@ footer a{color:#b9aede}
  </div>
 </article>
 <article class="card" data-cat="puzzle quick daily" data-slug="kitty-trail">
- <div class="cover"><img class="cover-img" src="assets/kitty-trail-cover.webp" width="640" height="640" loading="eager" decoding="async" alt="Kitty Trail 猫咪小径 cover — free cat puzzle browser game / 免费猫咪益智网页游戏封面"><img class="preview pv1" src="assets/kitty-trail-shot1.webp" width="960" height="600" loading="lazy" decoding="async" alt="" aria-hidden="true"><img class="preview pv2" src="assets/kitty-trail-shot2.webp" width="640" height="1385" loading="lazy" decoding="async" alt="" aria-hidden="true"><span class="badge" data-en="Streak" data-zh="连签">Streak</span><span class="hook" data-en="One step. Fish, yarn, tangles." data-zh="一步一格，躲开毛线团">One step. Fish, yarn, tangles.</span></div>
+ <div class="cover"><img class="cover-img" src="assets/kitty-trail-cover-p0.webp" width="640" height="400" loading="eager" decoding="async" alt="Kitty Trail 猫咪小径 cover — free cat puzzle browser game / 免费猫咪益智网页游戏封面"><img class="preview pv1" src="assets/kitty-trail-shot1.webp" width="960" height="600" loading="lazy" decoding="async" alt="" aria-hidden="true"><img class="preview pv2" src="assets/kitty-trail-shot2.webp" width="640" height="1385" loading="lazy" decoding="async" alt="" aria-hidden="true"><span class="badge" data-en="Streak" data-zh="连签">Streak</span><span class="hook" data-en="One step. Fish, yarn, tangles." data-zh="一步一格，躲开毛线团">One step. Fish, yarn, tangles.</span></div>
  <div class="body">
   <h3><span data-en="Kitty Trail" data-zh="猫咪小径">Kitty Trail</span> <small data-en="猫咪小径" data-zh="Kitty Trail">猫咪小径</small></h3>
   <p class="one" data-en="Step the cat to fish and yarn, dodge tangles." data-zh="一步步带猫吃鱼和毛线，躲开毛线团。">Step the cat to fish and yarn, dodge tangles.</p>
-  <div class="more"><p class="tags"><span data-en="Turn-based puzzle" data-zh="回合益智">Turn-based puzzle</span><span data-en="Touch + Keys" data-zh="触屏+键盘">Touch + Keys</span></p>
+  <p class="tags"><span data-en="Turn-based puzzle" data-zh="回合益智">Turn-based puzzle</span><span data-en="Touch + Keys" data-zh="触屏+键盘">Touch + Keys</span></p><div class="more">
   <p class="desc" data-en="Guide the cat one step at a time onto fish and yarn while tangles creep closer each round. After every round you draft a perk, and you can choose cozy wrap-around walls or classic solid walls. A new daily layout is seeded each UTC day, with a streak for coming back. Tap a direction or use the arrow keys — every move is a small decision." data-zh="一步一步引导猫咪吃到小鱼和毛线球，同时躲开每轮逼近的毛线团。每轮结束后抽一个增益，还能选择休闲的环绕墙或经典实墙。每天（UTC）有一张新的每日布局，连签记录你的坚持。点按方向或用方向键移动，每一步都要想清楚。">Guide the cat one step at a time onto fish and yarn while tangles creep closer each round. After every round you draft a perk, and you can choose cozy wrap-around walls or classic solid walls. A new daily layout is seeded each UTC day, with a streak for coming back. Tap a direction or use the arrow keys — every move is a small decision.</p>
   <p class="progress" data-progress="kitty-trail"><span data-en="Not started yet" data-zh="未开始">Not started yet</span></p></div>
   <div class="row"><a class="play" href="/games/kitty-trail.html" data-en="▶ Play Kitty Trail free" data-zh="▶ 免费玩猫咪小径">▶ Play Kitty Trail free</a>
@@ -168,11 +166,11 @@ footer a{color:#b9aede}
  </div>
 </article>
 <article class="card" data-cat="reaction quick daily" data-slug="neon-leap">
- <div class="cover"><img class="cover-img" src="assets/neon-leap-cover.webp" width="640" height="640" loading="eager" decoding="async" alt="Neon Leap 霓虹跃迁 cover — free neon runner browser game / 免费霓虹跑酷网页游戏封面"><img class="preview pv1" src="assets/neon-leap-shot1.webp" width="960" height="600" loading="lazy" decoding="async" alt="" aria-hidden="true"><img class="preview pv2" src="assets/neon-leap-shot2.webp" width="640" height="1385" loading="lazy" decoding="async" alt="" aria-hidden="true"><span class="badge" data-en="Daily" data-zh="每日">Daily</span><span class="hook" data-en="One tap. Neon jumps. Golden shards." data-zh="一键起跳，收集金色碎片">One tap. Neon jumps. Golden shards.</span></div>
+ <div class="cover"><img class="cover-img" src="assets/neon-leap-cover-p0.webp" width="640" height="400" loading="eager" decoding="async" alt="Neon Leap 霓虹跃迁 cover — free neon runner browser game / 免费霓虹跑酷网页游戏封面"><img class="preview pv1" src="assets/neon-leap-shot1.webp" width="960" height="600" loading="lazy" decoding="async" alt="" aria-hidden="true"><img class="preview pv2" src="assets/neon-leap-shot2.webp" width="640" height="1385" loading="lazy" decoding="async" alt="" aria-hidden="true"><span class="badge" data-en="Daily" data-zh="每日">Daily</span><span class="hook" data-en="One tap. Neon jumps. Golden shards." data-zh="一键起跳，收集金色碎片">One tap. Neon jumps. Golden shards.</span></div>
  <div class="body">
   <h3><span data-en="Neon Leap" data-zh="霓虹跃迁">Neon Leap</span> <small data-en="霓虹跃迁" data-zh="Neon Leap">霓虹跃迁</small></h3>
   <p class="one" data-en="Tap to jump saws, spikes and gaps." data-zh="点按跳过锯轮、尖刺与沟壑。">Tap to jump saws, spikes and gaps.</p>
-  <div class="more"><p class="tags"><span data-en="One-tap runner" data-zh="一键跑酷">One-tap runner</span><span data-en="Tap / Space" data-zh="点按/空格">Tap / Space</span></p>
+  <p class="tags"><span data-en="One-tap runner" data-zh="一键跑酷">One-tap runner</span><span data-en="Tap / Space" data-zh="点按/空格">Tap / Space</span></p><div class="more">
   <p class="desc" data-en="A one-button neon auto-runner across ten courses full of saws, spikes and gaps. Tap to jump and hold for a higher leap, collect golden shards, and draft a perk after every clear. The Daily Leap adds a fresh course seeded by the date. It plays with a single tap on phone or the Space key on desktop." data-zh="一款一键操作的霓虹自动跑酷，十条赛道布满锯轮、尖刺与沟壑。点按起跳、长按跳得更高，收集金色碎片，每过一关抽一个增益。每日一跃还会按日期生成一条新赛道。手机上点一下、电脑上按空格就能玩。">A one-button neon auto-runner across ten courses full of saws, spikes and gaps. Tap to jump and hold for a higher leap, collect golden shards, and draft a perk after every clear. The Daily Leap adds a fresh course seeded by the date. It plays with a single tap on phone or the Space key on desktop.</p>
   <p class="progress" data-progress="neon-leap"><span data-en="Not started yet" data-zh="未开始">Not started yet</span></p></div>
   <div class="row"><a class="play" href="/games/neon-leap.html" data-en="▶ Play Neon Leap free" data-zh="▶ 免费玩霓虹跃迁">▶ Play Neon Leap free</a>
@@ -184,11 +182,11 @@ footer a{color:#b9aede}
  </div>
 </article>
 <article class="card" data-cat="puzzle quick daily" data-slug="memory-pairs">
- <div class="cover"><img class="cover-img" src="assets/memory-pairs-cover.webp" width="640" height="640" loading="lazy" decoding="async" alt="Memory Pairs 记忆配对 cover — free memory matching browser game / 免费记忆配对网页游戏封面"><img class="preview pv1" src="assets/memory-pairs-shot1.webp" width="960" height="600" loading="lazy" decoding="async" alt="" aria-hidden="true"><img class="preview pv2" src="assets/memory-pairs-shot2.webp" width="640" height="1385" loading="lazy" decoding="async" alt="" aria-hidden="true"><span class="badge" data-en="Streak" data-zh="连签">Streak</span><span class="hook" data-en="Flip, remember, match every pair" data-zh="翻牌记位置，配对全消除">Flip, remember, match every pair</span></div>
+ <div class="cover"><img class="cover-img" src="assets/memory-pairs-cover-p0.webp" width="640" height="400" loading="lazy" decoding="async" alt="Memory Pairs 记忆配对 cover — free memory matching browser game / 免费记忆配对网页游戏封面"><img class="preview pv1" src="assets/memory-pairs-shot1.webp" width="960" height="600" loading="lazy" decoding="async" alt="" aria-hidden="true"><img class="preview pv2" src="assets/memory-pairs-shot2.webp" width="640" height="1385" loading="lazy" decoding="async" alt="" aria-hidden="true"><span class="badge" data-en="Streak" data-zh="连签">Streak</span><span class="hook" data-en="Flip, remember, match every pair" data-zh="翻牌记位置，配对全消除">Flip, remember, match every pair</span></div>
  <div class="body">
   <h3><span data-en="Memory Pairs" data-zh="记忆配对">Memory Pairs</span> <small data-en="记忆配对" data-zh="Memory Pairs">记忆配对</small></h3>
   <p class="one" data-en="Flip cards and match all the pairs." data-zh="翻牌记住位置，配对全部卡牌。">Flip cards and match all the pairs.</p>
-  <div class="more"><p class="tags"><span data-en="Memory matching" data-zh="记忆配对">Memory matching</span><span data-en="Tap / Click" data-zh="点按/点击">Tap / Click</span></p>
+  <p class="tags"><span data-en="Memory matching" data-zh="记忆配对">Memory matching</span><span data-en="Tap / Click" data-zh="点按/点击">Tap / Click</span></p><div class="more">
   <p class="desc" data-en="Flip two cards at a time to find matching pairs, then push through a chain of twelve growing boards. Between boards you draft one of four tools — Peek, Freeze, Lock and Shuffle — and every four boards a match-3 ruins board banks bonus time. A daily expedition uses the same board for everyone that UTC day. Just tap or click the cards you remember." data-zh="每次翻开两张牌找配对，连过十二块逐渐变大的牌面。每块牌面之间从透视、冻结、锁定、洗牌四种道具中抽一个；每四站还有一块三消遗迹牌面可以存下奖励时间。每日远征在同一天（UTC）对所有人是同一块牌面。记住位置，点按或点击翻牌即可。">Flip two cards at a time to find matching pairs, then push through a chain of twelve growing boards. Between boards you draft one of four tools — Peek, Freeze, Lock and Shuffle — and every four boards a match-3 ruins board banks bonus time. A daily expedition uses the same board for everyone that UTC day. Just tap or click the cards you remember.</p>
   <p class="progress" data-progress="memory-pairs"><span data-en="Not started yet" data-zh="未开始">Not started yet</span></p></div>
   <div class="row"><a class="play" href="/games/memory-pairs.html" data-en="▶ Play Memory Pairs free" data-zh="▶ 免费玩记忆配对">▶ Play Memory Pairs free</a>
@@ -200,11 +198,11 @@ footer a{color:#b9aede}
  </div>
 </article>
 <article class="card" data-cat="reaction quick daily" data-slug="star-breaker">
- <div class="cover"><img class="cover-img" src="assets/star-breaker-cover.webp" width="640" height="640" loading="lazy" decoding="async" alt="Star Breaker 星星打砖块 cover — free brick breaker browser game / 免费打砖块网页游戏封面"><img class="preview pv1" src="assets/star-breaker-shot1.webp" width="960" height="600" loading="lazy" decoding="async" alt="" aria-hidden="true"><img class="preview pv2" src="assets/star-breaker-shot2.webp" width="640" height="1385" loading="lazy" decoding="async" alt="" aria-hidden="true"><span class="badge" data-en="Daily" data-zh="每日">Daily</span><span class="hook" data-en="Bounce the star, break bricks" data-zh="弹起星星，打碎数字砖">Bounce the star, break bricks</span></div>
+ <div class="cover"><img class="cover-img" src="assets/star-breaker-cover-p0.webp" width="640" height="400" loading="lazy" decoding="async" alt="Star Breaker 星星打砖块 cover — free brick breaker browser game / 免费打砖块网页游戏封面"><img class="preview pv1" src="assets/star-breaker-shot1.webp" width="960" height="600" loading="lazy" decoding="async" alt="" aria-hidden="true"><img class="preview pv2" src="assets/star-breaker-shot2.webp" width="640" height="1385" loading="lazy" decoding="async" alt="" aria-hidden="true"><span class="badge" data-en="Daily" data-zh="每日">Daily</span><span class="hook" data-en="Bounce the star, break bricks" data-zh="弹起星星，打碎数字砖">Bounce the star, break bricks</span></div>
  <div class="body">
   <h3><span data-en="Star Breaker" data-zh="星星打砖块">Star Breaker</span> <small data-en="星星打砖块" data-zh="Star Breaker">星星打砖块</small></h3>
   <p class="one" data-en="Bounce the star to break numbered bricks." data-zh="弹星打碎带数字的砖块。">Bounce the star to break numbered bricks.</p>
-  <div class="more"><p class="tags"><span data-en="Brick breaker" data-zh="打砖块">Brick breaker</span><span data-en="Mouse + Touch + Keys" data-zh="鼠标+触屏+键盘">Mouse + Touch + Keys</span></p>
+  <p class="tags"><span data-en="Brick breaker" data-zh="打砖块">Brick breaker</span><span data-en="Mouse + Touch + Keys" data-zh="鼠标+触屏+键盘">Mouse + Touch + Keys</span></p><div class="more">
   <p class="desc" data-en="Bounce the star off your paddle to break numbered bricks — each brick pays its hit points times ten times your combo. Clear a wall, then draft one of three gears that reshapes the rest of your run, with three lives and a fresh Daily Wall every day. Move the paddle with the mouse, a drag, or the arrow keys, and tap or press Space to launch." data-zh="用挡板弹起星星打碎带数字的砖块，每块砖按生命值×10×连击结算。打碎一面墙后从三种齿轮中选一个，塑造这一局后续的打法；你有三条命，每天还有一面新的每日砖墙。用鼠标、拖动或方向键移动挡板，点按或按空格发射。">Bounce the star off your paddle to break numbered bricks — each brick pays its hit points times ten times your combo. Clear a wall, then draft one of three gears that reshapes the rest of your run, with three lives and a fresh Daily Wall every day. Move the paddle with the mouse, a drag, or the arrow keys, and tap or press Space to launch.</p>
   <p class="progress" data-progress="star-breaker"><span data-en="Not started yet" data-zh="未开始">Not started yet</span></p></div>
   <div class="row"><a class="play" href="/games/star-breaker.html" data-en="▶ Play Star Breaker free" data-zh="▶ 免费玩星星打砖块">▶ Play Star Breaker free</a>
@@ -216,11 +214,11 @@ footer a{color:#b9aede}
  </div>
 </article>
 <article class="card" data-cat="daily" data-slug="pocket-terra">
- <div class="cover"><img class="cover-img" src="assets/pocket-terra-cover.webp" width="640" height="640" loading="lazy" decoding="async" alt="Pocket Terra 口袋大地 cover — free sandbox island browser game / 免费沙盒小岛网页游戏封面"><img class="preview pv1" src="assets/pocket-terra-shot1.webp" width="960" height="600" loading="lazy" decoding="async" alt="" aria-hidden="true"><img class="preview pv2" src="assets/pocket-terra-shot2.webp" width="640" height="1385" loading="lazy" decoding="async" alt="" aria-hidden="true"><span class="badge" data-en="Streak" data-zh="连签">Streak</span><span class="hook" data-en="Mine, craft, survive first night" data-zh="挖掘合成，熬过第一夜">Mine, craft, survive first night</span></div>
+ <div class="cover"><img class="cover-img" src="assets/pocket-terra-cover-p0.webp" width="640" height="400" loading="lazy" decoding="async" alt="Pocket Terra 口袋大地 cover — free sandbox island browser game / 免费沙盒小岛网页游戏封面"><img class="preview pv1" src="assets/pocket-terra-shot1.webp" width="960" height="600" loading="lazy" decoding="async" alt="" aria-hidden="true"><img class="preview pv2" src="assets/pocket-terra-shot2.webp" width="640" height="1385" loading="lazy" decoding="async" alt="" aria-hidden="true"><span class="badge" data-en="Streak" data-zh="连签">Streak</span><span class="hook" data-en="Mine, craft, survive first night" data-zh="挖掘合成，熬过第一夜">Mine, craft, survive first night</span></div>
  <div class="body">
   <h3><span data-en="Pocket Terra" data-zh="口袋大地">Pocket Terra</span> <small data-en="口袋大地" data-zh="Pocket Terra">口袋大地</small></h3>
   <p class="one" data-en="Mine, craft and build before nightfall." data-zh="天黑前挖掘、合成并搭好庇护所。">Mine, craft and build before nightfall.</p>
-  <div class="more"><p class="tags"><span data-en="Sandbox survival" data-zh="沙盒生存">Sandbox survival</span><span data-en="Touch + Keys" data-zh="触屏+键盘">Touch + Keys</span></p>
+  <p class="tags"><span data-en="Sandbox survival" data-zh="沙盒生存">Sandbox survival</span><span data-en="Touch + Keys" data-zh="触屏+键盘">Touch + Keys</span></p><div class="more">
   <p class="desc" data-en="Mine blocks, chop logs and craft tools on a tiny blocky island, then build a shelter before the first night falls. Chapter quests guide you from a dirt hut to doors, torches and a furnace, while a daily island task and streak keep small goals coming. Move and dig with on-screen buttons and taps on phone, or keyboard and mouse on desktop." data-zh="在一座小小的方块岛上挖掘、砍树、合成工具，赶在第一夜降临前搭好庇护所。章节任务带你从土屋做到木门、火把和熔炉；每日小岛任务与连签则不断给出小目标。手机上用屏幕按钮和点按移动挖掘，电脑上用键盘和鼠标。">Mine blocks, chop logs and craft tools on a tiny blocky island, then build a shelter before the first night falls. Chapter quests guide you from a dirt hut to doors, torches and a furnace, while a daily island task and streak keep small goals coming. Move and dig with on-screen buttons and taps on phone, or keyboard and mouse on desktop.</p>
   <p class="progress" data-progress="pocket-terra"><span data-en="Not started yet" data-zh="未开始">Not started yet</span></p></div>
   <div class="row"><a class="play" href="/games/pocket-terra.html" data-en="▶ Play Pocket Terra free" data-zh="▶ 免费玩口袋大地">▶ Play Pocket Terra free</a>
@@ -232,11 +230,11 @@ footer a{color:#b9aede}
  </div>
 </article>
 <article class="card" data-cat="daily" data-slug="cat-market">
- <div class="cover"><img class="cover-img" src="assets/cat-market-cover.webp" width="640" height="640" loading="lazy" decoding="async" alt="Cat Market 猫咪市场 cover — free cat shop sim browser game / 免费猫咪经营网页游戏封面"><img class="preview pv1" src="assets/cat-market-shot1.webp" width="960" height="600" loading="lazy" decoding="async" alt="" aria-hidden="true"><img class="preview pv2" src="assets/cat-market-shot2.webp" width="640" height="1385" loading="lazy" decoding="async" alt="" aria-hidden="true"><span class="badge" data-en="Daily" data-zh="每日">Daily</span><span class="hook" data-en="Stock shelves, serve animal customers" data-zh="上货收银，招待动物顾客">Stock shelves, serve animal customers</span></div>
+ <div class="cover"><img class="cover-img" src="assets/cat-market-cover-p0.webp" width="640" height="400" loading="lazy" decoding="async" alt="Cat Market 猫咪市场 cover — free cat shop sim browser game / 免费猫咪经营网页游戏封面"><img class="preview pv1" src="assets/cat-market-shot1.webp" width="960" height="600" loading="lazy" decoding="async" alt="" aria-hidden="true"><img class="preview pv2" src="assets/cat-market-shot2.webp" width="640" height="1385" loading="lazy" decoding="async" alt="" aria-hidden="true"><span class="badge" data-en="Daily" data-zh="每日">Daily</span><span class="hook" data-en="Stock shelves, serve animal customers" data-zh="上货收银，招待动物顾客">Stock shelves, serve animal customers</span></div>
  <div class="body">
   <h3><span data-en="Cat Market" data-zh="猫咪市场">Cat Market</span> <small data-en="猫咪市场" data-zh="Cat Market">猫咪市场</small></h3>
   <p class="one" data-en="Stock shelves and serve customers at the till." data-zh="上货架并在收银台招待顾客。">Stock shelves and serve customers at the till.</p>
-  <div class="more"><p class="tags"><span data-en="Shop sim" data-zh="经营模拟">Shop sim</span><span data-en="Touch + Keys" data-zh="触屏+键盘">Touch + Keys</span></p>
+  <p class="tags"><span data-en="Shop sim" data-zh="经营模拟">Shop sim</span><span data-en="Touch + Keys" data-zh="触屏+键盘">Touch + Keys</span></p><div class="more">
   <p class="desc" data-en="Run a cozy market as a cat: carry goods from the crate to the shelves, then stand at the till to serve animal customers before their patience runs out. Earn coins across four-minute days, hire helper cats, unlock new shelves and chase the daily sales goal through six chapters. Walk with WASD, arrow keys or touch controls." data-zh="扮演猫咪经营一家小店：把货物从箱子搬上货架，再站到收银台招待动物顾客，别让他们等太久。在四分钟一天的节奏里赚金币、雇帮手猫、解锁新货架，穿过六个章节并完成每日销售目标。用 WASD、方向键或触屏控制走动。">Run a cozy market as a cat: carry goods from the crate to the shelves, then stand at the till to serve animal customers before their patience runs out. Earn coins across four-minute days, hire helper cats, unlock new shelves and chase the daily sales goal through six chapters. Walk with WASD, arrow keys or touch controls.</p>
   <p class="progress" data-progress="cat-market"><span data-en="Not started yet" data-zh="未开始">Not started yet</span></p></div>
   <div class="row"><a class="play" href="/games/cat-market.html" data-en="▶ Play Cat Market free" data-zh="▶ 免费玩猫咪市场">▶ Play Cat Market free</a>
@@ -248,11 +246,11 @@ footer a{color:#b9aede}
  </div>
 </article>
 <article class="card" data-cat="puzzle daily" data-slug="marginalia">
- <div class="cover"><img class="cover-img" src="assets/marginalia-cover.webp" width="640" height="640" loading="lazy" decoding="async" alt="Marginalia 页边小记 cover — free merge library browser game / 免费合成图书馆网页游戏封面"><img class="preview pv1" src="assets/marginalia-shot1.webp" width="960" height="600" loading="lazy" decoding="async" alt="" aria-hidden="true"><img class="preview pv2" src="assets/marginalia-shot2.webp" width="640" height="1385" loading="lazy" decoding="async" alt="" aria-hidden="true"><span class="badge" data-en="Daily" data-zh="每日">Daily</span><span class="hook" data-en="Merge books, restore the library" data-zh="合成书籍，修复图书馆">Merge books, restore the library</span></div>
+ <div class="cover"><img class="cover-img" src="assets/marginalia-cover-p0.webp" width="640" height="400" loading="lazy" decoding="async" alt="Marginalia 页边小记 cover — free merge library browser game / 免费合成图书馆网页游戏封面"><img class="preview pv1" src="assets/marginalia-shot1.webp" width="960" height="600" loading="lazy" decoding="async" alt="" aria-hidden="true"><img class="preview pv2" src="assets/marginalia-shot2.webp" width="640" height="1385" loading="lazy" decoding="async" alt="" aria-hidden="true"><span class="badge" data-en="Daily" data-zh="每日">Daily</span><span class="hook" data-en="Merge books, restore the library" data-zh="合成书籍，修复图书馆">Merge books, restore the library</span></div>
  <div class="body">
   <h3><span data-en="Marginalia" data-zh="页边小记">Marginalia</span> <small data-en="页边小记" data-zh="Marginalia">页边小记</small></h3>
   <p class="one" data-en="Merge items, fill orders, restore rooms." data-zh="合成物品完成订单，修复房间。">Merge items, fill orders, restore rooms.</p>
-  <div class="more"><p class="tags"><span data-en="Merge &amp; restore" data-zh="合成修复">Merge &amp; restore</span><span data-en="Tap / Click" data-zh="点按/点击">Tap / Click</span></p>
+  <p class="tags"><span data-en="Merge &amp; restore" data-zh="合成修复">Merge &amp; restore</span><span data-en="Tap / Click" data-zh="点按/点击">Tap / Click</span></p><div class="more">
   <p class="desc" data-en="Merge books, furniture and relics on a 7×7 board to fill reader orders and earn stars. Spend those stars restoring the reading room, the archive and the garden room, and collect all 18 curios along the way. A daily goal — merge or deliver — is seeded each UTC day. Tap or click two matching items to combine them into the next tier." data-zh="在 7×7 棋盘上合成书籍、家具与文物，完成读者订单赚取星星。用星星修复阅览室、档案室和花园房，途中收集全部 18 张藏品卡。每天（UTC）有一个合成或交付的每日目标。点按或点击两件相同物品，即可合成更高一阶。">Merge books, furniture and relics on a 7×7 board to fill reader orders and earn stars. Spend those stars restoring the reading room, the archive and the garden room, and collect all 18 curios along the way. A daily goal — merge or deliver — is seeded each UTC day. Tap or click two matching items to combine them into the next tier.</p>
   <p class="progress" data-progress="marginalia"><span data-en="Not started yet" data-zh="未开始">Not started yet</span></p></div>
   <div class="row"><a class="play" href="/games/marginalia.html" data-en="▶ Play Marginalia free" data-zh="▶ 免费玩页边小记">▶ Play Marginalia free</a>
@@ -264,11 +262,11 @@ footer a{color:#b9aede}
  </div>
 </article>
 <article class="card" data-cat="reaction quick daily" data-slug="wobble-wheels">
- <div class="cover"><img class="cover-img" src="assets/wobble-wheels-cover.webp" width="640" height="640" loading="lazy" decoding="async" alt="Wobble Wheels 摇摇车 cover — free physics driving browser game / 免费物理驾驶网页游戏封面"><img class="preview pv1" src="assets/wobble-wheels-shot1.webp" width="960" height="600" loading="lazy" decoding="async" alt="" aria-hidden="true"><img class="preview pv2" src="assets/wobble-wheels-shot2.webp" width="640" height="1385" loading="lazy" decoding="async" alt="" aria-hidden="true"><span class="badge" data-en="Streak" data-zh="连签">Streak</span><span class="hook" data-en="Gas, brake, do not flip" data-zh="油门刹车，别翻车">Gas, brake, do not flip</span></div>
+ <div class="cover"><img class="cover-img" src="assets/wobble-wheels-cover-p0.webp" width="640" height="400" loading="lazy" decoding="async" alt="Wobble Wheels 摇摇车 cover — free physics driving browser game / 免费物理驾驶网页游戏封面"><img class="preview pv1" src="assets/wobble-wheels-shot1.webp" width="960" height="600" loading="lazy" decoding="async" alt="" aria-hidden="true"><img class="preview pv2" src="assets/wobble-wheels-shot2.webp" width="640" height="1385" loading="lazy" decoding="async" alt="" aria-hidden="true"><span class="badge" data-en="Streak" data-zh="连签">Streak</span><span class="hook" data-en="Gas, brake, do not flip" data-zh="油门刹车，别翻车">Gas, brake, do not flip</span></div>
  <div class="body">
   <h3><span data-en="Wobble Wheels" data-zh="摇摇车">Wobble Wheels</span> <small data-en="摇摇车" data-zh="Wobble Wheels">摇摇车</small></h3>
   <p class="one" data-en="Drive the wobbly truck over hills without flipping." data-zh="开摇摇车翻山丘，别翻车。">Drive the wobbly truck over hills without flipping.</p>
-  <div class="more"><p class="tags"><span data-en="Physics driving" data-zh="物理驾驶">Physics driving</span><span data-en="Touch + Keys" data-zh="触屏+键盘">Touch + Keys</span></p>
+  <p class="tags"><span data-en="Physics driving" data-zh="物理驾驶">Physics driving</span><span data-en="Touch + Keys" data-zh="触屏+键盘">Touch + Keys</span></p><div class="more">
   <p class="desc" data-en="Hold the gas and tap the brake to keep a wobbly little truck upright over hills, bridges, snow and volcanoes. Land both wheels to finish each of the 24 levels, collect up to 72 stars, and take on a daily challenge with check-in streaks. Drive with the arrow keys or by touching the left and right halves of the screen." data-zh="按住油门、轻点刹车，让摇摇晃晃的小卡车翻过山丘、桥梁、雪原与火山。双轮落地完成 24 个关卡，收集最多 72 颗星，还有带签到连签的每日挑战。用方向键驾驶，或触摸屏幕左右半边控制刹车与油门。">Hold the gas and tap the brake to keep a wobbly little truck upright over hills, bridges, snow and volcanoes. Land both wheels to finish each of the 24 levels, collect up to 72 stars, and take on a daily challenge with check-in streaks. Drive with the arrow keys or by touching the left and right halves of the screen.</p>
   <p class="progress" data-progress="wobble-wheels"><span data-en="Not started yet" data-zh="未开始">Not started yet</span></p></div>
   <div class="row"><a class="play" href="/games/wobble-wheels.html" data-en="▶ Play Wobble Wheels free" data-zh="▶ 免费玩摇摇车">▶ Play Wobble Wheels free</a>
@@ -281,7 +279,7 @@ footer a{color:#b9aede}
 </article>
 </div>
 <section class="blk" aria-labelledby="recH"><h2 id="recH" data-en="More games to try" data-zh="其他热门游戏推荐">More games to try</h2>
-<div class="rec-row"><a class="rec" href="/games/rocket-yard.html"><img src="assets/rocket-yard-cover.webp" width="640" height="640" loading="lazy" decoding="async" alt="Rocket Yard 火箭工坊"><span data-en="Rocket Yard" data-zh="火箭工坊">Rocket Yard</span></a><a class="rec" href="/games/kitty-trail.html"><img src="assets/kitty-trail-cover.webp" width="640" height="640" loading="lazy" decoding="async" alt="Kitty Trail 猫咪小径"><span data-en="Kitty Trail" data-zh="猫咪小径">Kitty Trail</span></a><a class="rec" href="/games/wobble-wheels.html"><img src="assets/wobble-wheels-cover.webp" width="640" height="640" loading="lazy" decoding="async" alt="Wobble Wheels 摇摇车"><span data-en="Wobble Wheels" data-zh="摇摇车">Wobble Wheels</span></a></div></section>
+<div class="rec-row"><a class="rec" href="/games/rocket-yard.html"><img src="assets/rocket-yard-cover-p0.webp" width="640" height="400" loading="lazy" decoding="async" alt="Rocket Yard 火箭工坊"><span data-en="Rocket Yard" data-zh="火箭工坊">Rocket Yard</span></a><a class="rec" href="/games/kitty-trail.html"><img src="assets/kitty-trail-cover-p0.webp" width="640" height="400" loading="lazy" decoding="async" alt="Kitty Trail 猫咪小径"><span data-en="Kitty Trail" data-zh="猫咪小径">Kitty Trail</span></a><a class="rec" href="/games/wobble-wheels.html"><img src="assets/wobble-wheels-cover-p0.webp" width="640" height="400" loading="lazy" decoding="async" alt="Wobble Wheels 摇摇车"><span data-en="Wobble Wheels" data-zh="摇摇车">Wobble Wheels</span></a></div></section>
 
 <section class="blk" aria-labelledby="faqH"><h2 id="faqH" data-en="Frequently asked questions" data-zh="常见问题">Frequently asked questions</h2>
 <details><summary data-en="Are these games really free?" data-zh="这些游戏真的免费吗？">Are these games really free?</summary>
@@ -354,6 +352,7 @@ function applyLang(l){
  document.querySelectorAll("[data-en]").forEach(function(el){el.textContent=el.getAttribute("data-"+l);});
  document.getElementById("langEn").setAttribute("aria-pressed",l==="en"?"true":"false");
  document.getElementById("langZh").setAttribute("aria-pressed",l==="zh"?"true":"false");
+ document.querySelectorAll(".card").forEach(function(c){var h=c.querySelector("h3");var nm=h.querySelector("span").getAttribute("data-"+lang);var alt=h.querySelector("small").textContent;c.setAttribute("aria-label",nm+" · "+alt);});
  renderProgress();
 }
 function setLang(l){try{localStorage.setItem("playloop_lang",l);}catch(e){}
