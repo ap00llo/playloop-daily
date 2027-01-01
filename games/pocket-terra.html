@@ -63,7 +63,7 @@
   }catch(e){}
 })();
 </script>
-<style id="pl-p1-css">#pauseBtn,#btnPause,#pause,#muteBtn,#mute{min-width:44px;min-height:44px}#pauseBtn::after,#btnPause::after,#pause::after,#muteBtn::after,#mute::after{content:"";position:absolute;left:50%;top:50%;width:100%;height:100%;min-width:48px;min-height:48px;transform:translate(-50%,-50%);background:transparent;pointer-events:auto}.pl-share{display:inline-flex;align-items:center;gap:6px;min-height:44px}</style>
+<style id="pl-p1-css">#pauseBtn,#btnPause,#pause,#muteBtn,#mute{position:relative;min-width:44px;min-height:44px}#pauseBtn::after,#btnPause::after,#pause::after,#muteBtn::after,#mute::after{content:"";position:absolute;left:50%;top:50%;width:100%;height:100%;min-width:48px;min-height:48px;transform:translate(-50%,-50%);background:transparent;pointer-events:auto}.pl-share{display:inline-flex;align-items:center;gap:6px;min-height:44px}</style>
 <style id="pl-p1-fixes">#soundBtn,#fsBtn,#menuBtn,.slot{min-width:44px!important;min-height:44px!important}</style></head>
 <body>
 <div id="app"></div>
@@ -140,6 +140,7 @@
     '<div id="craftPanel" class="overlay hidden">',
     '  <div class="card widecard">',
     '    <div class="cardhead"><h2 id="craftTitle" data-i18n="ui.recipes"></h2><button id="craftClose" class="iconbtn close" data-i18n-aria="aria.close">' + ICON.close + '</button></div>',
+    '    <h3 class="baghead" data-i18n="ui.bag"></h3><div id="bagList"></div>',
     '    <div id="craftList"></div>',
     '  </div>',
     '</div>',
@@ -149,6 +150,7 @@
     '    <div class="cardhead"><h2 id="menuTitle" data-i18n="ui.menu"></h2><button id="menuClose" class="iconbtn close" data-i18n-aria="aria.close">' + ICON.close + '</button></div>',
     '    <div class="menubody">',
     '      <p id="streakLine" class="streakline"></p>',
+    '      <p id="menuHelp" class="helpbox" data-i18n="ui.help"></p>',
     '      <button id="resumeBtn" class="primary" data-i18n="ui.resume"></button>',
     '      <button id="starterBtn"></button>',
     '      <button id="dailyBtn"></button>',
@@ -289,6 +291,13 @@ button small{opacity:.75;font-weight:400;font-size:12px}
 .bannerslot{margin-top:10px;min-height:0}
 .adbanner{display:flex;align-items:center;justify-content:center;height:50px;border:1px dashed #4a5f8f;border-radius:8px;color:#9fb2d8;font-size:12px;background:#0f1830}
 #craftList{display:flex;flex-direction:column;gap:6px}
+.baghead{margin:2px 0 4px;font-size:13px;color:#ffd27a}
+#bagList{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px}
+.bagitem{font-size:12px;background:#111c33;border:1px solid #2b3a5d;border-radius:999px;padding:3px 9px;color:#dbe7ff}
+.bagitem b{color:#ffd27a}
+.bagempty{font-size:12px;color:#8fa6d4}
+.craftrow.hl{border-color:#ffd27a;box-shadow:0 0 0 1px #ffd27a inset}
+.helpbox{margin:0;font-size:12px;line-height:1.55;color:#b9cbf0;background:#101c36;border:1px solid #2f4570;border-radius:8px;padding:8px 10px;text-align:left}
 .streakline{margin:0;font-size:12px;color:#ffd27a}
 .jtabrow{display:flex;gap:6px;margin-bottom:8px}
 .jtab{padding:6px 12px;font-size:12px}
@@ -510,11 +519,11 @@ button small{opacity:.75;font-weight:400;font-size:12px}
       "name.snuffler": "Snuffler",
       "name.gloom": "Gloomb",
       "quest.1": "Chop 3 logs — hold or tap a trunk",
-      "quest.2": "Place a workbench, then craft a wood pickaxe",
+      "quest.2": "Place a workbench, tap it (or press E), craft a wood pickaxe",
       "quest.3": "Mine 8 cobble and craft a stone pickaxe",
       "quest.4": "Build a shelter: 12 blocks, 1 door, 1 torch",
       "quest.5": "Survive the first night",
-      "quest.6": "Mine coal and smelt an iron ingot",
+      "quest.6": "Mine coal, tap your furnace, smelt an iron ingot",
       "quest.7": "Mine crystal with an iron pickaxe",
       "quest.8": "Mine 3 crystal — dawn celebration!",
       "goal.place50": "Place 50 blocks",
@@ -538,19 +547,20 @@ button small{opacity:.75;font-weight:400;font-size:12px}
       "use.planks": "Build and fill blocks",
       "use.log": "Build and fill blocks",
       "use.sand": "Falls when nothing is under it",
-      "use.torch": "Lights the dark",
-      "use.door": "Closes off a shelter",
-      "use.ladder": "Climb up and down",
-      "use.bench": "Place it to craft tools and stations",
-      "use.furnace": "Place it to smelt ore and food",
+      "use.torch": "Lights the dark · tap for info, long-press to remove",
+      "use.door": "Tap / right-click to open or close · long-press to remove",
+      "use.ladder": "Stand on it + W to climb · tap for info, long-press to remove",
+      "use.bench": "Place it, then tap it (or press E) for Bag & Recipes · long-press to remove",
+      "use.furnace": "Place it, then tap it to smelt ore and food · long-press to remove",
       "use.tnt": "Tap a placed charge to light its 2 s fuse",
       "tutor.chop": "Hold or tap a <b>tree trunk</b> to chop it — the ring shows your progress.",
-      "tutor.bench": "Open <b>Recipes</b> and craft a workbench (4 planks).",
-      "tutor.placebench": "Select the <b>Workbench</b> slot and tap the ground to place it.",
-      "tutor.pick": "Stand next to your workbench and craft a <b>wood pickaxe</b>.",
+      "tutor.bench": "Press <b>E</b> for your bag & recipes, craft a workbench (4 planks).",
+      "tutor.placebench": "Select the <b>Workbench</b> slot and tap the ground to place it — then tap the workbench to open it.",
+      "tutor.pick": "Tap your <b>workbench</b> (or press <b>E</b>) to open Bag & Recipes, craft a <b>wood pickaxe</b>. Long-press removes it.",
       "tutor.mine": "Hold or tap <b>stone</b> with your pickaxe to mine cobble.",
       "tutor.shelter": "Shelter: place 12 blocks, a door and a torch before dark.",
-      "tutor.placefurnace": "Select the <b>Furnace</b> slot, place it, then smelt iron ore in Recipes.",
+      "tutor.placefurnace": "Select the <b>Furnace</b> slot and place it — then tap the furnace to smelt.",
+      "tutor.smelt": "Tap your <b>furnace</b> (or press <b>E</b>) — smelting is at the bottom of Bag & Recipes.",
       "death.quip1": "The island claims another explorer.",
       "death.quip2": "Gloomb: 1 — You: 0. Try a torch next time.",
       "death.quip3": "A brief nap under the stars. You kept everything.",
@@ -560,8 +570,11 @@ button small{opacity:.75;font-weight:400;font-size:12px}
       "ui.play": "Play",
       "ui.continue": "Continue",
       "ui.titleHint": "Dig, build, craft — survive your first night.",
-      "ui.titleControls": "Move: A/D or the arrows · Mine: hold or tap a block · Jump: W / Space",
-      "ui.recipes": "Recipes",
+      "ui.titleControls": "Move A/D · Jump W/Space · E = Bag & Recipes · Q = eat · Tap air to place, tap ground/wood/stone to dig · Tap a placed workbench/furnace/door to use it (right-click works too), long-press to remove it",
+      "ui.recipes": "Bag & Recipes",
+      "ui.bag": "Backpack (everything you carry)",
+      "ui.bagEmpty": "Backpack is empty — dig or chop something first.",
+      "ui.help": "How to play — Move: A/D or ◀ ▶ · Jump/climb: W/Space · E: open/close Backpack & Recipes · Q (or tap ♥): eat food · Tap empty air: place selected block · Tap grass/dirt/stone/wood: dig it · Tap a placed workbench: open Bag & Recipes · Tap a placed furnace: open smelting · Tap a door: open/close it (closed doors block you and monsters) · Right-click also uses workbench/furnace/door · Long-press a placed workbench/furnace/door/torch/ladder: remove it · Tap TNT: light it. Too far? Walk closer (reach 4).",
       "ui.menu": "Menu",
       "ui.resume": "Resume",
       "ui.moreGames": "More games ↗",
@@ -586,9 +599,9 @@ button small{opacity:.75;font-weight:400;font-size:12px}
       "aria.jump": "Jump",
       "aria.right": "Right",
       "aria.swing": "Swing",
-      "aria.recipes": "Recipes",
+      "aria.recipes": "Backpack and recipes (E)",
       "aria.close": "Close",
-      "aria.eat": "Eat food",
+      "aria.eat": "Eat food (Q)",
       "hud.dayLine": "Day {n} · {phase}",
       "hud.phaseDay": "Day",
       "hud.phaseNight": "Night",
@@ -670,6 +683,12 @@ button small{opacity:.75;font-weight:400;font-size:12px}
       "toast.gloomDrop": "Gloomb dropped coal",
       "toast.appleFell": "Apple fell from the leaves",
       "toast.tooFar": "Too far — move closer (reach 4)",
+      "toast.benchOpen": "Workbench — Bag & Recipes (E closes)",
+      "toast.furnaceOpen": "Furnace — smelting recipes are highlighted below",
+      "toast.doorOpen": "Door opened — walk through",
+      "toast.doorClosed": "Door closed — it blocks you and monsters",
+      "toast.doorBlocked": "Step out of the doorway first, then close it",
+      "toast.useHint": "{name}: {use}",
       "toast.noItem": "No {name} left in your pack",
       "toast.ate": "Ate {name} (+{n} hp)",
       "toast.noFood": "No food in your pack — Snufflers drop meat, trees drop apples.",
@@ -740,11 +759,11 @@ button small{opacity:.75;font-weight:400;font-size:12px}
       "name.snuffler": "嗅探兽",
       "name.gloom": "幽暗怪",
       "quest.1": "砍3根原木——按住或点一下树干",
-      "quest.2": "放置工作台，再制作木镐",
+      "quest.2": "放置工作台，点它（或按E），制作木镐",
       "quest.3": "挖8个圆石，制作石镐",
       "quest.4": "建庇护所：12个方块、1扇门、1支火把",
       "quest.5": "熬过第一夜",
-      "quest.6": "挖煤炭，熔炼一块铁锭",
+      "quest.6": "挖煤炭，点熔炉，熔炼一块铁锭",
       "quest.7": "用铁镐挖水晶",
       "quest.8": "挖3块水晶——黎明庆典！",
       "goal.place50": "放置50个方块",
@@ -768,19 +787,20 @@ button small{opacity:.75;font-weight:400;font-size:12px}
       "use.planks": "建房填坑",
       "use.log": "建房填坑",
       "use.sand": "下面没支撑就会掉落",
-      "use.torch": "照亮黑暗",
-      "use.door": "封住庇护所入口",
-      "use.ladder": "上下攀爬",
-      "use.bench": "放下后制作工具和设施",
-      "use.furnace": "放下后熔炼矿石和食物",
+      "use.torch": "照亮黑暗 · 轻点看说明，长按拆除",
+      "use.door": "轻点/右键开门关门 · 长按拆除",
+      "use.ladder": "站在梯子上按W攀爬 · 轻点看说明，长按拆除",
+      "use.bench": "放下后轻点它（或按E）打开背包·配方 · 长按拆除",
+      "use.furnace": "放下后轻点它熔炼矿石和食物 · 长按拆除",
       "use.tnt": "点一下已放置的TNT，点燃2秒引线",
       "tutor.chop": "按住或点一下<b>树干</b>就能砍——圆环是进度。",
-      "tutor.bench": "打开<b>配方</b>，制作工作台（4块木板）。",
-      "tutor.placebench": "选中<b>工作台</b>格子，点地面放下。",
-      "tutor.pick": "站在工作台旁，制作<b>木镐</b>。",
+      "tutor.bench": "按 <b>E</b> 打开背包·配方，制作工作台（4块木板）。",
+      "tutor.placebench": "选中<b>工作台</b>格子，点地面放下——然后轻点工作台打开它。",
+      "tutor.pick": "轻点<b>工作台</b>（或按 <b>E</b>）打开背包·配方，制作<b>木镐</b>。长按可拆除工作台。",
       "tutor.mine": "用镐按住或点一下<b>石头</b>，挖圆石。",
       "tutor.shelter": "庇护所：天黑前放12个方块、1扇门、1支火把。",
-      "tutor.placefurnace": "选中<b>熔炉</b>格子放下，再去配方里熔炼铁矿石。",
+      "tutor.placefurnace": "选中<b>熔炉</b>格子放下——然后轻点熔炉熔炼。",
+      "tutor.smelt": "轻点<b>熔炉</b>（或按 <b>E</b>）——熔炼配方在背包·配方底部。",
       "death.quip1": "小岛又留住了一位探险家。",
       "death.quip2": "幽暗怪 1 — 你 0。下次带支火把。",
       "death.quip3": "在星空下小睡一会儿。东西都还在。",
@@ -790,8 +810,11 @@ button small{opacity:.75;font-weight:400;font-size:12px}
       "ui.play": "开始",
       "ui.continue": "继续",
       "ui.titleHint": "挖掘、建造、制作——熬过第一夜。",
-      "ui.titleControls": "移动：A/D或方向键 · 挖掘：按住或点方块 · 跳：W/空格",
-      "ui.recipes": "配方",
+      "ui.titleControls": "移动 A/D · 跳 W/空格 · E=背包·配方 · Q=吃东西 · 点空气放置，点草/土/石/木挖掘 · 轻点已放置的工作台/熔炉/门使用它（右键也可以），长按拆除",
+      "ui.recipes": "背包·配方",
+      "ui.bag": "背包（你带的所有东西）",
+      "ui.bagEmpty": "背包是空的——先挖点或砍点东西。",
+      "ui.help": "操作说明——移动：A/D 或 ◀ ▶ · 跳/爬梯：W/空格 · E：打开/关闭背包·配方 · Q（或点♥）：吃东西 · 点空气：放置选中方块 · 点草/泥土/石头/原木：挖掘 · 轻点已放置的工作台：打开背包·配方 · 轻点已放置的熔炉：打开熔炼 · 轻点门：开/关门（关门挡住你和怪物）· 右键也能使用工作台/熔炉/门 · 长按已放置的工作台/熔炉/门/火把/梯子：拆除 · 点TNT：点燃。太远了就走近点（距离4）。",
       "ui.menu": "菜单",
       "ui.resume": "继续",
       "ui.moreGames": "更多游戏 ↗",
@@ -816,9 +839,9 @@ button small{opacity:.75;font-weight:400;font-size:12px}
       "aria.jump": "跳",
       "aria.right": "右移",
       "aria.swing": "挥剑",
-      "aria.recipes": "配方",
+      "aria.recipes": "背包和配方（E）",
       "aria.close": "关闭",
-      "aria.eat": "吃食物",
+      "aria.eat": "吃食物（Q）",
       "hud.dayLine": "第{n}天 · {phase}",
       "hud.phaseDay": "白天",
       "hud.phaseNight": "夜晚",
@@ -900,6 +923,12 @@ button small{opacity:.75;font-weight:400;font-size:12px}
       "toast.gloomDrop": "幽暗怪掉落了煤炭",
       "toast.appleFell": "树叶里掉下一个苹果",
       "toast.tooFar": "太远了——走近点（距离4）",
+      "toast.benchOpen": "工作台——背包·配方（E关闭）",
+      "toast.furnaceOpen": "熔炉——熔炼配方在下方已高亮",
+      "toast.doorOpen": "门已打开——可以走过去",
+      "toast.doorClosed": "门已关上——挡住你和怪物",
+      "toast.doorBlocked": "先走出门框，再关门",
+      "toast.useHint": "{name}：{use}",
       "toast.noItem": "背包里没有{name}了",
       "toast.ate": "吃了{name}（+{n}生命）",
       "toast.noFood": "背包里没食物——嗅探兽掉肉，树掉苹果。",
@@ -1136,7 +1165,7 @@ button small{opacity:.75;font-weight:400;font-size:12px}
   var titleSkipped = false;
   var canvas, ctx, lightCv, lightCtx;
   var view = { w: 800, h: 500, tile: 28, camX: 0, camY: 0 };
-  var pointer = { down: false, x: 0, y: 0, sx: 0, sy: 0, moved: 0, t: 0, cell: null, mobIdx: -1, startedDig: false };
+  var pointer = { down: false, x: 0, y: 0, sx: 0, sy: 0, moved: 0, t: 0, cell: null, mobIdx: -1, startedDig: false, interact: null, longTimer: null, longDug: false };
   var keys = { left: false, right: false, jump: false };
   var saveTimer = null;
   var nightSpawnT = 0, daySpawnT = 0;
@@ -1268,10 +1297,15 @@ button small{opacity:.75;font-weight:400;font-size:12px}
     if (x < 0 || x >= W || y < 0 || y >= H) return x < 0 || x >= W ? B.BEDROCK : 0;
     return world.tiles[y * W + x];
   }
+  function doorOpenAt(x, y) {
+    var m = state.stats && state.stats.doorOpen;
+    return !!(m && m[x + "," + y]);
+  }
   function setTile(x, y, id, record) {
     if (x < 0 || x >= W || y < 0 || y >= H) return;
     world.tiles[y * W + x] = id;
     if (record !== false) world.edits[x + "," + y] = id;
+    if (id !== B.DOOR && state.stats && state.stats.doorOpen) delete state.stats.doorOpen[x + "," + y];
   }
   function applyEdits(edits) {
     if (!edits) return;
@@ -1282,7 +1316,8 @@ button small{opacity:.75;font-weight:400;font-size:12px}
     }
   }
   function isSolidAt(x, y) {
-    var id = getTile(Math.floor(x), Math.floor(y));
+    var tx = Math.floor(x), ty = Math.floor(y), id = getTile(tx, ty);
+    if (id === B.DOOR) return !doorOpenAt(tx, ty); // closed door blocks player + mobs; open door is passable
     return id !== 0 && BLOCK[id] && BLOCK[id].solid;
   }
 
@@ -1349,7 +1384,7 @@ button small{opacity:.75;font-weight:400;font-size:12px}
       logs: 0, cobble: 0, coal: 0, crystal: 0, placed: 0, placedDoor: 0, placedTorch: 0, maxDepth: 0, days: 1,
       survivedNights: 0, crafted: {}, smelted: {}, kills: 0, eaten: 0, oreMined: 0, placedToday: 0,
       brokenToday: 0, nightsToday: 0, blocksPlacedTotal: 0,
-      blocksBroken: 0, smeltedTotal: 0, tntBlasted: 0, guide: {}, guideRewards: {}, goalsDone: [], tipsDone: {}
+      blocksBroken: 0, smeltedTotal: 0, tntBlasted: 0, guide: {}, guideRewards: {}, goalsDone: [], tipsDone: {}, doorOpen: {}
     };
   }
 
@@ -1716,6 +1751,7 @@ button small{opacity:.75;font-weight:400;font-size:12px}
     if (state.quests.chapter === 3 && !(st.cobble >= 1)) return { id: "mine", text: t("tutor.mine") };
     if (state.quests.chapter === 4 && !(st.placedTorch >= 1)) return { id: "shelter", text: t("tutor.shelter") };
     if (state.quests.chapter === 6 && (st.crafted && st.crafted.furnace) && !hasFurnaceAccess()) return { id: "placefurnace", text: t("tutor.placefurnace") };
+    if (state.quests.chapter === 6 && hasFurnaceAccess() && !(st.crafted && st.crafted.iron_ingot)) return { id: "smelt", text: t("tutor.smelt") };
     return null;
   }
   function updateTutor() {
@@ -2047,7 +2083,7 @@ button small{opacity:.75;font-weight:400;font-size:12px}
     // don't place inside the player. P2 fix: a cell whose top edge only *touches* the feet
     // (pillar-jump / stacking in a 1-wide shaft) is no longer treated as inside the body —
     // the old inclusive bound rejected every block placed right under the feet while airborne.
-    if (BLOCK[id].solid && x + 1 > player.x - CFG.player.w / 2 && x < player.x + CFG.player.w / 2
+    if ((BLOCK[id].solid || id === B.DOOR) && x + 1 > player.x - CFG.player.w / 2 && x < player.x + CFG.player.w / 2
         && y + 1 > player.y - CFG.player.h + 0.02 && y < player.y - 0.02) return false;
     if (invCount(key) <= 0) return false;
     invTake(key, 1);
@@ -2135,6 +2171,15 @@ button small{opacity:.75;font-weight:400;font-size:12px}
     return false;
   }
   function renderCraft() {
+    var bag = $("bagList");
+    if (bag) {
+      var items = [];
+      for (var bk in ITEM) if (invCount(bk) > 0) items.push(bk);
+      for (var bk2 in state.inv) if (invCount(bk2) > 0 && items.indexOf(bk2) < 0) items.push(bk2);
+      bag.innerHTML = items.length ? items.map(function (k) {
+        return '<span class="bagitem">' + itemName(k) + ' <b>×' + invCount(k) + "</b></span>";
+      }).join("") : '<span class="bagempty">' + t("ui.bagEmpty") + "</span>";
+    }
     var list = $("craftList");
     if (!list) return;
     var rows = [];
@@ -2143,7 +2188,7 @@ button small{opacity:.75;font-weight:400;font-size:12px}
       var ok = !sm && canCraft(rec);
       var need = [];
       for (var k in rec.in) need.push(t("craft.needCount", { n: rec.in[k], name: itemName(k) }));
-      rows.push('<div class="craftrow ' + (ok ? "ok" : "no") + '" data-id="' + rec.id + '">' +
+      rows.push('<div class="craftrow ' + (ok ? "ok" : "no") + (smelt ? " smelt" : "") + '" data-id="' + rec.id + '">' +
         '<span class="cname">' + (rec.n > 1 ? t("craft.outCount", { name: itemName(rec.out), n: rec.n }) : itemName(rec.out)) + "</span>" +
         '<span class="cneed">' + need.join(" + ") + "</span>" +
         (ok ? "" : '<span class="cmiss">' + (sm ? sm : t("craft.need", { list: missingText(rec) })) + "</span>") +
@@ -2452,8 +2497,10 @@ button small{opacity:.75;font-weight:400;font-size:12px}
         }
         if (!id) continue;
         var b = BLOCK[id];
+        var doorIsOpen = id === B.DOOR && doorOpenAt(tx, ty);
+        if (doorIsOpen) ctx.globalAlpha = 0.35;
         ctx.fillStyle = b.color;
-        ctx.fillRect(sx2, sy2, ts + 1, ts + 1);
+        if (doorIsOpen) ctx.fillRect(sx2, sy2, ts * 0.32, ts + 1); else ctx.fillRect(sx2, sy2, ts + 1, ts + 1);
         // simple original textures
         var q = ts / 4;
         if (id === B.GRASS) {
@@ -2483,8 +2530,10 @@ button small{opacity:.75;font-weight:400;font-size:12px}
           ctx.beginPath(); ctx.moveTo(sx2 + ts * 0.3, sy2 + ts * 0.35); ctx.lineTo(sx2 + ts * 0.7, sy2 + ts * 0.35);
           ctx.moveTo(sx2 + ts * 0.3, sy2 + ts * 0.7); ctx.lineTo(sx2 + ts * 0.7, sy2 + ts * 0.7); ctx.stroke();
         } else if (id === B.DOOR) {
-          ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.fillRect(sx2 + ts * 0.2, sy2 + ts * 0.1, ts * 0.6, ts * 0.8);
-          ctx.fillStyle = "#d9b36a"; ctx.beginPath(); ctx.arc(sx2 + ts * 0.72, sy2 + ts * 0.55, ts * 0.07, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "rgba(0,0,0,.25)";
+          if (doorIsOpen) ctx.fillRect(sx2 + ts * 0.04, sy2 + ts * 0.1, ts * 0.2, ts * 0.8);
+          else ctx.fillRect(sx2 + ts * 0.2, sy2 + ts * 0.1, ts * 0.6, ts * 0.8);
+          ctx.fillStyle = "#d9b36a"; ctx.beginPath(); ctx.arc(sx2 + ts * (doorIsOpen ? 0.2 : 0.72), sy2 + ts * 0.55, ts * 0.07, 0, Math.PI * 2); ctx.fill();
         } else if (id === B.BENCH) {
           ctx.fillStyle = "rgba(0,0,0,.22)"; ctx.fillRect(sx2 + ts * 0.15, sy2 + ts * 0.15, ts * 0.7, ts * 0.12);
           ctx.fillStyle = "#e8d7b0"; ctx.fillRect(sx2 + ts * 0.3, sy2 + ts * 0.4, ts * 0.4, ts * 0.3);
@@ -2517,6 +2566,7 @@ button small{opacity:.75;font-weight:400;font-size:12px}
         } else if (id === B.BEDROCK) {
           ctx.fillStyle = "rgba(255,255,255,.06)"; ctx.fillRect(sx2 + q, sy2 + q, q * 1.2, q * 1.2);
         }
+        ctx.globalAlpha = 1;
       }
     }
     // V2: lit TNT flashes before it goes off
@@ -2817,13 +2867,55 @@ button small{opacity:.75;font-weight:400;font-size:12px}
     var wx = view.camX + sx / ts, wy = view.camY + sy / ts;
     return { x: Math.floor(wx), y: Math.floor(wy), sx: sx, sy: sy };
   }
+  /* Placed functional blocks: short tap / right-click = use, long-press = remove.
+     Natural blocks (grass/dirt/stone/ore/log...) keep tap-to-dig. TNT tap = ignite. */
+  var FUNC = {}; FUNC[B.TORCH] = 1; FUNC[B.LADDER] = 1; FUNC[B.DOOR] = 1; FUNC[B.BENCH] = 1; FUNC[B.FURNACE] = 1;
+  function inReach(x, y) {
+    return Math.abs(x + 0.5 - player.x) <= CFG.physics.reach && Math.abs(y + 0.5 - (player.y - 0.9)) <= CFG.physics.reach;
+  }
+  function interactTile(x, y) {
+    var id = getTile(x, y);
+    if (!id) return false;
+    if (!inReach(x, y)) { toast(t("toast.tooFar")); return false; }
+    if (id === B.TNT) { ignite(x, y); return true; }
+    if (id === B.BENCH) { openPanel("craft"); sound.play("sfx_click", 0.3); toast(t("toast.benchOpen"), 1800); return true; }
+    if (id === B.FURNACE) {
+      openPanel("craft"); sound.play("sfx_click", 0.3); toast(t("toast.furnaceOpen"), 2600);
+      var rows = document.querySelectorAll(".craftrow.smelt");
+      for (var i = 0; i < rows.length; i++) rows[i].classList.add("hl");
+      if (rows.length && rows[0].scrollIntoView) rows[0].scrollIntoView({ block: "center" });
+      return true;
+    }
+    if (id === B.DOOR) {
+      if (!state.stats.doorOpen) state.stats.doorOpen = {};
+      var k = x + "," + y;
+      if (state.stats.doorOpen[k]) {
+        // closing onto the player would trap them inside the door cell
+        if (x + 1 > player.x - CFG.player.w / 2 && x < player.x + CFG.player.w / 2 && y + 1 > player.y - CFG.player.h && y < player.y) {
+          toast(t("toast.doorBlocked")); return true;
+        }
+        delete state.stats.doorOpen[k]; toast(t("toast.doorClosed"), 1600);
+      } else { state.stats.doorOpen[k] = 1; toast(t("toast.doorOpen"), 1600); }
+      sound.play("sfx_click", 0.35); scheduleSave(); return true;
+    }
+    if (FUNC[id]) { var key = BLOCK[id].key; toast(t("toast.useHint", { name: itemName(key), use: useText(key) }), 3000); return true; }
+    return false;
+  }
+  function clearLong() { if (pointer.longTimer) { clearTimeout(pointer.longTimer); pointer.longTimer = null; } }
   function onPointerDown(e) {
     if (state.panel || state.dead || state.titleOpen) return;
-    canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
     var c = cellFromEvent(e);
+    var id = getTile(c.x, c.y);
+    if (e.button === 2) { // right-click = use, never dig / never context menu
+      e.preventDefault();
+      if (id && (FUNC[id] || id === B.TNT)) interactTile(c.x, c.y);
+      else if (id && !inReach(c.x, c.y)) toast(t("toast.tooFar"));
+      return;
+    }
+    canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
     pointer.down = true; pointer.cell = c; pointer.sx = c.sx; pointer.sy = c.sy;
     pointer.t = performance.now(); pointer.moved = 0; pointer.startedDig = false;
-    var id = getTile(c.x, c.y);
+    pointer.interact = null; pointer.longDug = false; clearLong();
     var ts = view.tile;
     if (!id) {
       // tapping a creature (empty cell) swings the sword
@@ -2834,15 +2926,31 @@ button small{opacity:.75;font-weight:400;font-size:12px}
       return;
     }
     if (id === B.TNT) {
-      if (Math.abs(c.x + 0.5 - player.x) <= CFG.physics.reach && Math.abs(c.y + 0.5 - (player.y - 0.9)) <= CFG.physics.reach) ignite(c.x, c.y);
+      if (inReach(c.x, c.y)) ignite(c.x, c.y);
       else toast(t("toast.tooFar"));
       pointer.down = false;
       return;
     }
-    // T1: a block under the finger always wins over a creature behind it
-    if (Math.abs(c.x + 0.5 - player.x) > CFG.physics.reach || Math.abs(c.y + 0.5 - (player.y - 0.9)) > CFG.physics.reach) {
+    if (!inReach(c.x, c.y)) {
       toast(t("toast.tooFar"));
       pointer.down = false;
+      return;
+    }
+    if (FUNC[id]) {
+      // short tap uses it (on pointerup); holding ~350ms starts removing it
+      pointer.interact = { x: c.x, y: c.y, id: id };
+      pointer.longTimer = setTimeout(function () {
+        pointer.longTimer = null;
+        if (!pointer.down || !pointer.interact || pointer.moved > 28) return;
+        if (getTile(c.x, c.y) !== id) return;
+        pointer.longDug = true;
+        if (!canDig(id)) { toast(needText(id)); return; }
+        var total = digBlockTime(id);
+        if (!isFinite(total)) return;
+        player.dig = { x: c.x, y: c.y, p: 0, total: total };
+        pointer.startedDig = true;
+        sound.play("sfx_dig", 0.25);
+      }, 350);
       return;
     }
     if (!canDig(id)) {
@@ -2850,10 +2958,10 @@ button small{opacity:.75;font-weight:400;font-size:12px}
       pointer.down = false;
       return;
     }
-    var total = digBlockTime(id);
-    if (!isFinite(total)) { pointer.down = false; return; }
+    var total2 = digBlockTime(id);
+    if (!isFinite(total2)) { pointer.down = false; return; }
     // T1: one press starts the dig and it finishes by itself — hold or tap both work
-    player.dig = { x: c.x, y: c.y, p: 0, total: total };
+    player.dig = { x: c.x, y: c.y, p: 0, total: total2 };
     pointer.startedDig = true;
     sound.play("sfx_dig", 0.25);
   }
@@ -2862,14 +2970,21 @@ button small{opacity:.75;font-weight:400;font-size:12px}
     var c = cellFromEvent(e);
     if (pointer.down) {
       pointer.moved += Math.abs(c.sx - pointer.sx) + Math.abs(c.sy - pointer.sy);
-      if (pointer.moved > 28) { pointer.down = false; pointer.startedDig = false; if (player.dig) player.dig = null; }
+      if (pointer.moved > 28) { pointer.down = false; pointer.startedDig = false; pointer.interact = null; clearLong(); if (player.dig) player.dig = null; }
     }
     pointer.cell = c;
   }
   function onPointerUp(e) {
     if (!pointer.down) return;
     pointer.down = false;
-    if (state.panel || state.dead) return;
+    clearLong();
+    if (state.panel || state.dead) { pointer.interact = null; return; }
+    if (pointer.interact) {
+      var it = pointer.interact; pointer.interact = null;
+      if (!pointer.longDug && pointer.moved <= 28 && getTile(it.x, it.y) === it.id) interactTile(it.x, it.y);
+      pointer.longDug = false; pointer.startedDig = false;
+      return;
+    }
     if (pointer.startedDig) { pointer.startedDig = false; return; }   // the dig keeps running to the end
     if (pointer.moved > 28) return;
     var c = pointer.cell;
@@ -2879,7 +2994,7 @@ button small{opacity:.75;font-weight:400;font-size:12px}
     var key = slotKey(state.selectedSlot);
     if (invCount(key) <= 0) { toast(t("toast.noItem", { name: itemName(key) })); return; }
     if (!placeBlock(c.x, c.y, key)) {
-      if (Math.abs(c.x + 0.5 - player.x) > CFG.physics.reach || Math.abs(c.y + 0.5 - (player.y - 0.9)) > CFG.physics.reach) toast(t("toast.tooFar"));
+      if (!inReach(c.x, c.y)) toast(t("toast.tooFar"));
     }
   }
 
@@ -2894,7 +3009,8 @@ button small{opacity:.75;font-weight:400;font-size:12px}
     canvas.addEventListener("pointerdown", onPointerDown);
     canvas.addEventListener("pointermove", onPointerMove);
     canvas.addEventListener("pointerup", onPointerUp);
-    canvas.addEventListener("pointercancel", function () { pointer.down = false; if (player.dig) player.dig = null; });
+    canvas.addEventListener("pointercancel", function () { pointer.down = false; pointer.interact = null; clearLong(); if (player.dig) player.dig = null; });
+    canvas.addEventListener("contextmenu", function (e) { e.preventDefault(); });
 
     function holdBtn(id, key) {
       var el = $(id);
@@ -3040,7 +3156,11 @@ button small{opacity:.75;font-weight:400;font-size:12px}
         if (e.key === " " && state.titleOpen) { $("playBtn").click(); return; }
         if (e.key === " " && state.panel === "craft") return;
       }
-      if (e.key === "e" || e.key === "E") eat();
+      if ((e.key === "e" || e.key === "E") && !e.repeat && !state.dead && !state.titleOpen) {
+        if (state.panel === "craft") closePanel();
+        else if (!state.panel) { openPanel("craft"); sound.play("sfx_click", 0.3); }
+      }
+      if ((e.key === "q" || e.key === "Q") && !e.repeat && !state.titleOpen) eat();
       if (e.key === "f" || e.key === "F") toggleFullscreen();
       if (e.key === "Escape") { if (state.panel && state.panel !== "death") closePanel(); }
       if (e.key === "m" || e.key === "M") toggleMute();
@@ -3146,6 +3266,8 @@ button small{opacity:.75;font-weight:400;font-size:12px}
         // ensure start kit keys exist only if never set; keep inventory as saved
         state.quests = saved.pt_quests || { chapter: 1, done: [] };
         state.stats = Object.assign(defaultStats(), saved.pt_stats || {});
+        if (!state.stats.doorOpen || typeof state.stats.doorOpen !== "object") state.stats.doorOpen = {};
+        for (var dk in state.stats.doorOpen) { var dp = dk.split(","); if (getTile(+dp[0], +dp[1]) !== B.DOOR) delete state.stats.doorOpen[dk]; }
         state.daily = Object.assign({ date: todayUTC(), id: "", progress: 0, done: false, rerolled: false, streak: 0, lastDone: null }, saved.pt_daily || {});
         dailyRollover();
         if (!state.daily.id) pickDailyTask(false);
@@ -3441,6 +3563,56 @@ button small{opacity:.75;font-weight:400;font-size:12px}
     },
     frozen: function (key) { return loadDaily(key).freezeWeek === weekKey(new Date()); }
   };
+})();
+</script>
+<script id="pl-feedback">
+/* PlayLoop one-tap feedback: button + panel, sends via the player's mail app. */
+(function(){
+  var zh=false; try{ var s=localStorage.getItem('playloop_lang'); zh = s? s==='zh' : /^zh/i.test(navigator.language||''); }catch(e){ zh=/^zh/i.test(navigator.language||''); }
+  var T = zh? {btn:'反馈',title:'反馈问题',ph:'哪里不好玩？哪个按钮点不开？写在这里…',bug:'有问题',idea:'建议',other:'其他',send:'用邮件发送',copy:'复制反馈',copied:'已复制，粘贴到任意地方发给我们',close:'关闭',hint:'发送会打开你的邮件应用，收件人已填好。'}
+            : {btn:'Feedback',title:'Send feedback',ph:'What broke? Which button did nothing? Tell us…',bug:'Bug',idea:'Idea',other:'Other',send:'Send by email',copy:'Copy feedback',copied:'Copied — paste it anywhere to reach us',close:'Close',hint:'Sending opens your mail app with the address filled in.'};
+  var css='#plFbBtn{position:fixed;left:6px;top:50%;transform:translateY(-50%);z-index:99990;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:rgba(20,16,34,.82);color:#fff;font:700 14px system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.35)}'
+    +'#plFbBtn:active{transform:translateY(-50%) scale(.96)}'
+    +'#plFbPanel{position:fixed;inset:0;z-index:99991;display:none;align-items:center;justify-content:center;background:rgba(10,8,20,.62)}'
+    +'#plFbCard{width:min(92vw,420px);background:#221a38;color:#fff7ea;border:1px solid #6d4c9e;border-radius:16px;padding:16px;font:14px system-ui,sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.5)}'
+    +'#plFbCard h3{margin:0 0 10px;font-size:17px;color:#ffd23f}'
+    +'#plFbCats{display:flex;gap:8px;margin-bottom:10px}'
+    +'#plFbCats button{flex:1;min-height:44px;border-radius:10px;border:1px solid #6d4c9e;background:#33254f;color:#fff7ea;font-weight:700;cursor:pointer}'
+    +'#plFbCats button.on{background:#ffd23f;color:#2b1d3a;border-color:#ffd23f}'
+    +'#plFbText{width:100%;box-sizing:border-box;min-height:96px;border-radius:10px;border:1px solid #6d4c9e;background:#171126;color:#fff7ea;padding:10px;font:14px system-ui,sans-serif;resize:vertical}'
+    +'#plFbHint{font-size:12px;color:#cbbde6;margin:8px 0}'
+    +'#plFbRow{display:flex;gap:8px;flex-wrap:wrap}'
+    +'#plFbRow button{min-height:44px;border-radius:10px;border:0;padding:8px 14px;font-weight:700;cursor:pointer;background:#ff8a3d;color:#2b1d3a}'
+    +'#plFbRow button.ghost{background:#33254f;color:#fff7ea;border:1px solid #6d4c9e}'
+    +'#plFbMsg{font-size:13px;color:#8fe3c0;margin-top:8px;min-height:18px}';
+  var st=document.createElement('style'); st.textContent=css; document.head.appendChild(st);
+  var btn=document.createElement('button'); btn.id='plFbBtn'; btn.type='button'; btn.textContent='💬 '+T.btn; btn.setAttribute('aria-label',T.title);
+  var panel=document.createElement('div'); panel.id='plFbPanel'; panel.setAttribute('role','dialog'); panel.setAttribute('aria-label',T.title);
+  panel.innerHTML='<div id="plFbCard"><h3>'+T.title+' · '+document.title+'</h3>'
+    +'<div id="plFbCats"><button type="button" data-cat="bug" class="on">'+T.bug+'</button><button type="button" data-cat="idea">'+T.idea+'</button><button type="button" data-cat="other">'+T.other+'</button></div>'
+    +'<textarea id="plFbText" placeholder="'+T.ph+'"></textarea>'
+    +'<p id="plFbHint">'+T.hint+'</p>'
+    +'<div id="plFbRow"><button type="button" id="plFbSend">'+T.send+'</button><button type="button" id="plFbCopy" class="ghost">'+T.copy+'</button><button type="button" id="plFbClose" class="ghost">'+T.close+'</button></div>'
+    +'<div id="plFbMsg"></div></div>';
+  document.body.appendChild(btn); document.body.appendChild(panel);
+  var cat='bug';
+  function track(n){ try{ if(window.plTrack) window.plTrack(n,{game:document.title}); }catch(e){} }
+  function body(){
+    var txt=document.getElementById('plFbText').value.trim();
+    return txt+'\n\n---\nGame: '+document.title+'\nType: '+cat+'\nPage: '+location.href+'\nScreen: '+innerWidth+'x'+innerHeight+'\nLang: '+(navigator.language||'')+'\nUA: '+navigator.userAgent+'\nTime: '+new Date().toISOString();
+  }
+  btn.addEventListener('click',function(){ panel.style.display='flex'; track('feedback_open'); setTimeout(function(){document.getElementById('plFbText').focus();},50); });
+  panel.addEventListener('click',function(e){ if(e.target===panel) panel.style.display='none'; });
+  document.getElementById('plFbClose').addEventListener('click',function(){ panel.style.display='none'; });
+  document.getElementById('plFbCats').addEventListener('click',function(e){ var b=e.target.closest('[data-cat]'); if(!b)return; cat=b.getAttribute('data-cat');
+    panel.querySelectorAll('[data-cat]').forEach(function(x){x.classList.toggle('on',x===b);}); });
+  document.getElementById('plFbSend').addEventListener('click',function(){ track('feedback_send');
+    location.href='mailto:muse0n@outlook.com?subject='+encodeURIComponent('[PlayLoop] '+document.title+' - '+cat)+'&body='+encodeURIComponent(body()); });
+  document.getElementById('plFbCopy').addEventListener('click',function(){ track('feedback_copy');
+    var done=function(){ document.getElementById('plFbMsg').textContent=T.copied; };
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(body()).then(done,function(){window.prompt(T.copy,body());});
+    else window.prompt(T.copy,body()); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&panel.style.display==='flex'){ panel.style.display='none'; e.stopPropagation(); } },true);
 })();
 </script>
 </body>

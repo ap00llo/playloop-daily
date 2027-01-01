@@ -63,7 +63,7 @@ localStorage.setItem('pl_last_visit',today);
 }catch(e){}
 })();
 </script>
-<style id="pl-p1-css">#pauseBtn,#btnPause,#pause,#muteBtn,#mute{min-width:44px;min-height:44px}#pauseBtn::after,#btnPause::after,#pause::after,#muteBtn::after,#mute::after{content:"";position:absolute;left:50%;top:50%;width:100%;height:100%;min-width:48px;min-height:48px;transform:translate(-50%,-50%);background:transparent;pointer-events:auto}.pl-share{display:inline-flex;align-items:center;gap:6px;min-height:44px}</style>
+<style id="pl-p1-css">#pauseBtn,#btnPause,#pause,#muteBtn,#mute{position:relative;min-width:44px;min-height:44px}#pauseBtn::after,#btnPause::after,#pause::after,#muteBtn::after,#mute::after{content:"";position:absolute;left:50%;top:50%;width:100%;height:100%;min-width:48px;min-height:48px;transform:translate(-50%,-50%);background:transparent;pointer-events:auto}.pl-share{display:inline-flex;align-items:center;gap:6px;min-height:44px}</style>
 <style id="pl-p1-framing">@media(min-width:900px){.stageWrap{flex-direction:row!important;align-items:stretch!important;gap:14px!important}#stage{flex:1 1 auto!important;min-width:0}.stageWrap>#buildBar{flex:0 0 300px!important;width:300px!important;max-width:300px!important;margin:0!important;align-self:stretch}}</style><style id="pl-p1-fixes">#fsBtn,#startBtn,#rotBtn,#delBtn,#exampleBtn,#clearBtn,#zoomOutBtn,#zoomInBtn,.slotBtn,#saveBtn,#copyCodeBtn,#importCodeBtn{min-width:44px!important;min-height:44px!important}#pauseBtn{min-width:48px!important;min-height:48px!important;z-index:40!important;display:inline-flex;align-items:center;justify-content:center}#tutBar{left:8px!important;right:8px!important;top:60px!important;z-index:22!important}</style></head>
 <body>
 <script src="../shared/rocket-i18n.js"></script>
@@ -3374,5 +3374,55 @@ boot();
 <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7c1e13e37eed43c490fbc33dcd19b76c"}'></script>
 <button id="p0rotate" type="button">⟳ 横屏玩 / Play landscape</button>
 <script>document.getElementById('p0rotate').addEventListener('click',function(){try{var p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();var go=function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){});}catch(e){}};if(p&&p.then)p.then(go).catch(go);else go();}catch(e){}});</script>
+<script id="pl-feedback">
+/* PlayLoop one-tap feedback: button + panel, sends via the player's mail app. */
+(function(){
+  var zh=false; try{ var s=localStorage.getItem('playloop_lang'); zh = s? s==='zh' : /^zh/i.test(navigator.language||''); }catch(e){ zh=/^zh/i.test(navigator.language||''); }
+  var T = zh? {btn:'反馈',title:'反馈问题',ph:'哪里不好玩？哪个按钮点不开？写在这里…',bug:'有问题',idea:'建议',other:'其他',send:'用邮件发送',copy:'复制反馈',copied:'已复制，粘贴到任意地方发给我们',close:'关闭',hint:'发送会打开你的邮件应用，收件人已填好。'}
+            : {btn:'Feedback',title:'Send feedback',ph:'What broke? Which button did nothing? Tell us…',bug:'Bug',idea:'Idea',other:'Other',send:'Send by email',copy:'Copy feedback',copied:'Copied — paste it anywhere to reach us',close:'Close',hint:'Sending opens your mail app with the address filled in.'};
+  var css='#plFbBtn{position:fixed;left:6px;top:50%;transform:translateY(-50%);z-index:99990;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:rgba(20,16,34,.82);color:#fff;font:700 14px system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.35)}'
+    +'#plFbBtn:active{transform:translateY(-50%) scale(.96)}'
+    +'#plFbPanel{position:fixed;inset:0;z-index:99991;display:none;align-items:center;justify-content:center;background:rgba(10,8,20,.62)}'
+    +'#plFbCard{width:min(92vw,420px);background:#221a38;color:#fff7ea;border:1px solid #6d4c9e;border-radius:16px;padding:16px;font:14px system-ui,sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.5)}'
+    +'#plFbCard h3{margin:0 0 10px;font-size:17px;color:#ffd23f}'
+    +'#plFbCats{display:flex;gap:8px;margin-bottom:10px}'
+    +'#plFbCats button{flex:1;min-height:44px;border-radius:10px;border:1px solid #6d4c9e;background:#33254f;color:#fff7ea;font-weight:700;cursor:pointer}'
+    +'#plFbCats button.on{background:#ffd23f;color:#2b1d3a;border-color:#ffd23f}'
+    +'#plFbText{width:100%;box-sizing:border-box;min-height:96px;border-radius:10px;border:1px solid #6d4c9e;background:#171126;color:#fff7ea;padding:10px;font:14px system-ui,sans-serif;resize:vertical}'
+    +'#plFbHint{font-size:12px;color:#cbbde6;margin:8px 0}'
+    +'#plFbRow{display:flex;gap:8px;flex-wrap:wrap}'
+    +'#plFbRow button{min-height:44px;border-radius:10px;border:0;padding:8px 14px;font-weight:700;cursor:pointer;background:#ff8a3d;color:#2b1d3a}'
+    +'#plFbRow button.ghost{background:#33254f;color:#fff7ea;border:1px solid #6d4c9e}'
+    +'#plFbMsg{font-size:13px;color:#8fe3c0;margin-top:8px;min-height:18px}';
+  var st=document.createElement('style'); st.textContent=css; document.head.appendChild(st);
+  var btn=document.createElement('button'); btn.id='plFbBtn'; btn.type='button'; btn.textContent='💬 '+T.btn; btn.setAttribute('aria-label',T.title);
+  var panel=document.createElement('div'); panel.id='plFbPanel'; panel.setAttribute('role','dialog'); panel.setAttribute('aria-label',T.title);
+  panel.innerHTML='<div id="plFbCard"><h3>'+T.title+' · '+document.title+'</h3>'
+    +'<div id="plFbCats"><button type="button" data-cat="bug" class="on">'+T.bug+'</button><button type="button" data-cat="idea">'+T.idea+'</button><button type="button" data-cat="other">'+T.other+'</button></div>'
+    +'<textarea id="plFbText" placeholder="'+T.ph+'"></textarea>'
+    +'<p id="plFbHint">'+T.hint+'</p>'
+    +'<div id="plFbRow"><button type="button" id="plFbSend">'+T.send+'</button><button type="button" id="plFbCopy" class="ghost">'+T.copy+'</button><button type="button" id="plFbClose" class="ghost">'+T.close+'</button></div>'
+    +'<div id="plFbMsg"></div></div>';
+  document.body.appendChild(btn); document.body.appendChild(panel);
+  var cat='bug';
+  function track(n){ try{ if(window.plTrack) window.plTrack(n,{game:document.title}); }catch(e){} }
+  function body(){
+    var txt=document.getElementById('plFbText').value.trim();
+    return txt+'\n\n---\nGame: '+document.title+'\nType: '+cat+'\nPage: '+location.href+'\nScreen: '+innerWidth+'x'+innerHeight+'\nLang: '+(navigator.language||'')+'\nUA: '+navigator.userAgent+'\nTime: '+new Date().toISOString();
+  }
+  btn.addEventListener('click',function(){ panel.style.display='flex'; track('feedback_open'); setTimeout(function(){document.getElementById('plFbText').focus();},50); });
+  panel.addEventListener('click',function(e){ if(e.target===panel) panel.style.display='none'; });
+  document.getElementById('plFbClose').addEventListener('click',function(){ panel.style.display='none'; });
+  document.getElementById('plFbCats').addEventListener('click',function(e){ var b=e.target.closest('[data-cat]'); if(!b)return; cat=b.getAttribute('data-cat');
+    panel.querySelectorAll('[data-cat]').forEach(function(x){x.classList.toggle('on',x===b);}); });
+  document.getElementById('plFbSend').addEventListener('click',function(){ track('feedback_send');
+    location.href='mailto:muse0n@outlook.com?subject='+encodeURIComponent('[PlayLoop] '+document.title+' - '+cat)+'&body='+encodeURIComponent(body()); });
+  document.getElementById('plFbCopy').addEventListener('click',function(){ track('feedback_copy');
+    var done=function(){ document.getElementById('plFbMsg').textContent=T.copied; };
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(body()).then(done,function(){window.prompt(T.copy,body());});
+    else window.prompt(T.copy,body()); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&panel.style.display==='flex'){ panel.style.display='none'; e.stopPropagation(); } },true);
+})();
+</script>
 </body>
 </html>
