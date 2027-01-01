@@ -8,6 +8,7 @@
 <meta property="og:title" content="PlayLoop Daily — Nine Free Browser Games">
 <meta property="og:description" content="Nine quick browser games: Neon Leap, Kitty Trail, Memory Pairs, Star Breaker, Rocket Yard, Pocket Terra, Cat Market, Marginalia, Wobble Wheels. No download, no sign-up. 九款免费小游戏，免下载、免注册。">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="PlayLoop Daily">
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="zh_CN">
 <link rel="canonical" href="https://game.218060.xyz/">
@@ -49,57 +50,65 @@ footer{color:var(--mut);text-align:center}
 <h1 data-en="Free browser games, no download" data-zh="免费浏览器小游戏，免下载">Free browser games, no download</h1>
 <p data-en="Nine quick games for phone and desktop. No sign-up, just play." data-zh="九款小游戏，手机电脑都能玩。免注册，打开就玩。">Nine quick games for phone and desktop. No sign-up, just play.</p>
 </div>
-<div class="grid">
+<style>.pl-points{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#241b3d;border:1px solid #6d4c9e;border-radius:14px;padding:4px 14px;margin:0 0 8px;color:#fff;font-weight:700;font-size:14px}.pl-rules:not([open]) small{display:none}.pl-rules summary{min-height:0!important;cursor:pointer;color:#b9aede;font-size:13px;font-weight:600}.pl-rules summary{cursor:pointer;color:#b9aede;font-size:13px;font-weight:600}
+.pl-points small{color:#b9aede;font-weight:500;flex-basis:100%}
+#plCheckin{min-height:36px;padding:5px 14px;border-radius:999px;border:0;background:#ffd23f;color:#3a2a00;font-weight:800;cursor:pointer;font:inherit}
+#plCheckin[disabled]{opacity:.55;cursor:default}
+.pl-intent{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;margin:0 0 10px;padding-bottom:2px;scrollbar-width:none}
+.pl-intent button,.pl-intent a{flex:0 0 auto;min-height:40px;display:inline-flex;align-items:center;padding:8px 16px;border-radius:999px;border:1px solid #37e0a0;background:transparent;color:#a9f2d4;font-weight:700;cursor:pointer;font-size:15px;text-decoration:none;font-family:inherit}.pl-cont{margin:0 0 6px}.pl-cont[hidden]{display:none}.pl-cont-row{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}.pl-cont a{flex:0 0 auto;display:flex;align-items:center;gap:10px;min-height:56px;background:#151c33;border:1px solid #28335c;border-radius:14px;padding:6px 14px 6px 6px;color:#fff;text-decoration:none;font-weight:800}.pl-cont img{width:44px;height:44px;border-radius:10px;object-fit:cover}</style><div class="pl-points" id="plPoints"><span id="plPointsTxt"></span>
+<button type="button" id="plCheckin" data-en="Daily check-in +5" data-zh="每日打卡 +5">Daily check-in +5</button>
+<details class="pl-rules"><summary data-en="Points rules" data-zh="积分规则">Points rules</summary><small data-en="Points: check-in +5/day · try a new game +10 · play 3 games in a day +15. Badges at 50/150/300. Saved on this device, no account."
+data-zh="积分：每日打卡 +5 · 试新游戏 +10 · 一天玩 3 款 +15。50/150/300 分得徽章。保存在本机，无需账号。">Points: check-in +5/day · try a new game +10 · play 3 games in a day +15. Badges at 50/150/300. Saved on this device, no account.</small></details></div><section class="pl-cont" id="plCont" hidden><h2 data-en="Continue playing" data-zh="继续游玩">Continue playing</h2><div class="pl-cont-row" id="plContRow"></div></section><div class="grid">
 <article class="card">
-<img src="games/neon-leap-square.png" alt="Neon Leap free online game" loading="lazy">
+<img src="games/neon-leap-square.png" alt="Neon Leap free online game" width="1200" height="1200" loading="lazy" decoding="async">
 <div class="card-body"><h2>Neon Leap</h2>
 <p data-en="One-tap runner across 10 levels with checkpoints and a Daily Leap. Time each jump, dodge the saws, chase the stars." data-zh="一键跑酷，10 关带检查点，还有每日一跃。把握起跳时机，躲开锯轮，收集星星。">One-tap runner across 10 levels with checkpoints and a Daily Leap. Time each jump, dodge the saws, chase the stars.</p>
 <div class="actions"><a class="play" href="games/neon-leap.html" data-en="Play Neon Leap" data-zh="玩霓虹跃迁">Play Neon Leap</a></div>
 </div></article>
 <article class="card">
-<img src="games/kitty-trail-square.png" alt="Kitty Trail free online game" loading="lazy">
+<img src="games/kitty-trail-square.png" alt="Kitty Trail free online game" width="1200" height="1200" loading="lazy" decoding="async">
 <div class="card-body"><h2>Kitty Trail</h2>
 <p data-en="Guide the cat to fish and yarn in turn-based rounds. Draft a perk after each round and choose cozy wrap-around walls or classic solid walls." data-zh="回合制引导猫咪吃鱼、追毛线球，每轮后抽一个增益；可选环绕墙休闲模式或经典实墙。">Guide the cat to fish and yarn in turn-based rounds. Draft a perk after each round and choose cozy wrap-around walls or classic solid walls.</p>
 <div class="actions"><a class="play" href="games/kitty-trail.html" data-en="Play Kitty Trail" data-zh="玩猫咪小径">Play Kitty Trail</a></div>
 </div></article>
 <article class="card">
-<img src="games/memory-pairs-square.png" alt="Memory Pairs free online game" loading="lazy">
+<img src="games/memory-pairs-square.png" alt="Memory Pairs free online game" width="1200" height="1200" loading="lazy" decoding="async">
 <div class="card-body"><h2>Memory Pairs</h2>
 <p data-en="Chain Expedition memory matching: clear 12 stations, draft one of four tools (Peek, Freeze, Lock, Shuffle), and merge relics every four stations for +15s checkpoints. Includes a daily expedition." data-zh="记忆配对远征：连过 12 站，每站后从 4 种道具（透视、冻结、锁定、洗牌）中抽一个；每 4 站合成遗迹并获得 +15 秒检查点，还有每日远征。">Chain Expedition memory matching: clear 12 stations, draft one of four tools (Peek, Freeze, Lock, Shuffle), and merge relics every four stations for +15s checkpoints. Includes a daily expedition.</p>
 <div class="actions"><a class="play" href="games/memory-pairs.html" data-en="Play Memory Pairs" data-zh="玩记忆配对">Play Memory Pairs</a><a class="alt" href="https://playgama.com/play/7yh6d337lgcuvb" data-en="on Playgama" data-zh="Playgama 版">on Playgama</a></div>
 </div></article>
 <article class="card">
-<img src="games/star-breaker-square.png" alt="Star Breaker free online game" loading="lazy">
+<img src="games/star-breaker-square.png" alt="Star Breaker free online game" width="1200" height="1200" loading="lazy" decoding="async">
 <div class="card-body"><h2>Star Breaker</h2>
 <p data-en="Cosmic brick breaker with three lives and combo multipliers. Smash each wall, then draft a gear to shape your run — plus a Daily Wall." data-zh="太空打砖块，3 条命与连击倍率。打碎每一面墙后抽一个齿轮，塑造这一局的打法，还有每日墙。">Cosmic brick breaker with three lives and combo multipliers. Smash each wall, then draft a gear to shape your run — plus a Daily Wall.</p>
 <div class="actions"><a class="play" href="games/star-breaker.html" data-en="Play Star Breaker" data-zh="玩星星打砖块">Play Star Breaker</a><a class="alt" href="https://playgama.com/play/egoaqjzgrzzylp" data-en="on Playgama" data-zh="Playgama 版">on Playgama</a></div>
 </div></article>
 <article class="card">
-<img src="games/rocket-yard-square.png" alt="Rocket Yard free online game" loading="lazy">
+<img src="games/rocket-yard-square.png" alt="Rocket Yard free online game" width="1200" height="1200" loading="lazy" decoding="async">
 <div class="card-body"><h2>Rocket Yard</h2>
 <p data-en="Build a rocket from parts, launch, stage, open the chute and land softly. Six altitude tiers, daily missions and streaks." data-zh="用零件拼火箭：发射、分离、开伞、软着陆。六档高度目标、每日任务与连签。">Build a rocket from parts, launch, stage, open the chute and land softly. Six altitude tiers, daily missions and streaks.</p>
 <div class="actions"><a class="play" href="games/rocket-yard.html" data-en="Play Rocket Yard" data-zh="玩火箭工坊">Play Rocket Yard</a><a class="alt" href="https://playgama.com/play/ifopxyu6b3wzb3" data-en="on Playgama" data-zh="Playgama 版">on Playgama</a></div>
 </div></article>
 <article class="card">
-<img src="games/pocket-terra-square.png" alt="Pocket Terra free online game" loading="lazy">
+<img src="games/pocket-terra-square.png" alt="Pocket Terra free online game" width="1200" height="1200" loading="lazy" decoding="async">
 <div class="card-body"><h2>Pocket Terra</h2>
 <p data-en="A tiny blocky sandbox island: mine, craft, build and survive the night, with chapters and a daily island." data-zh="小小的方块沙盒岛：挖掘、合成、建造，熬过夜晚；有章节任务和每日小岛。">A tiny blocky sandbox island: mine, craft, build and survive the night, with chapters and a daily island.</p>
 <div class="actions"><a class="play" href="games/pocket-terra.html" data-en="Play Pocket Terra" data-zh="玩口袋大地">Play Pocket Terra</a></div>
 </div></article>
 <article class="card">
-<img src="games/cat-market-square.png" alt="Cat Market free online game" loading="lazy">
+<img src="games/cat-market-square.png" alt="Cat Market free online game" width="1200" height="1200" loading="lazy" decoding="async">
 <div class="card-body"><h2>Cat Market</h2>
 <p data-en="Run a cat shop: stock shelves, serve customers and upgrade across six chapters in four-minute days." data-zh="经营猫咪小店：进货上架、招待顾客、升级店铺；六章任务，四分钟一天。">Run a cat shop: stock shelves, serve customers and upgrade across six chapters in four-minute days.</p>
 <div class="actions"><a class="play" href="games/cat-market.html" data-en="Play Cat Market" data-zh="玩猫咪市场">Play Cat Market</a></div>
 </div></article>
 <article class="card">
-<img src="games/marginalia-square.png" alt="Marginalia free online game" loading="lazy">
+<img src="games/marginalia-square.png" alt="Marginalia free online game" width="1200" height="1200" loading="lazy" decoding="async">
 <div class="card-body"><h2>Marginalia</h2>
 <p data-en="Merge books, furniture and relics to restore three rooms, fill orders and collect 18 curios." data-zh="合成书籍、家具与文物，修复三间房、完成订单、收集 18 张藏品卡。">Merge books, furniture and relics to restore three rooms, fill orders and collect 18 curios.</p>
 <div class="actions"><a class="play" href="games/marginalia.html" data-en="Play Marginalia" data-zh="玩页边小记">Play Marginalia</a></div>
 </div></article>
 <article class="card">
-<img src="games/wobble-wheels-square.png" alt="Wobble Wheels free online game" loading="lazy">
+<img src="games/wobble-wheels-square.png" alt="Wobble Wheels free online game" width="1200" height="1200" loading="lazy" decoding="async">
 <div class="card-body"><h2>Wobble Wheels</h2>
 <p data-en="Physics driving over hills, bridges, snow and volcanoes: 24 levels, 72 stars, daily challenges." data-zh="物理驾驶翻山过桥、穿雪原与火山：24 关、72 颗星，还有每日挑战。">Physics driving over hills, bridges, snow and volcanoes: 24 levels, 72 stars, daily challenges.</p>
 <div class="actions"><a class="play" href="games/wobble-wheels.html" data-en="Play Wobble Wheels" data-zh="玩摇摇车">Play Wobble Wheels</a></div>
@@ -129,5 +138,53 @@ setLang(saved || ((navigator.language || '').toLowerCase().indexOf('zh') === 0 ?
 })();
 </script>
 <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7c1e13e37eed43c490fbc33dcd19b76c"}'></script><!-- End Cloudflare Web Analytics -->
+<script>(function(){"use strict";window.plTrack=window.plTrack||function(n,p){try{if(window.umami&&typeof window.umami.track==='function')window.umami.track(n,p||{});}catch(e){}};
+window.plDay=function(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
+window.plPts=function(){try{return JSON.parse(localStorage.getItem('pl_points'))||{}}catch(e){return{}}};
+window.plPtsSave=function(o){try{localStorage.setItem('pl_points',JSON.stringify(o));}catch(e){}};
+window.plAward=function(n,why){var o=plPts();o.pts=(o.pts||0)+n;plPtsSave(o);plTrack('points_earned',{points:n,why:why,total:o.pts});return o;};
+window.plCheckin=function(){var o=plPts(),t=plDay();if(o.lastCheck===t)return o;
+ var y=new Date(Date.now()-864e5),ys=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();
+ o.streak=(o.lastCheck===ys)?(o.streak||0)+1:1;o.lastCheck=t;o.pts=(o.pts||0)+5;plPtsSave(o);
+ plTrack('daily_checkin',{streak:o.streak});plTrack('points_earned',{points:5,why:'checkin',total:o.pts});return o;};
+window.plGameStart=function(slug){var o=plPts(),t=plDay();o.seen=o.seen||{};
+ if(!o.seen[slug]){o.seen[slug]=1;o.pts=(o.pts||0)+10;plTrack('points_earned',{points:10,why:'new_game',game:slug,total:o.pts});}
+ if(!o.today||o.today.day!==t)o.today={day:t,slugs:[],quest:0};
+ if(o.today.slugs.indexOf(slug)<0)o.today.slugs.push(slug);
+ if(o.today.slugs.length>=3&&!o.today.quest){o.today.quest=1;o.pts=(o.pts||0)+15;
+  plTrack('daily_quest_complete',{quest:'play_3_games'});plTrack('points_earned',{points:15,why:'daily_quest',total:o.pts});}
+ plPtsSave(o);return o;};
+window.plBadge=function(pts){return pts>=300?['Loop Legend','循环传奇']:pts>=150?['Daily Regular','每日常客']:pts>=50?['Getting Warm','渐入佳境']:['New Player','新玩家'];};
+
+function plLang(){try{var q=new URLSearchParams(location.search).get('lang');if(q==='zh'||q==='en')return q;}catch(e){}
+ try{var s=localStorage.getItem('playloop_lang');if(s==='zh'||s==='en')return s;}catch(e){}
+ return (navigator.language||'').toLowerCase().indexOf('zh')===0?'zh':'en';}
+function plRenderPoints(){var o=plPts(),l=plLang(),pts=o.pts||0,b=plBadge(pts);
+ var el=document.getElementById('plPointsTxt');if(!el)return;
+ el.textContent=(l==='zh'?('⭐ '+pts+' 分 · 🔥 连胜 '+(o.streak||0)+' 天 · '+b[1]):('⭐ '+pts+' pts · 🔥 '+(o.streak||0)+'-day streak · '+b[0]));
+ var btn=document.getElementById('plCheckin');
+ if(btn){var done=o.lastCheck===plDay();btn.disabled=done;
+  btn.textContent=done?(l==='zh'?'今日已打卡 ✓':'Checked in today ✓'):(l==='zh'?'每日打卡 +5':'Daily check-in +5');}}
+var _cb=document.getElementById('plCheckin');
+if(_cb)_cb.addEventListener('click',function(){plCheckin();plRenderPoints();});
+plRenderPoints();
+
+var NAMES={"neon-leap": ["Neon Leap", "霓虹跃迁"], "kitty-trail": ["Kitty Trail", "猫咪小径"], "memory-pairs": ["Memory Pairs", "记忆配对"], "star-breaker": ["Star Breaker", "星星打砖块"], "rocket-yard": ["Rocket Yard", "火箭工坊"], "pocket-terra": ["Pocket Terra", "口袋大地"], "cat-market": ["Cat Market", "猫咪市场"], "marginalia": ["Marginalia", "页边小记"], "wobble-wheels": ["Wobble Wheels", "摇摇车"]};
+try{var rec=JSON.parse(localStorage.getItem('pl_recent'))||[];
+ if(rec.length){var row=document.getElementById('plContRow'),l=plLang(),any=false;
+  rec.forEach(function(r){if(!NAMES[r.slug])return;any=true;
+   var a=document.createElement('a');a.href='games/'+r.slug+'.html';a.setAttribute('data-cont',r.slug);
+   var img=document.createElement('img');img.src='games/'+r.slug+'-square.png';img.alt='';img.width=44;img.height=44;img.loading='lazy';
+   var nm=document.createElement('span');nm.textContent=NAMES[r.slug][l==='zh'?1:0];
+   a.appendChild(img);a.appendChild(nm);row.appendChild(a);});
+  if(any)document.getElementById('plCont').hidden=false;}}catch(e){}
+document.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;
+ var cont=t.closest('[data-cont]');if(cont)plTrack('continue_click',{game:cont.getAttribute('data-cont'),from:'home'});
+ var play=t.closest('.card .play');
+ if(play){var m=(play.getAttribute('href')||'').match(/games\/([a-z-]+)\.html/);
+  plTrack('card_click',{game:m?m[1]:'',from:'home'});}});
+document.querySelectorAll('.lang button').forEach(function(b){
+ b.addEventListener('click',function(){setTimeout(plRenderPoints,0);});});
+})();</script>
 </body>
 </html>
