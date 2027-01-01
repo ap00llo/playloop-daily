@@ -13,8 +13,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <title>Rocket Yard</title>
 <style>@media(pointer:coarse){button,[role=button]{position:relative}button::after,[role=button]::after{content:'';position:absolute;inset:-8px;min-height:44px}}
-#p0rotate{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:9999;background:rgba(10,16,28,.92);color:#fff;border:1px solid #7ee0c0;border-radius:999px;padding:12px 18px;font-size:15px;display:none}
-@media(orientation:portrait) and (max-width:600px){#p0rotate{display:block}}</style><script id="pl-p1">
+#p0rotate{position:fixed;left:50%;transform:translateX(-50%);top:52px;bottom:auto;padding:7px 13px;font-size:13px;opacity:.92;z-index:9999;background:rgba(10,16,28,.92);color:#fff;border:1px solid #7ee0c0;border-radius:999px;display:none}
+@media(orientation:portrait) and (max-width:600px){#p0rotate{display:block}html,body{height:100dvh;overflow:hidden}.pl-about-game{display:none!important}}</style><script id="pl-p1">
 /* P1 shared: language follow + analytics + share + hit areas */
 (function(){
 try{
@@ -816,6 +816,13 @@ function bumpStreak(){
 const today = utcKey(), st = S.streak;
 let froze = false;
 if(st.last === today){   }
+if(F&&h.altKm>3){const bands=[[3,"rgba(30,70,160,"],[20,"rgba(40,30,110,"],[45,"rgba(5,5,25,"]];
+   let tint=null;for(const b of bands)if(h.altKm>=b[0])tint=b[1];
+   if(tint){c.fillStyle=tint+Math.min(.34,(h.altKm-3)/160)+")";c.fillRect(0,0,W,H);}}
+  if(this.sweep>0){const sy=H*(1-this.sweep);c.globalCompositeOperation="lighter";
+   const sg=c.createLinearGradient(0,sy-26,0,sy+26);
+   sg.addColorStop(0,"rgba(255,220,120,0)");sg.addColorStop(.5,"rgba(255,220,120,"+(.5*this.sweep)+")");sg.addColorStop(1,"rgba(255,220,120,0)");
+   c.fillStyle=sg;c.fillRect(0,sy-26,W,52);c.globalCompositeOperation="source-over";}
 else if(st.last === utcKeyOffset(-1)) st.count++;
 else if(st.last === utcKeyOffset(-2) && st.freezeWeek !== weekKey(today)){
 st.count++; st.freezeWeek = weekKey(today); froze = true;
@@ -2830,7 +2837,7 @@ function RY_HOST(){const T=(F&&F.parts&&F.parts.length)?rocketTransform():null;r
  rocketX:T?T.baseX:W/2,rocketY:T?T.baseY:H*0.74,groundY:T?T.groundY:H*0.6,
  lang:LANG,muted:!!S.muted};}
 window.RY_HOST=RY_HOST;
-const RYC={t:0,shake:0,ac:null,noiseGain:null,oscGain:null,voice:{},said:{},prevBest:0,musicGain:null,musicTimer:null,step:0,
+const RYC={t:0,shake:0,prevAltKm:0,sweep:0,ac:null,noiseGain:null,oscGain:null,voice:{},said:{},prevBest:0,musicGain:null,musicTimer:null,step:0,
  grain:(()=>{const g=document.createElement("canvas");g.width=g.height=64;const x=g.getContext("2d"),d=x.createImageData(64,64);
   for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255|0;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255;}
   x.putImageData(d,0,0);return g;})(),
@@ -2879,7 +2886,7 @@ const RYC={t:0,shake:0,ac:null,noiseGain:null,oscGain:null,voice:{},said:{},prev
     d.connect(dg);dg.connect(this.musicGain);d.start(t0);d.stop(t0+.25);}
    this.step++;};
   tick();this.musicTimer=setInterval(tick,469);}catch(e){}},
- onLaunch(){if(!RYC_ON)return;this.shake=REDUCED?0:5;this.said={};this.prevBest=S.bestAlt;this.audio();this.music();this.say("liftoff");},
+ onLaunch(){if(!RYC_ON)return;this.shake=REDUCED?0:5;this.said={};this.prevAltKm=0;this.prevBest=S.bestAlt;this.audio();this.music();this.say("liftoff");},
  onEnd(){this.shake=0;this.audioTick(RY_HOST());this.settlement();
   if(F&&F.maxAlt>this.prevBest&&this.prevBest>0)setTimeout(()=>this.say("record"),600);
   else if(F&&(F.status==="landed"||F.status==="orbit"))setTimeout(()=>this.say("landing"),600);},
@@ -2892,8 +2899,10 @@ const RYC={t:0,shake:0,ac:null,noiseGain:null,oscGain:null,voice:{},said:{},prev
     setTimeout(()=>{const l=$("launchBtn");if(l&&state==="build")l.focus();},600);};
    const row=ov.querySelector(".rowBtns");(row||ov).appendChild(b);}
   b.textContent=LANG==="zh"?"升级再发射 ↑":"UPGRADE & RELAUNCH ↑";},
- overlay(){ /* S2 core: dawn glow, god rays, cloud punch, plume glow, speed lines, vignette, grain */
+ overlay(){ /* S2 core + tier-sweep/sky-tint/build-alive */
   if(!RYC_ON)return;const h=RY_HOST();this.t+=1/60;this.audioTick(h);
+   if(h.phase==="flying"){for(const tk of[.3,3,8,20,45,100])if(this.prevAltKm<tk&&h.altKm>=tk)this.sweep=1;this.prevAltKm=h.altKm;}
+   if(this.sweep>0)this.sweep=Math.max(0,this.sweep-.02);
   if(h.phase==="flying"){[["cloud",3.6],["stratosphere",12],["karman",100]].forEach(m=>{
    if(h.altKm>=m[1]&&!this.said[m[0]]){this.said[m[0]]=1;this.say(m[0]);}});}
   c.save();
@@ -2901,6 +2910,14 @@ const RYC={t:0,shake:0,ac:null,noiseGain:null,oscGain:null,voice:{},said:{},prev
    const g=c.createRadialGradient(W*0.82,H*0.16,10,W*0.82,H*0.16,W*0.75);
    g.addColorStop(0,"rgba(255,190,90,.34)");g.addColorStop(0.35,"rgba(255,140,60,.12)");g.addColorStop(1,"rgba(255,140,60,0)");
    c.fillStyle=g;c.fillRect(0,0,W,H);
+const bl=.5+.5*Math.sin(this.t*5.2);c.globalCompositeOperation="lighter";
+   const bg=c.createRadialGradient(W*.5,H*.30,1,W*.5,H*.30,26+18*bl);
+   bg.addColorStop(0,"rgba(255,70,60,"+(.55*bl)+")");bg.addColorStop(1,"rgba(255,70,60,0)");
+   c.fillStyle=bg;c.beginPath();c.arc(W*.5,H*.30,26+18*bl,0,6.283);c.fill();
+   c.fillStyle="rgba(230,242,255,.16)";
+   for(let i=0;i<12;i++){const ph=(this.t*.14+i/12)%1,vx=W*.5+Math.sin(i*7+this.t)*14+ph*36,vy=H*.78-ph*H*.34;
+    c.beginPath();c.ellipse(vx,vy,7+ph*20,4+ph*9,0,0,6.283);c.fill();}
+   c.globalCompositeOperation="source-over";
   }else if(F){
    const dawn=Math.max(0,1-h.altKm/18);
    if(dawn>0.02){const g=c.createRadialGradient(W*0.82,H*0.14,8,W*0.82,H*0.14,W*0.85);
@@ -2945,6 +2962,7 @@ window.RYC=RYC;
 
 function draw(){
 c.setTransform(dprScale, 0, 0, dprScale, 0, 0);
+if(RYC.shake>0&&!REDUCED)c.translate((Math.random()-.5)*RYC.shake,(Math.random()-.5)*RYC.shake);
 if(F && (state === "flying" || state === "paused" || state === "ended")) drawFlight();
 else drawBuild();
 RYC.overlay();
@@ -3498,15 +3516,15 @@ boot();
 </script>
 <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7c1e13e37eed43c490fbc33dcd19b76c"}'></script>
 <button id="p0rotate" type="button">⟳ 横屏玩 / Play landscape</button>
-<script>document.getElementById('p0rotate').addEventListener('click',function(){try{var p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();var go=function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){});}catch(e){}};if(p&&p.then)p.then(go).catch(go);else go();}catch(e){}});</script>
+<script>(function(){var r=document.getElementById('p0rotate');try{if(sessionStorage.getItem('ryRot'))r.style.display='none';}catch(e){}setTimeout(function(){r.style.display='none';try{sessionStorage.setItem('ryRot','1')}catch(e){}},6000);})();document.getElementById('p0rotate').addEventListener('click',function(){try{var p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();var go=function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){});}catch(e){}};if(p&&p.then)p.then(go).catch(go);else go();}catch(e){}});</script>
 <script id="pl-feedback">
 /* PlayLoop one-tap feedback: button + panel, sends via the player's mail app. */
 (function(){
   var zh=false; try{ var s=localStorage.getItem('playloop_lang'); zh = s? s==='zh' : /^zh/i.test(navigator.language||''); }catch(e){ zh=/^zh/i.test(navigator.language||''); }
   var T = zh? {btn:'反馈',title:'反馈问题',ph:'哪里不好玩？哪个按钮点不开？写在这里…',bug:'有问题',idea:'建议',other:'其他',send:'用邮件发送',copy:'复制反馈',copied:'已复制，粘贴到任意地方发给我们',close:'关闭',hint:'发送会打开你的邮件应用，收件人已填好。文本反馈即可，也可在邮件里附截图（本站不设上传口）。'}
             : {btn:'Feedback',title:'Send feedback',ph:'What broke? Which button did nothing? Tell us…',bug:'Bug',idea:'Idea',other:'Other',send:'Send by email',copy:'Copy feedback',copied:'Copied — paste it anywhere to reach us',close:'Close',hint:'Sending opens your mail app with the address filled in. Text is fine — you can attach a screenshot in your mail app (no uploads here).'};
-  var css='#plFbBtn{position:fixed;left:6px;top:50%;transform:translateY(-50%);z-index:99990;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:rgba(20,16,34,.82);color:#fff;font:700 14px system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.35)}'
-    +'#plFbBtn:active{transform:translateY(-50%) scale(.96)}'
+  var css='#plFbBtn{position:fixed;left:6px;top:auto;bottom:118px;transform:none;padding:6px 10px;font-size:12px;opacity:.88;z-index:99990;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:rgba(20,16,34,.82);color:#fff;font:700 14px system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.35)}'
+    +'#plFbBtn:active{transform:scale(.96)}'
     +'#plFbPanel{position:fixed;inset:0;z-index:99991;display:none;align-items:center;justify-content:center;background:rgba(10,8,20,.62)}'
     +'#plFbCard{width:min(92vw,420px);background:#221a38;color:#fff7ea;border:1px solid #6d4c9e;border-radius:16px;padding:16px;font:14px system-ui,sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.5)}'
     +'#plFbCard h3{margin:0 0 10px;font-size:17px;color:#ffd23f}'
@@ -3551,7 +3569,7 @@ boot();
 </script>
 <section class="pl-about-game"><h2>Rocket Yard · 火箭工坊</h2><p>Build a rocket from parts, launch, stage, open the chute and land softly — six altitude tiers, daily missions and streaks.</p><p>用零件拼火箭：发射、分离、开伞、软着陆。六档高度目标、每日任务与连签。</p><p>Snap parts together in the yard, light the engine and chase the sky. Stage at the right moment, open the parachute and land softly to earn medals and unlock tech.</p><p>在工坊把零件拼成火箭，点火冲天。适时分离、开伞软着陆，赢勋章、解锁科技。</p>
 <p>Free browser game, no download, no sign-up. 免费网页游戏，免下载、免注册。Feedback / 商务合作: <a href="#" class="pl-mail">muse0n#outlook.com</a>（#改@ / replace # with @）</p></section>
-<style>#plNextBtn{position:fixed;left:6px;top:calc(50% + 56px);z-index:99990;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:rgba(20,16,34,.82);color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer}
+<style>#plNextBtn{position:fixed;left:6px;top:auto;bottom:70px;padding:6px 10px;font-size:12px;opacity:.88;z-index:99990;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:rgba(20,16,34,.82);color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer}
 #plNextPanel{position:fixed;left:6px;top:calc(50% + 108px);z-index:99991;display:none;gap:8px;background:rgba(16,13,30,.94);border:1px solid rgba(255,255,255,.3);border-radius:14px;padding:10px;max-width:min(92vw,340px)}
 #plNextPanel.open{display:flex;flex-direction:column}
 #plNextPanel .plNextH{color:#fff;font:700 13px system-ui,sans-serif}
