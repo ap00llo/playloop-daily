@@ -64,7 +64,7 @@ localStorage.setItem('pl_last_visit',today);
 })();
 </script>
 <style id="pl-p1-css">#pauseBtn,#btnPause,#pause,#muteBtn,#mute{position:relative;min-width:44px;min-height:44px}#pauseBtn::after,#btnPause::after,#pause::after,#muteBtn::after,#mute::after{content:"";position:absolute;left:50%;top:50%;width:100%;height:100%;min-width:48px;min-height:48px;transform:translate(-50%,-50%);background:transparent;pointer-events:auto}.pl-share{display:inline-flex;align-items:center;gap:6px;min-height:44px}</style>
-<style id="pl-p1-framing">@media(min-width:900px){.stageWrap{flex-direction:row!important;align-items:stretch!important;gap:14px!important}#stage{flex:1 1 auto!important;min-width:0}.stageWrap>#buildBar{flex:0 0 300px!important;width:300px!important;max-width:300px!important;margin:0!important;align-self:stretch}}</style><style id="pl-p1-fixes">#fsBtn,#startBtn,#rotBtn,#delBtn,#exampleBtn,#clearBtn,#zoomOutBtn,#zoomInBtn,.slotBtn,#saveBtn,#copyCodeBtn,#importCodeBtn{min-width:44px!important;min-height:44px!important}#pauseBtn{min-width:48px!important;min-height:48px!important;z-index:40!important;display:inline-flex;align-items:center;justify-content:center}#tutBar{left:8px!important;right:8px!important;top:60px!important;z-index:22!important}</style><link rel="canonical" href="https://game.218060.xyz/games/rocket-yard.html"><meta property="og:site_name" content="PlayLoop Daily"><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "VideoGame", "name": "Rocket Yard", "alternateName": "火箭工坊", "description": "Build a rocket from parts, launch, stage, open the chute and land softly — six altitude tiers, daily missions and streaks.", "url": "https://game.218060.xyz/games/rocket-yard.html", "genre": "builder simulation", "gamePlatform": "Web browser", "inLanguage": ["en", "zh-CN"], "image": "https://game.218060.xyz/games/rocket-yard-square.png", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "PlayLoop Daily", "url": "https://game.218060.xyz/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is Rocket Yard free to play?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Rocket Yard is completely free in your browser — no download, no sign-up, no account wall."}}, {"@type": "Question", "name": "How do I play Rocket Yard?", "acceptedAnswer": {"@type": "Answer", "text": "Snap parts together in the yard, light the engine and chase the sky. Stage at the right moment, open the parachute and land softly to earn medals and unlock tech."}}, {"@type": "Question", "name": "Does Rocket Yard work on phones?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Rocket Yard works with touch, mouse and keyboard on phone and desktop, in English and Chinese."}}]}]}</script></head>
+<style id="pl-p1-framing">@media(min-width:900px){.stageWrap{flex-direction:row!important;align-items:stretch!important;gap:14px!important}#stage{flex:1 1 auto!important;min-width:0}.stageWrap>#buildBar{flex:0 0 300px!important;width:300px!important;max-width:300px!important;margin:0!important;align-self:stretch}}</style><style id="pl-p1-fixes">#fsBtn,#startBtn,#rotBtn,#delBtn,#exampleBtn,#clearBtn,#zoomOutBtn,#zoomInBtn,.slotBtn,#saveBtn,#copyCodeBtn,#importCodeBtn{min-width:44px!important;min-height:44px!important}#pauseBtn{min-width:48px!important;min-height:48px!important;z-index:40!important;display:inline-flex;align-items:center;justify-content:center}#tutBar{left:8px!important;right:8px!important;top:60px!important;z-index:22!important}</style><link rel="canonical" href="https://game.218060.xyz/games/rocket-yard.html"><meta property="og:site_name" content="PlayLoop Daily"><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "VideoGame", "name": "Rocket Yard", "alternateName": "火箭工坊", "description": "Build a rocket from parts, launch, stage, open the chute and land softly — six altitude tiers, daily missions and streaks.", "url": "https://game.218060.xyz/games/rocket-yard.html", "genre": "builder simulation", "gamePlatform": "Web browser", "inLanguage": ["en", "zh-CN"], "image": "https://game.218060.xyz/games/rocket-yard-square.png", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "PlayLoop Daily", "url": "https://game.218060.xyz/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is Rocket Yard free to play?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Rocket Yard is completely free in your browser — no download, no sign-up, no account wall."}}, {"@type": "Question", "name": "How do I play Rocket Yard?", "acceptedAnswer": {"@type": "Answer", "text": "Snap parts together in the yard, light the engine and chase the sky. Stage at the right moment, open the parachute and land softly to earn medals and unlock tech."}}, {"@type": "Question", "name": "Does Rocket Yard work on phones?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Rocket Yard works with touch, mouse and keyboard on phone and desktop, in English and Chinese."}}]}]}</script><style id="ryc-css">/*RYC S1*/#cv{filter:saturate(1.12) contrast(1.05)}#launchBtn{box-shadow:0 0 18px rgba(255,138,61,.55),0 6px 18px rgba(0,0,0,.35)}.rycBtn{background:linear-gradient(180deg,#ffb347,#ff8a3d);color:#1a0d05;border-color:#ffd23f;font-weight:800}</style></head>
 <body>
 <script src="../shared/rocket-i18n.js"></script>
 <script>
@@ -1874,6 +1874,7 @@ if(adapter) adapter.banner(false);
 sfx("sfx_launch", 0.8);
 soundRefresh(); updateHud(); fitLayout();
 toast(t("toastLiftoff"));
+RYC.onLaunch();
 if(tut === 1) tutShow(2);
 else if(tut === 4) tutFinish();
 else if(tut === 3) tutFinish();
@@ -2071,6 +2072,7 @@ state = "ended";
 F.rcs = 0;
 $("pauseBtn").classList.add("hidden");
 if(newly.length) showDone(); else showEnd(status);
+RYC.onEnd();
 updateHud(); fitLayout();
 }
 function doneTitleText(){
@@ -2819,10 +2821,133 @@ let k = state + "|" + LANG + "|" + sel + "|" + held + "|" + S_eco.tech + "|" + b
 for(const p of parts) k += "|" + p.id + p.x + "," + p.y + "," + p.rot + (p.li ? "L" : "");
 return k;
 }
+
+/* ===== RYC cinematic patch S2-S6 (candidate; ?ryc=0 disables) ===== */
+const RYC_ON=!/([?&])ryc=0(&|$)/.test(location.search);
+function RY_HOST(){const T=(F&&F.parts&&F.parts.length)?rocketTransform():null;return{
+ altKm:F?Math.max(0,F.alt)/1000:0,alt:F?F.alt:0,vel:F?F.v:0,
+ phase:state,throttle:F?F.throttle:0,status:F?F.status:"",
+ rocketX:T?T.baseX:W/2,rocketY:T?T.baseY:H*0.74,groundY:T?T.groundY:H*0.6,
+ lang:LANG,muted:!!S.muted};}
+window.RY_HOST=RY_HOST;
+const RYC={t:0,shake:0,ac:null,noiseGain:null,oscGain:null,voice:{},said:{},prevBest:0,musicGain:null,musicTimer:null,step:0,
+ grain:(()=>{const g=document.createElement("canvas");g.width=g.height=64;const x=g.getContext("2d"),d=x.createImageData(64,64);
+  for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255|0;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255;}
+  x.putImageData(d,0,0);return g;})(),
+ audio(){ /* S3 synthesized rumble, follows throttle, respects mute */
+  if(!RYC_ON||S.muted)return;
+  try{
+   if(!this.ac){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    this.ac=new AC();const len=this.ac.sampleRate*1.5,buf=this.ac.createBuffer(1,len,this.ac.sampleRate),ch=buf.getChannelData(0);
+    let last=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;last=(last+0.02*w)/1.02;ch[i]=last*3.2;}
+    const src=this.ac.createBufferSource();src.buffer=buf;src.loop=true;
+    const lp=this.ac.createBiquadFilter();lp.type="lowpass";lp.frequency.value=220;
+    this.noiseGain=this.ac.createGain();this.noiseGain.gain.value=0;
+    src.connect(lp);lp.connect(this.noiseGain);this.noiseGain.connect(this.ac.destination);src.start();
+    const osc=this.ac.createOscillator();osc.type="sawtooth";osc.frequency.value=42;
+    const lp2=this.ac.createBiquadFilter();lp2.type="lowpass";lp2.frequency.value=140;
+    this.oscGain=this.ac.createGain();this.oscGain.gain.value=0;
+    osc.connect(lp2);lp2.connect(this.oscGain);this.oscGain.connect(this.ac.destination);osc.start();}
+   if(this.ac.state==="suspended")this.ac.resume();
+  }catch(e){}},
+ audioTick(h){if(!this.ac)return;const on=RYC_ON&&!S.muted&&h.phase==="flying"&&h.status==="flying";
+  const g=on?0.05+0.16*h.throttle:0,t=this.ac.currentTime;
+  try{this.noiseGain.gain.setTargetAtTime(g,t,0.12);this.oscGain.gain.setTargetAtTime(g*0.35,t,0.12);}catch(e){}},
+ say(k){if(!RYC_ON||S.muted)return;try{const f=(LANG==="zh"?"zh-":"")+k+".mp3";
+  if(!this.voice[f]){this.voice[f]=new Audio("audio/"+f);this.voice[f].preload="auto";}
+  const a=this.voice[f];a.currentTime=0;a.volume=.9;a.play().catch(()=>{});}catch(e){}},
+ music(){ /* procedural score: string pad + arp + drums, intensity by altitude */
+  if(!RYC_ON||S.muted||!this.ac||this.musicGain)return;
+  try{const ac=this.ac;this.musicGain=ac.createGain();this.musicGain.gain.value=0;
+  const lp=ac.createBiquadFilter();lp.type="lowpass";lp.frequency.value=2400;
+  this.musicGain.connect(lp);lp.connect(ac.destination);
+  const chords=[[130.81,164.81,196],[110,130.81,164.81],[87.31,110,130.81],[98,123.47,146.83]];
+  const tick=()=>{if(!this.musicGain)return;const h=RY_HOST(),fly=h.phase==="flying";
+   const inten=fly?Math.min(1,.35+h.altKm/60):.12;
+   this.musicGain.gain.setTargetAtTime(S.muted?0:(fly?.16:.05),ac.currentTime,1.2);
+   const ch=chords[(this.step>>3)%4],t0=ac.currentTime+.05;
+   if(this.step%8===0)ch.forEach(f=>{[1,2].forEach(hm=>{const o=ac.createOscillator(),g=ac.createGain();
+    o.type="triangle";o.frequency.value=f*hm;o.detune.value=(Math.random()*8-4);
+    g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.05/hm,t0+1.4);
+    g.gain.linearRampToValueAtTime(0,t0+3.9);o.connect(g);g.connect(this.musicGain);o.start(t0);o.stop(t0+4);});});
+   const af=ch[this.step%3]*4,o=ac.createOscillator(),g=ac.createGain();
+   o.type="sine";o.frequency.value=af;g.gain.setValueAtTime(.05*inten,t0);
+   g.gain.exponentialRampToValueAtTime(.001,t0+.45);o.connect(g);g.connect(this.musicGain);o.start(t0);o.stop(t0+.5);
+   if(this.step%2===0){const d=ac.createOscillator(),dg=ac.createGain();d.type="sine";
+    d.frequency.setValueAtTime(95,t0);d.frequency.exponentialRampToValueAtTime(45,t0+.18);
+    dg.gain.setValueAtTime(.22*inten,t0);dg.gain.exponentialRampToValueAtTime(.001,t0+.22);
+    d.connect(dg);dg.connect(this.musicGain);d.start(t0);d.stop(t0+.25);}
+   this.step++;};
+  tick();this.musicTimer=setInterval(tick,469);}catch(e){}},
+ onLaunch(){if(!RYC_ON)return;this.shake=REDUCED?0:5;this.said={};this.prevBest=S.bestAlt;this.audio();this.music();this.say("liftoff");},
+ onEnd(){this.shake=0;this.audioTick(RY_HOST());this.settlement();
+  if(F&&F.maxAlt>this.prevBest&&this.prevBest>0)setTimeout(()=>this.say("record"),600);
+  else if(F&&(F.status==="landed"||F.status==="orbit"))setTimeout(()=>this.say("landing"),600);},
+ settlement(){ /* S4: UPGRADE & RELAUNCH, reuses existing continue/back flow (ads/save untouched) */
+  if(!RYC_ON)return;
+  const ov=!$("ovDone").classList.contains("hidden")?$("ovDone"):(!$("ovEnd").classList.contains("hidden")?$("ovEnd"):null);
+  if(!ov)return;let b=ov.querySelector(".rycBtn");
+  if(!b){b=document.createElement("button");b.className="rycBtn";
+   b.onclick=()=>{const go=ov.id==="ovDone"?$("nextBtn"):$("backBayBtn");if(go)go.click();
+    setTimeout(()=>{const l=$("launchBtn");if(l&&state==="build")l.focus();},600);};
+   const row=ov.querySelector(".rowBtns");(row||ov).appendChild(b);}
+  b.textContent=LANG==="zh"?"升级再发射 ↑":"UPGRADE & RELAUNCH ↑";},
+ overlay(){ /* S2 core: dawn glow, god rays, cloud punch, plume glow, speed lines, vignette, grain */
+  if(!RYC_ON)return;const h=RY_HOST();this.t+=1/60;this.audioTick(h);
+  if(h.phase==="flying"){[["cloud",3.6],["stratosphere",12],["karman",100]].forEach(m=>{
+   if(h.altKm>=m[1]&&!this.said[m[0]]){this.said[m[0]]=1;this.say(m[0]);}});}
+  c.save();
+  if(h.phase==="build"||h.phase==="title"){
+   const g=c.createRadialGradient(W*0.82,H*0.16,10,W*0.82,H*0.16,W*0.75);
+   g.addColorStop(0,"rgba(255,190,90,.34)");g.addColorStop(0.35,"rgba(255,140,60,.12)");g.addColorStop(1,"rgba(255,140,60,0)");
+   c.fillStyle=g;c.fillRect(0,0,W,H);
+  }else if(F){
+   const dawn=Math.max(0,1-h.altKm/18);
+   if(dawn>0.02){const g=c.createRadialGradient(W*0.82,H*0.14,8,W*0.82,H*0.14,W*0.85);
+    g.addColorStop(0,"rgba(255,205,110,"+(0.42*dawn)+")");g.addColorStop(1,"rgba(255,140,60,0)");
+    c.fillStyle=g;c.fillRect(0,0,W,H);
+    c.globalCompositeOperation="lighter";c.fillStyle="rgba(255,220,150,"+(0.05*dawn)+")";
+    for(let i=0;i<3;i++){const a=0.55+i*0.22+Math.sin(this.t*0.3+i)*0.02;
+     c.beginPath();c.moveTo(W*0.82,H*0.14);
+     c.lineTo(W*0.82-Math.cos(a)*W*1.1,H*0.14+Math.sin(a)*W*1.1);
+     c.lineTo(W*0.82-Math.cos(a+0.07)*W*1.1,H*0.14+Math.sin(a+0.07)*W*1.1);c.closePath();c.fill();}
+    c.globalCompositeOperation="source-over";}
+   /* cloud layer punch-through band ~2-6 km */
+   const cloud=Math.exp(-Math.pow((h.altKm-3.6)/2.2,2));
+   if(cloud>0.04&&h.phase==="flying"){c.fillStyle="rgba(245,248,255,"+(0.20*cloud)+")";
+    for(let i=0;i<7;i++){const cx=(i*83+((this.t*14*(i%2?1:-1))%(W+160))+W+160)%(W+160)-80;
+     const cy=H*0.30+((i*47)%90)-cloud*30;
+     c.beginPath();c.ellipse(cx,cy,64,17,0,0,6.283);c.ellipse(cx+34,cy-9,42,14,0,0,6.283);c.fill();}}
+   /* plume glow + camera-shake illusion via glow pulse (no transform of host draw) */
+   if(h.phase==="flying"&&h.status==="flying"&&h.throttle>0.05){
+    const fl=0.75+0.25*Math.sin(this.t*31),r=(46+38*h.throttle)*fl;
+    const g=c.createRadialGradient(h.rocketX,h.rocketY+16,2,h.rocketX,h.rocketY+16,r);
+    g.addColorStop(0,"rgba(255,225,160,.50)");g.addColorStop(0.45,"rgba(255,138,61,.22)");g.addColorStop(1,"rgba(255,90,30,0)");
+    c.globalCompositeOperation="lighter";c.fillStyle=g;
+    c.beginPath();c.arc(h.rocketX,h.rocketY+16,r,0,6.283);c.fill();c.globalCompositeOperation="source-over";
+    if(this.shake>0)this.shake=Math.max(0,this.shake-0.14);}
+   /* speed lines */
+   const sp=Math.abs(h.vel);
+   if(h.phase==="flying"&&sp>260){c.strokeStyle="rgba(255,255,255,"+Math.min(0.35,(sp-260)/1400)+")";c.lineWidth=1.4;
+    const dir=h.vel>0?1:-1;
+    for(let i=0;i<12;i++){const x=(i*67+((this.t*620)%97))%W,y=(i*89+((this.t*900*dir)%H)+H)%H;
+     c.beginPath();c.moveTo(x,y);c.lineTo(x,y+dir*(16+sp*0.03));c.stroke();}}
+  }
+  /* vignette + grain */
+  const v=c.createRadialGradient(W/2,H/2,H*0.34,W/2,H/2,H*0.78);
+  v.addColorStop(0,"rgba(0,0,0,0)");v.addColorStop(1,"rgba(2,6,14,.42)");
+  c.fillStyle=v;c.fillRect(0,0,W,H);
+  if(!REDUCED){c.globalAlpha=0.05;const ox=(Math.random()*64)|0,oy=(Math.random()*64)|0;
+   for(let x=-ox;x<W;x+=64)for(let y=-oy;y<H;y+=64)c.drawImage(this.grain,x,y);c.globalAlpha=1;}
+  c.restore();}
+};
+window.RYC=RYC;
+
 function draw(){
 c.setTransform(dprScale, 0, 0, dprScale, 0, 0);
 if(F && (state === "flying" || state === "paused" || state === "ended")) drawFlight();
 else drawBuild();
+RYC.overlay();
 drawCount++;
 }
 let lastTs = 0;
