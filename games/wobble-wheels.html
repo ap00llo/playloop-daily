@@ -4,12 +4,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Wobble Wheels — physics balance driving | PlayLoop</title>
-<meta property="og:title" content="Wobble Wheels — physics balance driving | PlayLoop">
+<title>Wobble Wheels — physics balance driving | PlayLoop Daily</title>
+<meta property="og:title" content="Wobble Wheels — physics balance driving | PlayLoop Daily">
 <meta name="description" content="Physics balance driving over hills, bridges, snow and volcanoes: 24 levels, 72 stars and daily challenges.">
-<meta property="og:site_name" content="PlayLoop">
 <meta property="og:image:alt" content="Wobble Wheels gameplay: a small truck balancing on a hill">
-<meta property="og:description" content="Physics balance driving over hills, bridges, snow and volcanoes: 24 levels, 72 stars and daily challenges.">
+<meta property="og:description" content="Physics balance driving over hills, bridges, snow and volcanoes: 24 levels, 72 stars and daily challenges. 按住油门、点刹车，双轮落地。24 关加每日挑战。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://game.218060.xyz/games/wobble-wheels.html">
 <meta property="og:image" content="https://game.218060.xyz/games/wobble-wheels-square.png">
@@ -237,9 +236,9 @@ var I18N = {
     "crashInfo.impact.cause": "落地/撞击太重，冲过头了",
     "crashInfo.impact.tip": "坡顶提前松油门，落点选下坡面",
     "crashInfo.beached.cause": "底盘搁浅，卡在坡顶",
-    "crashInfo.beached.tip": "带点速度过坡顶，或倒车蓄力再冲",
+    "crashInfo.beached.tip": "带点速度过坡顶，或重开蓄力再冲",
     "crashInfo.stuck.cause": "卡住了，轮子打滑爬不出去",
-    "crashInfo.stuck.tip": "先倒车拉开距离，全油门借跳台飞过去",
+    "crashInfo.stuck.tip": "重开拉开距离，全油门借跳台飞过去",
     "crashInfo.fell.cause": "开出赛道边界",
     "crashInfo.fell.tip": "坑前别犹豫，全油门跳过去",
     "crashInfo.default.cause": "翻车了",
@@ -273,7 +272,8 @@ var I18N = {
     "levelsTitle": "选关",
     "levelsStarRules": "星条件：完赛 ★ · 金币全收集 ★ · 零翻车或跑进时限 ★",
     "chapterStars": "{chapter}  星 {stars}/18",
-    "recTag": "荐·{vehicle} · {kind}{time}",
+    "recTag": "荐·{vehicle}",
+    "recTime": "{kind}{time}",
     "bestShort": "最佳",
     "parShort": "时限",
     "garageTitle": "车库（总星 {stars}/{total}）",
@@ -484,12 +484,12 @@ var I18N = {
     "crashInfo.impact.cause": "Landing too hard, too much speed",
     "crashInfo.impact.tip": "Ease off at the crest; land on the downslope",
     "crashInfo.beached.cause": "Chassis beached on the crest",
-    "crashInfo.beached.tip": "Carry speed over crests, or back up and charge",
+    "crashInfo.beached.tip": "Carry speed over crests, or restart and charge",
     "crashInfo.stuck.cause": "Stuck — wheels spinning, no grip",
-    "crashInfo.stuck.tip": "Back up for room, then full gas off the ramp",
+    "crashInfo.stuck.tip": "Restart for a run-up, then full gas off the ramp",
     "crashInfo.fell.cause": "Off the edge of the track",
     "crashInfo.fell.tip": "Don't hesitate at pits — full gas and jump",
-    "crashInfo.default.cause": "You flipped",
+    "crashInfo.default.cause": "You crashed",
     "crashInfo.default.tip": "Ease off, steady the car, charge again",
     "attr.speed": "Speed",
     "attr.stable": "Stable",
@@ -520,7 +520,8 @@ var I18N = {
     "levelsTitle": "Levels",
     "levelsStarRules": "Stars: finish ★ · all coins ★ · no crash or beat the clock ★",
     "chapterStars": "{chapter}  Stars {stars}/18",
-    "recTag": "Pick · {vehicle} · {kind} {time}",
+    "recTag": "★ {vehicle}",
+    "recTime": "{kind} {time}",
     "bestShort": "best",
     "parShort": "par",
     "garageTitle": "Garage (Stars {stars}/{total})",
@@ -587,7 +588,7 @@ var I18N = {
     "shareResultCrash": "Wobble Wheels — Level {level} {name} · Time {time} · Coins {coins}/{total} · crashed",
     "shareResultWin": "Wobble Wheels — Cleared Level {level} {name} · Time {time} · {stars} stars · Coins {coins}/{total}",
     "backToDaily": "Back to daily",
-    "crashedTitle": "You flipped!",
+    "crashedTitle": "Crashed!",
     "soCloseTitle": "So close!",
     "soCloseSub": "{pct}% done — the finish is right there. One more try!",
     "causeLine": "Cause: {cause}",
@@ -1356,7 +1357,7 @@ function normalizeSettings(raw) {
   out.mute = raw.mute === true;
   out.seenGuide = raw.seenGuide === true;
   out.seenAirHint = raw.seenAirHint === true;
-  out.shake = raw.shake !== false; /* 震屏默认开，合并进 ww_settings_v1 */
+  out.shake = raw.shake!==undefined ? raw.shake!==false : !(window.__plP0&&window.__plP0.reduced); /* P0: reduced-motion defaults shake off, explicit setting wins */ /* 震屏默认开，合并进 ww_settings_v1 */
   out.lang = (raw.lang === 'en' || raw.lang === 'zh') ? raw.lang : ''; /* V4 语言白名单，非法兜底 ''（走 pickLang） */
   return out;
 }
@@ -1428,7 +1429,6 @@ if (typeof window !== 'undefined') window.WWCore = WWCore;
     }catch(e){}
     copy();
   };
-  window.plTrack('page_view',{path:location.pathname});
   document.addEventListener('click',function(e){
     var t=e.target, el=t&&t.closest?t.closest('[id]'):null; if(!el) return;
     var id=(el.id||'');
@@ -1443,10 +1443,216 @@ if (typeof window !== 'undefined') window.WWCore = WWCore;
     localStorage.setItem('pl_last_visit',today);
   }catch(e){}
 })();
+</script><script id="pl-p3">
+(function () {
+  "use strict";
+  if (window.__plP3) return;
+  window.PL_UMAMI = window.PL_UMAMI || { src: "", websiteId: "" }; /* TODO 待填 Umami 实例地址+websiteId */
+  var cfg = window.PL_UMAMI, queue = [], lastAt = {}, once = {}, loading = false;
+  var slug = (location.pathname.split("/").pop() || "").replace(/\.html$/, "") || "index";
+  var ring = window.__plEvents = [], dropped = window.__plDropped = [];
+  window.__plP3 = { version: "p3-20270101", game: slug, configured: !!(cfg.src && cfg.websiteId) };
+  function clean(p) {
+    var o = { game: slug }, k, v; p = p || {};
+    for (k in p) { v = p[k];
+      if (typeof v === "string") o[k] = v.slice(0, 80);
+      else if (typeof v === "number" && isFinite(v)) o[k] = Math.round(v * 100) / 100;
+      else if (typeof v === "boolean") o[k] = v; }
+    return o;
+  }
+  function dispatch(name, props) {
+    ring.push({ name: name, props: props, t: Date.now() });
+    if (ring.length > 100) ring.shift();
+    try { if (window.umami && window.umami.track) { window.umami.track(name, props); return; } } catch (e) {}
+    if (window.__plP3.configured && queue.length < 50) queue.push([name, props]);
+  }
+  function flush() { var q = queue; queue = []; q.forEach(function (e) { dispatch(e[0], e[1]); }); }
+  function load() {
+    if (loading || !window.__plP3.configured || document.querySelector("script[data-pl-umami]")) return;
+    if (window.umami && window.umami.track) { flush(); return; }
+    loading = true;
+    try {
+      var s = document.createElement("script");
+      s.defer = true; s.src = cfg.src;
+      s.setAttribute("data-website-id", cfg.websiteId); s.setAttribute("data-pl-umami", "1");
+      s.onload = function () { loading = false; flush(); };
+      s.onerror = function () { loading = false; queue = []; };
+      (document.head || document.documentElement).appendChild(s);
+    } catch (e) { loading = false; }
+  }
+    var WIN = { game_start: 1200, game_complete: 1500, ad_impression: 2500, share_click: 1200, retry: 1200 };
+  window.plTrack = function (name, props) {
+    try {
+      if (!name || typeof name !== "string") return;
+      props = clean(props);
+      if (name === "ad_impression" && /banner|menu/i.test(String(props.slot || props.placement || ""))) {
+        dropped.push({ name: name, props: props, why: "banner-menu" }); return; 
+      }
+      if (name === "page_view" || name === "first_input") {
+        if (once[name]) return; once[name] = 1;
+      }
+      var key = name === "ad_impression" ? name + ":" + (props.slot || props.placement || "")
+        : WIN[name] ? name : name + ":" + JSON.stringify(props);
+      var now = Date.now();
+      if (lastAt[key] && now - lastAt[key] < (WIN[name] || 800)) {
+        dropped.push({ name: name, props: props, why: "dedupe" }); return;
+      }
+      lastAt[key] = now;
+      if (document.hidden && name !== "game_quit") { 
+        if (queue.length < 50) queue.push([name, props]); return;
+      }
+      dispatch(name, props);
+    } catch (e) {}
+  };
+  window.plTrackOnce = function (key, name, props) {
+    if (once["k:" + key]) return; once["k:" + key] = 1; window.plTrack(name, props);
+  };
+    window.plAdSimNote = function (placement) {
+    try {
+      var zh = false;
+      try { zh = localStorage.getItem("playloop_lang") === "zh" || /^zh/i.test(document.documentElement.lang || ""); } catch (e) {}
+      var el = document.getElementById("plAdSim");
+      if (!el) {
+        el = document.createElement("div"); el.id = "plAdSim"; el.setAttribute("role", "status");
+        el.style.cssText = "position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9998;pointer-events:none;max-width:92vw;text-align:center;background:rgba(11,16,32,.94);border:1px solid #7ee0c0;color:#dff7ee;border-radius:999px;padding:7px 16px;font-size:13px;font-weight:700";
+        (document.body || document.documentElement).appendChild(el);
+      }
+      el.textContent = zh ? "模拟广告——这里不会显示真广告。" : "Simulated ad — no real ad is shown here.";
+      el.style.display = "block"; clearTimeout(el._t);
+      el._t = setTimeout(function () { el.style.display = "none"; }, 1200);
+    } catch (e) {}
+    window.plTrack("ad_impression", { slot: placement || "simulated_ad", placement: placement || "simulated_ad", simulated: true });
+  };
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) flush(); });
+  var first = false;
+  ["pointerdown", "touchstart", "keydown"].forEach(function (n) {
+    document.addEventListener(n, function (e) {
+      if (first) return; first = true; window.plTrack("first_input", { type: e.type });
+    }, true);
+  });
+  load();
+  window.plTrack("page_view", { path: location.pathname });
+})();
 </script>
+
 <style id="pl-p1-css">#pauseBtn,#btnPause,#pause,#muteBtn,#mute{position:relative;min-width:44px;min-height:44px}#pauseBtn::after,#btnPause::after,#pause::after,#muteBtn::after,#mute::after{content:"";position:absolute;left:50%;top:50%;width:100%;height:100%;min-width:48px;min-height:48px;transform:translate(-50%,-50%);background:transparent;pointer-events:auto}.pl-share{display:inline-flex;align-items:center;gap:6px;min-height:44px}</style>
-<link rel="canonical" href="https://game.218060.xyz/games/wobble-wheels.html"><meta property="og:site_name" content="PlayLoop Daily"><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "VideoGame", "name": "Wobble Wheels", "alternateName": "摇摇车", "description": "Physics balance driving over hills, bridges, snow and volcanoes: 24 levels, 72 stars and daily challenges.", "url": "https://game.218060.xyz/games/wobble-wheels.html", "genre": "physics driving", "gamePlatform": "Web browser", "inLanguage": ["en", "zh-CN"], "image": "https://game.218060.xyz/games/wobble-wheels-square.png", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "PlayLoop Daily", "url": "https://game.218060.xyz/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is Wobble Wheels free to play?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Wobble Wheels is completely free in your browser — no download, no sign-up, no account wall."}}, {"@type": "Question", "name": "How do I play Wobble Wheels?", "acceptedAnswer": {"@type": "Answer", "text": "Hold the gas, tap the brake and land both wheels. Lean into climbs, ease off crests and keep the car upright to the finish."}}, {"@type": "Question", "name": "Does Wobble Wheels work on phones?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Wobble Wheels works with touch, mouse and keyboard on phone and desktop, in English and Chinese."}}]}]}</script></head>
+<!-- pl-p4-seo -->
+<link rel="canonical" href="https://game.218060.xyz/games/wobble-wheels.html">
+<meta property="og:site_name" content="PlayLoop Daily">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="1200">
+<meta name="twitter:title" content="Wobble Wheels — physics balance driving | PlayLoop Daily">
+<meta name="twitter:description" content="Wobble Wheels: hold the gas, tap the brake, land both wheels. A one-thumb physics balance driving game with 24 levels and a daily challenge. 按住油门、点刹车，双轮落地。24 关加每日挑战。">
+<meta name="twitter:image" content="https://game.218060.xyz/games/wobble-wheels-square.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Wobble Wheels","description":"Wobble Wheels: hold the gas, tap the brake, land both wheels. A one-thumb physics balance driving game with 24 levels and a daily challenge. 按住油门、点刹车，双轮落地。24 关加每日挑战。","url":"https://game.218060.xyz/games/wobble-wheels.html","image":"https://game.218060.xyz/games/wobble-wheels-square.png","genre":"Racing","gamePlatform":"Web browser","inLanguage":["en","zh"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"PlayLoop Daily"}}</script>
+</head>
 <body>
+<script id="pl-p0">
+(function(){
+"use strict";
+if(window.__plP0)return;
+var mq=window.matchMedia?matchMedia("(prefers-reduced-motion: reduce)"):null;
+var P=window.__plP0={reduced:!!(mq&&mq.matches),frames:0,hiddenSkips:0,idleSkips:0,version:"p0-20270101"};
+function applyReduced(){P.reduced=!!(mq&&mq.matches);try{document.documentElement.classList.toggle("pl-reduced",P.reduced);}catch(e){}}
+if(mq&&mq.addEventListener)mq.addEventListener("change",applyReduced);
+try{var st=document.createElement("style");st.id="pl-p0-css";
+st.textContent="@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}"
++".pl-reduced *, .pl-reduced *::before, .pl-reduced *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}";
+(document.head||document.documentElement).appendChild(st);}catch(e){}
+applyReduced();
+
+var nativeRaf=window.requestAnimationFrame.bind(window);
+var nativeCancel=window.cancelAnimationFrame?window.cancelAnimationFrame.bind(window):function(){};
+var nativeSI=window.setInterval.bind(window),nativeCI=window.clearInterval.bind(window);
+var nativeST=window.setTimeout.bind(window),nativeCT=window.clearTimeout.bind(window);
+var hiddenSince=0,offset=0,lastInvoke=0,wakeUntil=performance.now()+1000;
+var queue={},nextId=1,polling=false;
+
+function isIdle(){try{return !!(window.__plP0Idle&&window.__plP0Idle());}catch(e){return false;}}
+function poll(ts){
+  polling=false;
+  var ids=Object.keys(queue);
+  if(!ids.length)return;
+  if(document.hidden){P.hiddenSkips++;polling=true;nativeRaf(poll);return;}
+  var now=performance.now();
+  if(now>=wakeUntil&&isIdle()&&now-lastInvoke<1000){P.idleSkips++;polling=true;nativeRaf(poll);return;}
+  lastInvoke=now;
+  var cbs=ids.map(function(id){var cb=queue[id];delete queue[id];return cb;});
+  for(var i=0;i<cbs.length;i++){P.frames++;try{cbs[i](ts-offset);}catch(e){setTimeout(function(){throw e;},0);}}
+  if(Object.keys(queue).length&&!polling){polling=true;nativeRaf(poll);}
+}
+window.requestAnimationFrame=function(cb){
+  var id=nextId++;queue[id]=cb;
+  if(!polling){polling=true;nativeRaf(poll);}
+  return id;
+};
+window.cancelAnimationFrame=function(id){delete queue[id];};
+
+window.setInterval=function(cb,delay){
+  if(typeof cb!=="function")return nativeSI(cb,delay);
+  var last=0,args=Array.prototype.slice.call(arguments,2);
+  return nativeSI(function(){
+    if(document.hidden){P.hiddenSkips++;return;}
+    var now=performance.now();
+    if(delay<=50&&now>=wakeUntil&&isIdle()&&now-last<1000){P.idleSkips++;return;}
+    last=now;cb.apply(null,args);
+  },delay);
+};
+window.clearInterval=function(id){nativeCI(id);};
+
+var timeoutMap={};
+window.setTimeout=function(cb,delay){
+  if(typeof cb!=="function")return nativeST(cb,delay);
+  var args=Array.prototype.slice.call(arguments,2),token=nextId++;
+  var arm=function(ms){timeoutMap[token]=nativeST(function(){
+    if(document.hidden){P.hiddenSkips++;arm(200);return;}
+    delete timeoutMap[token];cb.apply(null,args);
+  },ms);};
+  arm(delay||0);
+  return token;
+};
+window.clearTimeout=function(token){
+  if(timeoutMap[token]!=null){nativeCT(timeoutMap[token]);delete timeoutMap[token];}
+  else nativeCT(token);
+};
+
+var mediaEls=[],audioCtxs=[],pausedMedia=[],suspendedCtxs=[];
+function regMedia(el){if(el&&mediaEls.indexOf(el)<0)mediaEls.push(el);}
+try{
+  var NativeAudio=window.Audio;
+  if(NativeAudio){window.Audio=function(src){var a=src!=null?new NativeAudio(src):new NativeAudio();regMedia(a);return a;};window.Audio.prototype=NativeAudio.prototype;}
+  if(window.HTMLMediaElement){var play=HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play=function(){regMedia(this);return play.apply(this,arguments);};}
+  ["AudioContext","webkitAudioContext"].forEach(function(name){
+    var AC=window[name];if(!AC)return;
+    var Wrapped=function(){var c=new AC();audioCtxs.push(c);return c;};
+    Wrapped.prototype=AC.prototype;window[name]=Wrapped;
+  });
+}catch(e){}
+
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden){
+    if(hiddenSince)return;     hiddenSince=performance.now();
+    pausedMedia=mediaEls.filter(function(a){return a&&!a.paused&&!a.ended;});
+    pausedMedia.forEach(function(a){try{a.pause();}catch(e){}});
+    suspendedCtxs=audioCtxs.filter(function(c){return c&&c.state==="running";});
+    suspendedCtxs.forEach(function(c){try{c.suspend();}catch(e){}});
+  }else{
+    if(!hiddenSince)return;     offset+=performance.now()-hiddenSince;hiddenSince=0;wakeUntil=performance.now()+600;lastInvoke=0;
+    var pm=pausedMedia;pausedMedia=[];
+    pm.forEach(function(a){try{var p=a.play();if(p&&p.catch)p.catch(function(){});}catch(e){}});
+    var sc=suspendedCtxs;suspendedCtxs=[];
+    sc.forEach(function(c){try{c.resume();}catch(e){}});
+  }
+});
+["pointerdown","pointermove","touchstart","keydown","click","resize","orientationchange"].forEach(function(n){
+  window.addEventListener(n,function(){wakeUntil=performance.now()+600;},{passive:true,capture:true});
+});
+})();
+</script>
+
 <canvas id="cv" tabindex="0" role="img" aria-label="Wobble Wheels game screen: a physics balance driving game. Use the How to play button for controls."></canvas>
 <header class="pl-sr" id="pl-doc">
   <h1>Wobble Wheels</h1>
@@ -1513,7 +1719,7 @@ if (typeof window !== 'undefined') window.WWCore = WWCore;
   function setLanguage(l, saveIt) {
     lang = C.setLang(l);
     try { document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en'; } catch (e) {}
-    if (saveIt && settings) { settings.lang = lang; persist(); }
+    if (saveIt && settings) { settings.lang = lang; persist(); sSet('playloop_lang', lang); }
   }
   /* EN / 中文两段式切换（当前语言高亮）；菜单与暂停共用 */
   function langToggle(x, y, w, h) {
@@ -1549,7 +1755,9 @@ if (typeof window !== 'undefined') window.WWCore = WWCore;
     var hasSave = !!(rawSave || rawDaily || rawSettings || rawStats);
     var navLang = '';
     try { navLang = navigator.language || ''; } catch (e) {}
-    setLanguage(C.pickLang(settings.lang, hasSave, navLang), false);
+    /* site-wide playloop_lang (homepage/other games) wins over stale in-game lang */
+    var plLang = sGet('playloop_lang');
+    setLanguage((plLang === 'en' || plLang === 'zh') ? plLang : C.pickLang(settings.lang, hasSave, navLang), false);
   }
   function parseS(k) { var v = null; try { v = sGet(k); } catch (e) { return null; } if (!v) return null; try { return JSON.parse(v); } catch (e) { return null; } }
 
@@ -1651,7 +1859,7 @@ if (typeof window !== 'undefined') window.WWCore = WWCore;
     ctx.fillText(label, x + w / 2, y + h / 2 + 1);
   }
   /* ===== juice：粒子/飘字/震屏（纯装饰） ===== */
-  function spawnParticles(x, y, n, col, spd, life, grav) {
+  function spawnParticles(x, y, n, col, spd, life, grav) { if((window.__plP0&&window.__plP0.reduced)) return;
     for (var i = 0; i < n; i++) {
       var a = Math.random() * Math.PI * 2, v = spd * (0.3 + Math.random() * 0.7);
       particles.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - spd * 0.4,
@@ -1971,10 +2179,7 @@ if (typeof window !== 'undefined') window.WWCore = WWCore;
     ctx.fillStyle = '#8fa3b5'; ctx.font = '12px sans-serif';
     fitLine(t('bannerText'), W - 90, 12, false);
     ctx.fillText(t('bannerText'), W / 2, H - BANNER_H / 2);
-    if (!drawBannerSlot._sent) {
-      drawBannerSlot._sent = true;
-      try { window.plTrack && window.plTrack('ad_impression', { slot: 'menu_banner', simulated: true }); } catch (e) {}
-    }
+    /* P3: menu banner is drawn but never counted as an ad impression. */
   }
   function unlockedCount() {
     var n = 0;
@@ -2032,16 +2237,16 @@ if (typeof window !== 'undefined') window.WWCore = WWCore;
     var bw = Math.min(lang === 'en' ? 340 : 300, W * (lang === 'en' ? 0.78 : 0.6)), bx = W / 2 - bw / 2;
     var by = Math.max(cardY + cardH + (compact ? 8 : 16),
       compact ? contentBot * 0.40 : Math.min(contentBot * 0.44, contentBot - 250));
-    var bh1 = compact ? 44 : 52, bh2 = compact ? 38 : 44, gap = compact ? 8 : 14;
+    var bh1 = compact ? 44 : 52, bh2 = 44, gap = compact ? 8 : 14;
     var next = firstUnfinished();
     btn(bx, by, bw, bh1, t('continueLevel', { n: next + 1 }), function () { startLevel(next); }, true);
     btn(bx, by + bh1 + gap, bw / 2 - 6, bh2, t('levelsBtn'), function () { screen = 'levels'; });
     btn(bx + bw / 2 + 6, by + bh1 + gap, bw / 2 - 6, bh2, t('garageBtn'), function () { screen = 'garage'; });
     btn(bx, by + bh1 + gap * 2 + bh2, bw / 2 - 6, bh2, t('dailyBtn'), function () { screen = 'daily'; });
     btn(bx + bw / 2 + 6, by + bh1 + gap * 2 + bh2, bw / 2 - 6, bh2, settings.mute ? t('soundOff') : t('soundOn'), function () { settings.mute = !settings.mute; persist(); if (settings.mute) { bgmStop(); engineStop(); } else { resumeAudio(); bgmStart(); } });
-    if (compact) langToggle(W - 156, contentBot - 64, 140, 34); /* 紧凑屏移右下，避标题 */
-    else langToggle(W - 156, 12 + safeTop, 140, 34);
-    btn(16, contentBot - 64, 150, 36, t('moreGames'), function () { try { window.open('https://game.218060.xyz/', '_blank'); } catch (e) {} });
+    if (compact) langToggle(W - 156, contentBot - 64, 140, 44); /* 紧凑屏移右下，避标题 */
+    else langToggle(W - 156, 12 + safeTop, 140, 44);
+    btn(16, contentBot - 64, 150, 44, t('moreGames'), function () { try { window.open('https://game.218060.xyz/', '_blank'); } catch (e) {} });
     drawBannerSlot();
   }
   function drawLevels() {
@@ -2052,7 +2257,7 @@ if (typeof window !== 'undefined') window.WWCore = WWCore;
     fitLine(t('levelsStarRules'), W - 24, 13, false);
     ctx.fillText(t('levelsStarRules'), W / 2, H < 560 ? 50 : 56);
     var compact = H < 560;
-    var cw = Math.min(96, (W - 24 - 30) / 6), chh = compact ? 42 : 60, x0 = W / 2 - (cw * 6 + 30) / 2;
+    var cw = Math.min(96, (W - 24 - 30) / 6), chh = compact ? 42 : 68, x0 = W / 2 - (cw * 6 + 30) / 2;
     var next = firstUnfinished();
     var y = compact ? 62 : 76;
     for (var ch = 0; ch < 4; ch++) {
@@ -2072,15 +2277,18 @@ if (typeof window !== 'undefined') window.WWCore = WWCore;
           ctx.lineWidth = idx2 === next ? 3 : 1.5; ctx.stroke();
           ctx.fillStyle = '#2b3440'; ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center';
           ctx.fillText(String(idx2 + 1), xx + cw / 2, yy + (compact ? 13 : 16));
-          starRow(xx + cw / 2 - 21, yy + (compact ? 29 : 34), 9, st);
+          var sr = cw < 70 ? 7 : 9;
+          starRow(xx + cw / 2 - sr * 2.4, yy + (compact ? 29 : 34), sr, st);
           if (!compact) {
             ctx.fillStyle = idx2 === next ? '#d96a1f' : '#7d8894';
-            /* 推荐标签用车辆简称 + 最佳/时限标注（V3 未标注且全名溢出卡宽，V4 修复） */
-            var recTxt = t('recTag', { vehicle: t('vehicle.' + C.recommendedVehicle(idx2).id + '.short'),
-              kind: save.best[idx2] ? t('bestShort') : t('parShort'),
+            /* rec tag on two short lines so English never overflows the card */
+            var recVeh = t('recTag', { vehicle: t('vehicle.' + C.recommendedVehicle(idx2).id + '.short') });
+            var recTime = t('recTime', { kind: save.best[idx2] ? t('bestShort') : t('parShort'),
               time: save.best[idx2] ? fmtTime(save.best[idx2]) : C.parTime(idx2) + 's' });
-            fitLine(recTxt, cw - 8, 12, false);
-            ctx.fillText(recTxt, xx + cw / 2, yy + 51);
+            fitLine(recVeh, cw - 6, 11, false, 8);
+            ctx.fillText(recVeh, xx + cw / 2, yy + 49);
+            fitLine(recTime, cw - 6, 11, false, 8);
+            ctx.fillText(recTime, xx + cw / 2, yy + 62);
           }
           hits.push({ x: xx, y: yy, w: cw, h: chh, cb: function () { startLevel(idx2); } });
         })(idx, x, y);
@@ -2397,7 +2605,7 @@ if (typeof window !== 'undefined') window.WWCore = WWCore;
     if (compact && W < 600) {
       var bwN = Math.min(340, W - 24), bxN = W / 2 - bwN / 2, yN = y0;
       items.forEach(function (it, i) {
-        btn(bxN, yN, bwN, 40, it.label, it.cb, it.accent, dis || it.disabled, i === 0); yN += 46;
+        btn(bxN, yN, bwN, 44, it.label, it.cb, it.accent, dis || it.disabled, i === 0); yN += 46;
       });
       return;
     }
@@ -2410,10 +2618,10 @@ if (typeof window !== 'undefined') window.WWCore = WWCore;
     }
     var bw2 = Math.min(560, W - 32), bx2 = W / 2 - bw2 / 2, y2 = y0;
     items.forEach(function (it, i) {
-      if (i === 0) { btn(bx2, y2, bw2, 42, it.label, it.cb, it.accent, dis || it.disabled, true); y2 += 50; }
+      if (i === 0) { btn(bx2, y2, bw2, 44, it.label, it.cb, it.accent, dis || it.disabled, true); y2 += 50; }
       else {
         var col = (i - 1) % 2;
-        btn(bx2 + col * (bw2 / 2 + 4), y2, bw2 / 2 - 4, 42, it.label, it.cb, it.accent, dis || it.disabled);
+        btn(bx2 + col * (bw2 / 2 + 4), y2, bw2 / 2 - 4, 44, it.label, it.cb, it.accent, dis || it.disabled);
         if (col === 1) y2 += 50;
       }
     });
@@ -2530,8 +2738,8 @@ if (typeof window !== 'undefined') window.WWCore = WWCore;
     layoutButtons(items, sumY + 22 + (winStatLines.length > 1 ? 10 : 0), dis);
   }
   function backBtn(light) {
-    if (H < 560) btn(16, 12 + safeTop, 90, 38, t('back'), function () { toMenu(); }, !light);
-    else btn(16, H - 58 - safeBot, 110, 42, t('back'), function () { toMenu(); }, !light);
+    if (H < 560) btn(16, 12 + safeTop, 90, 44, t('back'), function () { toMenu(); }, !light);
+    else btn(16, H - 58 - safeBot, 110, 44, t('back'), function () { toMenu(); }, !light);
   }
 
   /* ================= 分享：统一 plShare 文本（真实成绩+日期+utm），图片卡为附加 ================= */
@@ -2591,6 +2799,8 @@ if (typeof window !== 'undefined') window.WWCore = WWCore;
   function todayStr() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1 < 10 ? '0' : '') + (d.getMonth() + 1) + '-' + (d.getDate() < 10 ? '0' : '') + d.getDate(); }
   function firstUnfinished() { for (var i = 0; i < CFG.levels.length; i++) if (!(save.stars[i] > 0)) return i; return CFG.levels.length - 1; }
   function startLevel(idx, opts) {
+    try { window.plTrack && window.plTrack('game_start', { level: (idx | 0) + 1, daily: !!(opts && opts.daily) }); } catch (e) {}
+    try { window.plTrack && window.plTrack('level_start', { level: (idx | 0) + 1, daily: !!(opts && opts.daily) }); } catch (e) {}
     opts = opts || {};
     idx = clamp(idx | 0, 0, CFG.levels.length - 1);
     plLevelIdx = idx;
@@ -2625,6 +2835,8 @@ if (typeof window !== 'undefined') window.WWCore = WWCore;
   }
   function onCrash() {
     screen = 'crash'; engineStop();
+    try { window.plTrack && window.plTrack('game_complete', { game: 'wobble-wheels', trigger: 'level_fail', level: (g.levelIdx | 0) + 1 }); } catch (e) {}
+    try { window.plTrack && window.plTrack('level_fail', { level: (g.levelIdx | 0) + 1 }); } catch (e) {}
     crashAt = Date.now();
     stats.crashes++;
     stats.winStreak = 0;
@@ -2739,7 +2951,7 @@ if (typeof window !== 'undefined') window.WWCore = WWCore;
         spawnParticles(cp.x, cp.y - 14, 7, '#ffd23d', 150, 0.45);
         floater(cp.x, cp.y - 44, '+1', '#ffd23d', 15);
       }
-      else if (ev === 'checkpoint') { playSfx('checkpoint'); toast(t('checkpointToast')); spawnParticles(cp.x, cp.y - 30, 16, '#3ddc84', 180, 0.6); }
+      else if (ev === 'checkpoint') { try { window.plTrack && window.plTrack('checkpoint_reached', { level: (g.levelIdx | 0) + 1 }); } catch (e) {} playSfx('checkpoint'); toast(t('checkpointToast')); spawnParticles(cp.x, cp.y - 30, 16, '#3ddc84', 180, 0.6); }
       else if (ev === 'jump') playSfx('jump');
       else if (ev.indexOf('flip_pending:') === 0) {
         playSfx('jump', 1.5);
@@ -2801,6 +3013,7 @@ if (typeof window !== 'undefined') window.WWCore = WWCore;
       ctx.fillText(toastMsg, W / 2, H - 78 - safeBot);
     }
   }
+  window.__plP0Idle=function(){return screen!=='play';};
   function loop(ts) {
     requestAnimationFrame(loop);
     var dt = lastFrame ? Math.min(0.05, (ts - lastFrame) / 1000) : 0;
@@ -2890,7 +3103,7 @@ if (typeof window !== 'undefined') window.WWCore = WWCore;
       else if (screen === 'crash' && Date.now() - crashAt >= 650) restartLevel();
     } else if (down && (k === ' ' || k === 'Enter')) {
       /* 默认焦点动作：菜单=开始，失败屏=免费重开（0.65s 后），过关屏=下一关/返回每日 */
-      if (screen === 'menu') startLevel();
+      if (screen === 'menu') startLevel(firstUnfinished());
       else if (screen === 'crash' && !Ad.busy && Date.now() - crashAt >= 650) restartLevel();
       else if (screen === 'win' && !Ad.busy && Date.now() - winAt >= 500) {
         if (g.isDaily) { screen = 'daily'; engineStop(); } else nextLevel();
@@ -3131,100 +3344,43 @@ if (typeof window !== 'undefined') window.WWCore = WWCore;
   };
 })();
 </script>
-<!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7c1e13e37eed43c490fbc33dcd19b76c"}'></script><!-- End Cloudflare Web Analytics -->
-<script id="pl-feedback">
-/* PlayLoop one-tap feedback: button + panel, sends via the player's mail app. */
+<script id="pl-big-p1">
+/* Big-task P1: share toast + rotate-hint auto-hide (no storage, pointer-events none toast) */
 (function(){
-  var zh=false; try{ var s=localStorage.getItem('playloop_lang'); zh = s? s==='zh' : /^zh/i.test(navigator.language||''); }catch(e){ zh=/^zh/i.test(navigator.language||''); }
-  var T = zh? {btn:'反馈',title:'反馈问题',ph:'哪里不好玩？哪个按钮点不开？写在这里…',bug:'有问题',idea:'建议',other:'其他',send:'用邮件发送',copy:'复制反馈',copied:'已复制，粘贴到任意地方发给我们',close:'关闭',hint:'发送会打开你的邮件应用，收件人已填好。文本反馈即可，也可在邮件里附截图（本站不设上传口）。'}
-            : {btn:'Feedback',title:'Send feedback',ph:'What broke? Which button did nothing? Tell us…',bug:'Bug',idea:'Idea',other:'Other',send:'Send by email',copy:'Copy feedback',copied:'Copied — paste it anywhere to reach us',close:'Close',hint:'Sending opens your mail app with the address filled in. Text is fine — you can attach a screenshot in your mail app (no uploads here).'};
-  var css='#plFbBtn{position:fixed;left:6px;top:50%;transform:translateY(-50%);z-index:99990;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:rgba(20,16,34,.82);color:#fff;font:700 14px system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.35)}'
-    +'#plFbBtn:active{transform:translateY(-50%) scale(.96)}'
-    +'#plFbPanel{position:fixed;inset:0;z-index:99991;display:none;align-items:center;justify-content:center;background:rgba(10,8,20,.62)}'
-    +'#plFbCard{width:min(92vw,420px);background:#221a38;color:#fff7ea;border:1px solid #6d4c9e;border-radius:16px;padding:16px;font:14px system-ui,sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.5)}'
-    +'#plFbCard h3{margin:0 0 10px;font-size:17px;color:#ffd23f}'
-    +'#plFbCats{display:flex;gap:8px;margin-bottom:10px}'
-    +'#plFbCats button{flex:1;min-height:44px;border-radius:10px;border:1px solid #6d4c9e;background:#33254f;color:#fff7ea;font-weight:700;cursor:pointer}'
-    +'#plFbCats button.on{background:#ffd23f;color:#2b1d3a;border-color:#ffd23f}'
-    +'#plFbText{width:100%;box-sizing:border-box;min-height:96px;border-radius:10px;border:1px solid #6d4c9e;background:#171126;color:#fff7ea;padding:10px;font:14px system-ui,sans-serif;resize:vertical}'
-    +'#plFbHint{font-size:12px;color:#cbbde6;margin:8px 0}'
-    +'#plFbRow{display:flex;gap:8px;flex-wrap:wrap}'
-    +'#plFbRow button{min-height:44px;border-radius:10px;border:0;padding:8px 14px;font-weight:700;cursor:pointer;background:#ff8a3d;color:#2b1d3a}'
-    +'#plFbRow button.ghost{background:#33254f;color:#fff7ea;border:1px solid #6d4c9e}'
-    +'#plFbMsg{font-size:13px;color:#8fe3c0;margin-top:8px;min-height:18px}';
-  var st=document.createElement('style'); st.textContent=css; document.head.appendChild(st);
-  var btn=document.createElement('button'); btn.id='plFbBtn'; btn.type='button'; btn.textContent='💬 '+T.btn; btn.setAttribute('aria-label',T.title);
-  var panel=document.createElement('div'); panel.id='plFbPanel'; panel.setAttribute('role','dialog'); panel.setAttribute('aria-label',T.title);
-  panel.innerHTML='<div id="plFbCard"><h3>'+T.title+' · '+document.title+'</h3>'
-    +'<div id="plFbCats"><button type="button" data-cat="bug" class="on">'+T.bug+'</button><button type="button" data-cat="idea">'+T.idea+'</button><button type="button" data-cat="other">'+T.other+'</button></div>'
-    +'<textarea id="plFbText" placeholder="'+T.ph+'"></textarea>'
-    +'<p id="plFbHint">'+T.hint+'</p>'
-    +'<div id="plFbRow"><button type="button" id="plFbSend">'+T.send+'</button><button type="button" id="plFbCopy" class="ghost">'+T.copy+'</button><button type="button" id="plFbClose" class="ghost">'+T.close+'</button></div>'
-    +'<div id="plFbMsg"></div></div>';
-  document.body.appendChild(btn); document.body.appendChild(panel);
-  var cat='bug';
-  function track(n){ try{ if(window.plTrack) window.plTrack(n,{game:document.title}); }catch(e){} }
-  function body(){
-    var txt=document.getElementById('plFbText').value.trim();
-    return txt+'\n\n---\nGame: '+document.title+'\nType: '+cat+'\nPage: '+location.href+'\nScreen: '+innerWidth+'x'+innerHeight+'\nLang: '+(navigator.language||'')+'\nUA: '+navigator.userAgent+'\nTime: '+new Date().toISOString();
-  }
-  btn.addEventListener('click',function(){ panel.style.display='flex'; track('feedback_open'); setTimeout(function(){document.getElementById('plFbText').focus();},50); });
-  panel.addEventListener('click',function(e){ if(e.target===panel) panel.style.display='none'; });
-  document.getElementById('plFbClose').addEventListener('click',function(){ panel.style.display='none'; });
-  document.getElementById('plFbCats').addEventListener('click',function(e){ var b=e.target.closest('[data-cat]'); if(!b)return; cat=b.getAttribute('data-cat');
-    panel.querySelectorAll('[data-cat]').forEach(function(x){x.classList.toggle('on',x===b);}); });
-  document.getElementById('plFbSend').addEventListener('click',function(){ track('feedback_send');
-    location.href='mailto:'+['muse0n','outlook.com'].join('@')+'?subject='+encodeURIComponent('[PlayLoop] '+document.title+' - '+cat)+'&body='+encodeURIComponent(body()); });
-  document.getElementById('plFbCopy').addEventListener('click',function(){ track('feedback_copy');
-    var done=function(){ document.getElementById('plFbMsg').textContent=T.copied; };
-    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(body()).then(done,function(){window.prompt(T.copy,body());});
-    else window.prompt(T.copy,body()); });
-  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&panel.style.display==='flex'){ panel.style.display='none'; e.stopPropagation(); } },true);
+  window.plShareToast=function(){
+    var lang='';try{lang=localStorage.getItem('playloop_lang')||'';}catch(e){}
+    var zh=lang==='zh'||(!lang&&/^zh/i.test(document.documentElement.lang||navigator.language||''));
+    var el=document.getElementById('pl-share-toast');
+    if(!el){el=document.createElement('div');el.id='pl-share-toast';el.setAttribute('role','status');
+      el.style.cssText='position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:99999;'+
+      'background:rgba(12,20,40,.94);color:#fff;border:1px solid #5b86c9;border-radius:999px;'+
+      'padding:9px 18px;font:600 14px system-ui,sans-serif;pointer-events:none;opacity:0;transition:opacity .18s';
+      document.body.appendChild(el);}
+    el.textContent=zh?'\u94fe\u63a5\u5df2\u590d\u5236\uff01':'Link copied!';
+    el.style.opacity='1';clearTimeout(el._t);
+    el._t=setTimeout(function(){el.style.opacity='0';},2200);
+  };
+  var rot=document.getElementById('p0rotate');
+  if(rot){var hide=function(){rot.style.display='none';};
+    setTimeout(hide,8000);
+    rot.addEventListener('click',function(){setTimeout(hide,400);});}
 })();
 </script>
+<!-- Cloudflare Web Analytics --><!-- End Cloudflare Web Analytics -->
+
 <section class="pl-about-game"><h2>Wobble Wheels · 摇摇车</h2><p>Physics balance driving over hills, bridges, snow and volcanoes: 24 levels, 72 stars and daily challenges.</p><p>物理平衡驾驶翻山过桥、穿雪原与火山：24 关、72 颗星，还有每日挑战。</p><p>Hold the gas, tap the brake and land both wheels. Lean into climbs, ease off crests and keep the car upright to the finish.</p><p>按住油门、轻点刹车，让两轮着地。爬坡加油、坡顶收油，保持车身平衡冲到终点。</p>
 <p>Free browser game, no download, no sign-up. 免费网页游戏，免下载、免注册。Feedback / 商务合作: <a href="#" class="pl-mail">muse0n#outlook.com</a>（#改@ / replace # with @）</p></section>
-<style>#plNextBtn{position:fixed;left:6px;top:calc(50% + 56px);z-index:99990;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:rgba(20,16,34,.82);color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer}
-#plNextPanel{position:fixed;left:6px;top:calc(50% + 108px);z-index:99991;display:none;gap:8px;background:rgba(16,13,30,.94);border:1px solid rgba(255,255,255,.3);border-radius:14px;padding:10px;max-width:min(92vw,340px)}
-#plNextPanel.open{display:flex;flex-direction:column}
-#plNextPanel .plNextH{color:#fff;font:700 13px system-ui,sans-serif}
-#plNextPanel a.pl-next-link{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:600 14px system-ui,sans-serif;background:rgba(255,255,255,.08);border-radius:10px;padding:6px 10px 6px 6px;min-height:44px}
-#plNextPanel a.pl-next-link img{width:40px;height:40px;border-radius:8px;object-fit:cover}
-#plNextPanel a.pl-next-link small{display:block;font-weight:400;opacity:.75}
-.pl-about-game{max-width:760px;margin:24px auto;padding:0 20px 32px;font-family:system-ui,sans-serif;line-height:1.7}</style>
-<button type="button" id="plNextBtn" aria-expanded="false">▶ Play next</button>
-<nav id="plNextPanel" aria-label="Play next"><span class="plNextH">Play next · 接着玩</span><a class="pl-next-link" data-next="neon-leap" href="https://game.218060.xyz/games/neon-leap.html"><img src="https://game.218060.xyz/games/neon-leap-square.png" alt="" width="40" height="40" loading="lazy"><span>Neon Leap<small>霓虹跃迁 · reaction runner</small></span></a><a class="pl-next-link" data-next="rocket-yard" href="https://game.218060.xyz/games/rocket-yard.html"><img src="https://game.218060.xyz/games/rocket-yard-square.png" alt="" width="40" height="40" loading="lazy"><span>Rocket Yard<small>火箭工坊 · builder simulation</small></span></a><a class="pl-next-link" data-next="star-breaker" href="https://game.218060.xyz/games/star-breaker.html"><img src="https://game.218060.xyz/games/star-breaker-square.png" alt="" width="40" height="40" loading="lazy"><span>Star Breaker<small>星星打砖块 · reaction arcade</small></span></a></nav>
-<script>(function(){"use strict";window.plTrack=window.plTrack||function(n,p){try{if(window.umami&&typeof window.umami.track==='function')window.umami.track(n,p||{});}catch(e){}};
-window.plDay=function(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
-window.plPts=function(){try{return JSON.parse(localStorage.getItem('pl_points'))||{}}catch(e){return{}}};
-window.plPtsSave=function(o){try{localStorage.setItem('pl_points',JSON.stringify(o));}catch(e){}};
-window.plAward=function(n,why){var o=plPts();o.pts=(o.pts||0)+n;plPtsSave(o);plTrack('points_earned',{points:n,why:why,total:o.pts});return o;};
-window.plCheckin=function(){var o=plPts(),t=plDay();if(o.lastCheck===t)return o;
- var y=new Date(Date.now()-864e5),ys=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();
- o.streak=(o.lastCheck===ys)?(o.streak||0)+1:1;o.lastCheck=t;o.pts=(o.pts||0)+5;plPtsSave(o);
- plTrack('daily_checkin',{streak:o.streak});plTrack('points_earned',{points:5,why:'checkin',total:o.pts});return o;};
-window.plGameStart=function(slug){var o=plPts(),t=plDay();o.seen=o.seen||{};
- if(!o.seen[slug]){o.seen[slug]=1;o.pts=(o.pts||0)+10;plTrack('points_earned',{points:10,why:'new_game',game:slug,total:o.pts});}
- if(!o.today||o.today.day!==t)o.today={day:t,slugs:[],quest:0};
- if(o.today.slugs.indexOf(slug)<0)o.today.slugs.push(slug);
- if(o.today.slugs.length>=3&&!o.today.quest){o.today.quest=1;o.pts=(o.pts||0)+15;
-  plTrack('daily_quest_complete',{quest:'play_3_games'});plTrack('points_earned',{points:15,why:'daily_quest',total:o.pts});}
- plPtsSave(o);return o;};
-window.plBadge=function(pts){return pts>=300?['Loop Legend','循环传奇']:pts>=150?['Daily Regular','每日常客']:pts>=50?['Getting Warm','渐入佳境']:['New Player','新玩家'];};
 
-var SLUG="wobble-wheels";
-try{var r=JSON.parse(localStorage.getItem('pl_recent'))||[];r=r.filter(function(x){return x&&x.slug!==SLUG;});
-r.unshift({slug:SLUG,t:Date.now()});localStorage.setItem('pl_recent',JSON.stringify(r.slice(0,6)));}catch(e){}
-var started=false;function start(){if(started)return;started=true;plGameStart(SLUG);}
-document.addEventListener('pointerdown',start,{once:true});document.addEventListener('keydown',start,{once:true});
-var btn=document.getElementById('plNextBtn'),panel=document.getElementById('plNextPanel');
-var zh=(localStorage.getItem('playloop_lang')==='zh')||((navigator.language||'').toLowerCase().indexOf('zh')===0&&localStorage.getItem('playloop_lang')!=='en');
-btn.textContent=zh?'▶ 接着玩':'▶ Play next';
-btn.addEventListener('click',function(){var open=panel.classList.toggle('open');btn.setAttribute('aria-expanded',open?'true':'false');
- if(open)plTrack('play_next_open',{game:SLUG});});
-document.querySelectorAll('.pl-mail').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();location.href='mailto:'+['muse0n','outlook.com'].join('@');});});
-panel.querySelectorAll('a.pl-next-link').forEach(function(a){a.addEventListener('click',function(){
- plTrack('play_next_click',{game:SLUG,next:a.getAttribute('data-next')});});});
-})();</script>
+
+
+<script id="pl-live-boot">(function(){var l=0;function go(){if(l)return;l=1;var s=document.createElement('script');s.src='../shared/pl-live.js';s.dataset.slug='wobble-wheels';document.body.appendChild(s);}
+if(!window.plShare)window.plShare=function(o){(window.__plShareQ=window.__plShareQ||[]).push(o);go();};
+var zh=false;try{var v=localStorage.getItem('playloop_lang');zh=v?v==='zh':/^zh/i.test(navigator.language||'');}catch(e){}
+var b=document.createElement('button');b.id='plFbBtn';b.type='button';b.textContent='\uD83D\uDCAC '+(zh?'\u53CD\u9988':'Feedback');
+b.style.cssText='position:fixed;left:6px;top:50%;transform:translateY(-50%);z-index:99990;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:rgba(20,16,34,.82);color:#fff;font:700 14px system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.35)';
+b.onclick=function(){window.__plFbOpen=1;go();};
+(document.body||document.documentElement).appendChild(b);
+['pointerdown','keydown','touchstart'].forEach(function(n){addEventListener(n,go,{once:true,passive:true});});
+if(window.requestIdleCallback)requestIdleCallback(go,{timeout:1500});else setTimeout(go,1200);})();</script>
 </body>
 </html>

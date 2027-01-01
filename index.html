@@ -41,6 +41,109 @@ section a,footer a{color:var(--link);text-underline-offset:3px}
 section a:hover,footer a:hover,.alt:hover{color:var(--acc)}
 footer{color:var(--mut);text-align:center}
 </style>
+<script id="pl-p3">
+/* P3 measurement: single analytics path, all nine games.
+   Umami mount: fill BOTH fields with the real instance script URL + website
+   id, then rebuild. Empty = no request, in-memory ring only, zero errors.
+   A host may preset window.PL_UMAMI before this script. */
+(function () {
+  "use strict";
+  if (window.__plP3) return;
+  window.PL_UMAMI = window.PL_UMAMI || { src: "", websiteId: "" }; /* TODO 待填 Umami 实例地址+websiteId */
+  var cfg = window.PL_UMAMI, queue = [], lastAt = {}, once = {}, loading = false;
+  var slug = (location.pathname.split("/").pop() || "").replace(/\.html$/, "") || "index";
+  var ring = window.__plEvents = [], dropped = window.__plDropped = [];
+  window.__plP3 = { version: "p3-20270101", game: slug, configured: !!(cfg.src && cfg.websiteId) };
+  function clean(p) {
+    var o = { game: slug }, k, v; p = p || {};
+    for (k in p) { v = p[k];
+      if (typeof v === "string") o[k] = v.slice(0, 80);
+      else if (typeof v === "number" && isFinite(v)) o[k] = Math.round(v * 100) / 100;
+      else if (typeof v === "boolean") o[k] = v; }
+    return o;
+  }
+  function dispatch(name, props) {
+    ring.push({ name: name, props: props, t: Date.now() });
+    if (ring.length > 100) ring.shift();
+    try { if (window.umami && window.umami.track) { window.umami.track(name, props); return; } } catch (e) {}
+    if (window.__plP3.configured && queue.length < 50) queue.push([name, props]);
+  }
+  function flush() { var q = queue; queue = []; q.forEach(function (e) { dispatch(e[0], e[1]); }); }
+  function load() {
+    if (loading || !window.__plP3.configured || document.querySelector("script[data-pl-umami]")) return;
+    if (window.umami && window.umami.track) { flush(); return; }
+    loading = true;
+    try {
+      var s = document.createElement("script");
+      s.defer = true; s.src = cfg.src;
+      s.setAttribute("data-website-id", cfg.websiteId); s.setAttribute("data-pl-umami", "1");
+      s.onload = function () { loading = false; flush(); };
+      s.onerror = function () { loading = false; queue = []; };
+      (document.head || document.documentElement).appendChild(s);
+    } catch (e) { loading = false; }
+  }
+  /* Dedupe windows: two wiring paths for one run count once; a later genuine
+     run/level/ad counts again. */
+  var WIN = { game_start: 1200, game_complete: 1500, ad_impression: 2500, share_click: 1200, retry: 1200 };
+  window.plTrack = function (name, props) {
+    try {
+      if (!name || typeof name !== "string") return;
+      props = clean(props);
+      if (name === "ad_impression" && /banner|menu/i.test(String(props.slot || props.placement || ""))) {
+        dropped.push({ name: name, props: props, why: "banner-menu" }); return; /* 菜单/暂停 banner 不计 */
+      }
+      if (name === "page_view" || name === "first_input") {
+        if (once[name]) return; once[name] = 1;
+      }
+      var key = name === "ad_impression" ? name + ":" + (props.slot || props.placement || "")
+        : WIN[name] ? name : name + ":" + JSON.stringify(props);
+      var now = Date.now();
+      if (lastAt[key] && now - lastAt[key] < (WIN[name] || 800)) {
+        dropped.push({ name: name, props: props, why: "dedupe" }); return;
+      }
+      lastAt[key] = now;
+      if (document.hidden && name !== "game_quit") { /* hidden 不发，回前台补发 */
+        if (queue.length < 50) queue.push([name, props]); return;
+      }
+      dispatch(name, props);
+    } catch (e) {}
+  };
+  window.plTrackOnce = function (key, name, props) {
+    if (once["k:" + key]) return; once["k:" + key] = 1; window.plTrack(name, props);
+  };
+  /* Simulated-ad slot actually on screen (plain builds that grant instantly). */
+  window.plAdSimNote = function (placement) {
+    try {
+      var zh = false;
+      try { zh = localStorage.getItem("playloop_lang") === "zh" || /^zh/i.test(document.documentElement.lang || ""); } catch (e) {}
+      var el = document.getElementById("plAdSim");
+      if (!el) {
+        el = document.createElement("div"); el.id = "plAdSim"; el.setAttribute("role", "status");
+        el.style.cssText = "position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9998;pointer-events:none;max-width:92vw;text-align:center;background:rgba(11,16,32,.94);border:1px solid #7ee0c0;color:#dff7ee;border-radius:999px;padding:7px 16px;font-size:13px;font-weight:700";
+        (document.body || document.documentElement).appendChild(el);
+      }
+      el.textContent = zh ? "模拟广告——这里不会显示真广告。" : "Simulated ad — no real ad is shown here.";
+      el.style.display = "block"; clearTimeout(el._t);
+      el._t = setTimeout(function () { el.style.display = "none"; }, 1200);
+    } catch (e) {}
+    window.plTrack("ad_impression", { slot: placement || "simulated_ad", placement: placement || "simulated_ad", simulated: true });
+  };
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) flush(); });
+  var first = false;
+  ["pointerdown", "touchstart", "keydown"].forEach(function (n) {
+    document.addEventListener(n, function (e) {
+      if (first) return; first = true; window.plTrack("first_input", { type: e.type });
+    }, true);
+  });
+  load();
+  window.plTrack("page_view", { path: location.pathname });
+})();
+</script>
+<!-- pl-p4-seo -->
+<meta property="og:site_name" content="PlayLoop Daily">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="1200">
+<meta property="og:image:alt" content="Neon Leap cover art">
 </head>
 <body>
 <header><div class="logo">PlayLoop <span>Daily</span></div>
@@ -75,19 +178,19 @@ data-zh="积分：每日打卡 +5 · 试新游戏 +10 · 一天玩 3 款 +15。5
 <img src="games/memory-pairs-square.png" alt="Memory Pairs free online game" width="1200" height="1200" loading="lazy" decoding="async">
 <div class="card-body"><h2>Memory Pairs</h2>
 <p data-en="Chain Expedition memory matching: clear 12 stations, draft one of four tools (Peek, Freeze, Lock, Shuffle), and merge relics every four stations for +15s checkpoints. Includes a daily expedition." data-zh="记忆配对远征：连过 12 站，每站后从 4 种道具（透视、冻结、锁定、洗牌）中抽一个；每 4 站合成遗迹并获得 +15 秒检查点，还有每日远征。">Chain Expedition memory matching: clear 12 stations, draft one of four tools (Peek, Freeze, Lock, Shuffle), and merge relics every four stations for +15s checkpoints. Includes a daily expedition.</p>
-<div class="actions"><a class="play" href="games/memory-pairs.html" data-en="Play Memory Pairs" data-zh="玩记忆配对">Play Memory Pairs</a><a class="alt" href="https://playgama.com/play/7yh6d337lgcuvb" data-en="on Playgama" data-zh="Playgama 版">on Playgama</a></div>
+<div class="actions"><a class="play" href="games/memory-pairs.html" data-en="Play Memory Pairs" data-zh="玩记忆配对">Play Memory Pairs</a><a class="alt" href="https://playgama.ai/play/7yh6d337lgcuvb" data-en="on Playgama" data-zh="Playgama 版">on Playgama</a></div>
 </div></article>
 <article class="card">
 <img src="games/star-breaker-square.png" alt="Star Breaker free online game" width="1200" height="1200" loading="lazy" decoding="async">
 <div class="card-body"><h2>Star Breaker</h2>
 <p data-en="Cosmic brick breaker with three lives and combo multipliers. Smash each wall, then draft a gear to shape your run — plus a Daily Wall." data-zh="太空打砖块，3 条命与连击倍率。打碎每一面墙后抽一个齿轮，塑造这一局的打法，还有每日墙。">Cosmic brick breaker with three lives and combo multipliers. Smash each wall, then draft a gear to shape your run — plus a Daily Wall.</p>
-<div class="actions"><a class="play" href="games/star-breaker.html" data-en="Play Star Breaker" data-zh="玩星星打砖块">Play Star Breaker</a><a class="alt" href="https://playgama.com/play/egoaqjzgrzzylp" data-en="on Playgama" data-zh="Playgama 版">on Playgama</a></div>
+<div class="actions"><a class="play" href="games/star-breaker.html" data-en="Play Star Breaker" data-zh="玩星星打砖块">Play Star Breaker</a><a class="alt" href="https://playgama.ai/play/egoaqjzgrzzylp" data-en="on Playgama" data-zh="Playgama 版">on Playgama</a></div>
 </div></article>
 <article class="card">
 <img src="games/rocket-yard-square.png" alt="Rocket Yard free online game" width="1200" height="1200" loading="lazy" decoding="async">
 <div class="card-body"><h2>Rocket Yard</h2>
 <p data-en="Build a rocket from parts, launch, stage, open the chute and land softly. Six altitude tiers, daily missions and streaks." data-zh="用零件拼火箭：发射、分离、开伞、软着陆。六档高度目标、每日任务与连签。">Build a rocket from parts, launch, stage, open the chute and land softly. Six altitude tiers, daily missions and streaks.</p>
-<div class="actions"><a class="play" href="games/rocket-yard.html" data-en="Play Rocket Yard" data-zh="玩火箭工坊">Play Rocket Yard</a><a class="alt" href="https://playgama.com/play/ifopxyu6b3wzb3" data-en="on Playgama" data-zh="Playgama 版">on Playgama</a></div>
+<div class="actions"><a class="play" href="games/rocket-yard.html" data-en="Play Rocket Yard" data-zh="玩火箭工坊">Play Rocket Yard</a><a class="alt" href="https://playgama.ai/play/ifopxyu6b3wzb3" data-en="on Playgama" data-zh="Playgama 版">on Playgama</a></div>
 </div></article>
 <article class="card">
 <img src="games/pocket-terra-square.png" alt="Pocket Terra free online game" width="1200" height="1200" loading="lazy" decoding="async">
@@ -119,7 +222,10 @@ data-zh="积分：每日打卡 +5 · 试新游戏 +10 · 一天玩 3 款 +15。5
 <p data-en="Nine original mini games that load instantly in the browser, work with keyboard, mouse and touch, and save your best scores on your device." data-zh="九款原创小游戏在浏览器里即开即玩，支持键盘、鼠标与触控，最好成绩保存在你的设备上。">Nine original mini games that load instantly in the browser, work with keyboard, mouse and touch, and save your best scores on your device.</p>
 <h2 data-en="About each game" data-zh="游戏介绍">About each game</h2>
 <p><a href="about/index.html" data-en="Read about all nine games" data-zh="查看九款游戏介绍">Read about all nine games</a> · <a href="about/kitty-trail.html">Kitty Trail</a> · <a href="about/rocket-yard.html">Rocket Yard</a> · <a href="about/pocket-terra.html">Pocket Terra</a> · <a href="about/cat-market.html">Cat Market</a> · <a href="about/memory-pairs.html">Memory Pairs</a> · <a href="about/star-breaker.html">Star Breaker</a> · <a href="about/neon-leap.html">Neon Leap</a> · <a href="about/marginalia.html">Marginalia</a> · <a href="about/wobble-wheels.html">Wobble Wheels</a></p>
-<p data-en="Also on itch.io and Playgama under PlayLoop Daily." data-zh="也在 itch.io 与 Playgama 上，搜 PlayLoop Daily。">Also on itch.io and Playgama under PlayLoop Daily.</p>
+<h2 data-en="Also on itch.io" data-zh="也在 itch.io 上">Also on itch.io</h2>
+<p><a href="https://playloopdaily.itch.io/neon-leap">Neon Leap</a> · <a href="https://playloopdaily.itch.io/kitty-trail">Kitty Trail</a> · <a href="https://playloopdaily.itch.io/memory-pairs">Memory Pairs</a> · <a href="https://playloopdaily.itch.io/star-breaker">Star Breaker</a> · <a href="https://playloopdaily.itch.io/rocket-yard">Rocket Yard</a> · <a href="https://playloopdaily.itch.io/pocket-terra">Pocket Terra</a> · <a href="https://playloopdaily.itch.io/cat-market">Cat Market</a> · <a href="https://playloopdaily.itch.io/marginalia">Marginalia</a> · <a href="https://playloopdaily.itch.io/wobble-wheels">Wobble Wheels</a></p>
+<h2 data-en="Also on Playgama" data-zh="也在 Playgama 上">Also on Playgama</h2>
+<p><a href="https://playgama.ai/play/whwy6nhqebwega">Neon Leap</a> · <a href="https://playgama.ai/play/bggx2ciehwplg2">Kitty Trail</a> · <a href="https://playgama.ai/play/7yh6d337lgcuvb">Memory Pairs</a> · <a href="https://playgama.ai/play/egoaqjzgrzzylp">Star Breaker</a> · <a href="https://playgama.ai/play/ifopxyu6b3wzb3">Rocket Yard</a> · <a href="https://playgama.ai/play/q7j7vhq6v4iqpu">Pocket Terra</a> · <a href="https://playgama.ai/play/2b4t6clwzegp7t">Cat Market</a> · <a href="https://playgama.ai/play/k32qaomgobbh4y">Marginalia</a> · <a href="https://playgama.ai/play/nnohzqr2wszb4f">Wobble Wheels</a></p>
 </section>
 </main>
 <footer data-en="PlayLoop Daily — nine mini games, updated often." data-zh="PlayLoop Daily — 九款小游戏，持续更新。">PlayLoop Daily — nine mini games, updated often.</footer>

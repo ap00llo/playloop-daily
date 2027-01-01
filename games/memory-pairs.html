@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Memory Pairs</title>
+<title>Memory Pairs | PlayLoop Daily</title>
 <link rel="icon" href="https://game.218060.xyz/favicon.ico">
-<meta name="description" content="Chain Expedition memory matching: clear 12 stations, draft tools such as Peek and Freeze, and merge relics every four stations.">
+<meta name="description" content="Chain Expedition memory matching: clear 12 stations, draft tools such as Peek and Freeze, and merge relics every four stations. 记忆配对连闯不断变大的棋盘，赢时间、选道具，每四局清一座遗迹。">
 <meta property="og:title" content="Memory Pairs | PlayLoop Daily">
-<meta property="og:description" content="Chain Expedition memory matching: clear 12 stations, draft tools such as Peek and Freeze, and merge relics every four stations.">
+<meta property="og:description" content="Chain Expedition memory matching: clear 12 stations, draft tools such as Peek and Freeze, and merge relics every four stations. 记忆配对连闯不断变大的棋盘，赢时间、选道具，每四局清一座遗迹。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://game.218060.xyz/games/memory-pairs.html">
 <meta property="og:image" content="https://game.218060.xyz/games/memory-pairs-square.png">
@@ -144,7 +144,6 @@ h1{margin:2px 0 0;font-size:clamp(24px,5vw,36px)}
     }catch(e){}
     copy();
   };
-  window.plTrack('page_view',{path:location.pathname});
   document.addEventListener('click',function(e){
     var t=e.target, el=t&&t.closest?t.closest('[id]'):null; if(!el) return;
     var id=(el.id||'');
@@ -159,7 +158,105 @@ h1{margin:2px 0 0;font-size:clamp(24px,5vw,36px)}
     localStorage.setItem('pl_last_visit',today);
   }catch(e){}
 })();
+</script><script id="pl-p3">
+/* P3 measurement: single analytics path, all nine games.
+   Umami mount: fill BOTH fields with the real instance script URL + website
+   id, then rebuild. Empty = no request, in-memory ring only, zero errors.
+   A host may preset window.PL_UMAMI before this script. */
+(function () {
+  "use strict";
+  if (window.__plP3) return;
+  window.PL_UMAMI = window.PL_UMAMI || { src: "", websiteId: "" }; /* TODO 待填 Umami 实例地址+websiteId */
+  var cfg = window.PL_UMAMI, queue = [], lastAt = {}, once = {}, loading = false;
+  var slug = (location.pathname.split("/").pop() || "").replace(/\.html$/, "") || "index";
+  var ring = window.__plEvents = [], dropped = window.__plDropped = [];
+  window.__plP3 = { version: "p3-20270101", game: slug, configured: !!(cfg.src && cfg.websiteId) };
+  function clean(p) {
+    var o = { game: slug }, k, v; p = p || {};
+    for (k in p) { v = p[k];
+      if (typeof v === "string") o[k] = v.slice(0, 80);
+      else if (typeof v === "number" && isFinite(v)) o[k] = Math.round(v * 100) / 100;
+      else if (typeof v === "boolean") o[k] = v; }
+    return o;
+  }
+  function dispatch(name, props) {
+    ring.push({ name: name, props: props, t: Date.now() });
+    if (ring.length > 100) ring.shift();
+    try { if (window.umami && window.umami.track) { window.umami.track(name, props); return; } } catch (e) {}
+    if (window.__plP3.configured && queue.length < 50) queue.push([name, props]);
+  }
+  function flush() { var q = queue; queue = []; q.forEach(function (e) { dispatch(e[0], e[1]); }); }
+  function load() {
+    if (loading || !window.__plP3.configured || document.querySelector("script[data-pl-umami]")) return;
+    if (window.umami && window.umami.track) { flush(); return; }
+    loading = true;
+    try {
+      var s = document.createElement("script");
+      s.defer = true; s.src = cfg.src;
+      s.setAttribute("data-website-id", cfg.websiteId); s.setAttribute("data-pl-umami", "1");
+      s.onload = function () { loading = false; flush(); };
+      s.onerror = function () { loading = false; queue = []; };
+      (document.head || document.documentElement).appendChild(s);
+    } catch (e) { loading = false; }
+  }
+  /* Dedupe windows: two wiring paths for one run count once; a later genuine
+     run/level/ad counts again. */
+  var WIN = { game_start: 1200, game_complete: 1500, ad_impression: 2500, share_click: 1200, retry: 1200 };
+  window.plTrack = function (name, props) {
+    try {
+      if (!name || typeof name !== "string") return;
+      props = clean(props);
+      if (name === "ad_impression" && /banner|menu/i.test(String(props.slot || props.placement || ""))) {
+        dropped.push({ name: name, props: props, why: "banner-menu" }); return; /* 菜单/暂停 banner 不计 */
+      }
+      if (name === "page_view" || name === "first_input") {
+        if (once[name]) return; once[name] = 1;
+      }
+      var key = name === "ad_impression" ? name + ":" + (props.slot || props.placement || "")
+        : WIN[name] ? name : name + ":" + JSON.stringify(props);
+      var now = Date.now();
+      if (lastAt[key] && now - lastAt[key] < (WIN[name] || 800)) {
+        dropped.push({ name: name, props: props, why: "dedupe" }); return;
+      }
+      lastAt[key] = now;
+      if (document.hidden && name !== "game_quit") { /* hidden 不发，回前台补发 */
+        if (queue.length < 50) queue.push([name, props]); return;
+      }
+      dispatch(name, props);
+    } catch (e) {}
+  };
+  window.plTrackOnce = function (key, name, props) {
+    if (once["k:" + key]) return; once["k:" + key] = 1; window.plTrack(name, props);
+  };
+  /* Simulated-ad slot actually on screen (plain builds that grant instantly). */
+  window.plAdSimNote = function (placement) {
+    try {
+      var zh = false;
+      try { zh = localStorage.getItem("playloop_lang") === "zh" || /^zh/i.test(document.documentElement.lang || ""); } catch (e) {}
+      var el = document.getElementById("plAdSim");
+      if (!el) {
+        el = document.createElement("div"); el.id = "plAdSim"; el.setAttribute("role", "status");
+        el.style.cssText = "position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9998;pointer-events:none;max-width:92vw;text-align:center;background:rgba(11,16,32,.94);border:1px solid #7ee0c0;color:#dff7ee;border-radius:999px;padding:7px 16px;font-size:13px;font-weight:700";
+        (document.body || document.documentElement).appendChild(el);
+      }
+      el.textContent = zh ? "模拟广告——这里不会显示真广告。" : "Simulated ad — no real ad is shown here.";
+      el.style.display = "block"; clearTimeout(el._t);
+      el._t = setTimeout(function () { el.style.display = "none"; }, 1200);
+    } catch (e) {}
+    window.plTrack("ad_impression", { slot: placement || "simulated_ad", placement: placement || "simulated_ad", simulated: true });
+  };
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) flush(); });
+  var first = false;
+  ["pointerdown", "touchstart", "keydown"].forEach(function (n) {
+    document.addEventListener(n, function (e) {
+      if (first) return; first = true; window.plTrack("first_input", { type: e.type });
+    }, true);
+  });
+  load();
+  window.plTrack("page_view", { path: location.pathname });
+})();
 </script>
+
 <style id="pl-p1-css">#pauseBtn,#btnPause,#pause,#muteBtn,#mute{position:relative;min-width:44px;min-height:44px}#pauseBtn::after,#btnPause::after,#pause::after,#muteBtn::after,#mute::after{content:"";position:absolute;left:50%;top:50%;width:100%;height:100%;min-width:48px;min-height:48px;transform:translate(-50%,-50%);background:transparent;pointer-events:auto}.pl-share{display:inline-flex;align-items:center;gap:6px;min-height:44px}</style>
 <style id="pl-p1-fixes">a[target="_blank"]{min-height:44px!important;display:inline-flex;align-items:center}#peek,#freeze,#lock,#ovBtn,.A{min-width:44px!important;min-height:44px!important}.overlay{background:#050814!important}@media(max-width:430px){.overlay{overflow:hidden!important}}</style><style id="pl-p21-portrait">
 @media (orientation:portrait) and (max-width:640px){
@@ -179,7 +276,130 @@ h1{margin:2px 0 0;font-size:clamp(24px,5vw,36px)}
   .controls button,.controls .ctl{min-height:44px;padding:6px 10px;font-size:12.5px}
   .mem{gap:6px}
 }
-</style><link rel="canonical" href="https://game.218060.xyz/games/memory-pairs.html"><meta property="og:site_name" content="PlayLoop Daily"><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "VideoGame", "name": "Memory Pairs", "alternateName": "记忆配对", "description": "Chain Expedition memory matching: clear 12 stations, draft tools such as Peek and Freeze, and merge relics every four stations.", "url": "https://game.218060.xyz/games/memory-pairs.html", "genre": "memory puzzle", "gamePlatform": "Web browser", "inLanguage": ["en", "zh-CN"], "image": "https://game.218060.xyz/games/memory-pairs-square.png", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "PlayLoop Daily", "url": "https://game.218060.xyz/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is Memory Pairs free to play?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Memory Pairs is completely free in your browser — no download, no sign-up, no account wall."}}, {"@type": "Question", "name": "How do I play Memory Pairs?", "acceptedAnswer": {"@type": "Answer", "text": "Flip two cards to find matching pairs before time runs out. Earn time, draft one of four tools after each station, and clear a match-3 ruins board every four stations."}}, {"@type": "Question", "name": "Does Memory Pairs work on phones?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Memory Pairs works with touch, mouse and keyboard on phone and desktop, in English and Chinese."}}]}]}</script></head><body><svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z" fill="currentColor" stroke="none"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1.2" fill="currentColor" stroke="none"/><rect x="14" y="4" width="4" height="16" rx="1.2" fill="currentColor" stroke="none"/></symbol><symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/><path d="M16 8.5a5 5 0 0 1 0 7M18.6 6a8.5 8.5 0 0 1 0 12"/></symbol><symbol id="i-muted" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/><path d="M16 9l5 6M21 9l-5 6"/></symbol><symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4 6.2 20.5l1.1-6.5L2.6 9.4l6.5-.9z" fill="currentColor" stroke="none"/></symbol><symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M10 17h4v3h-4z"/></symbol><symbol id="i-party" viewBox="0 0 24 24"><path d="M4 20l5-12 7 7z"/><path d="M13 4l1 2M18 5l-2 2M17 10l2 1M10 3l1 2M6 7l2 1"/></symbol><symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8C10 4 5 5 8 8M12 8c2-4 7-3 4 0"/></symbol><symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/></symbol><symbol id="i-revive" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></symbol><symbol id="i-gem" viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 10L2 10z"/><path d="M2 10h20M9 4l3 6 3-6"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.9-4M4 4v5h5"/><path d="M4 13a8 8 0 0 0 14.9 4M20 20v-5h-5"/></symbol><symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="currentColor" stroke="none"/></symbol><symbol id="i-diamond" viewBox="0 0 24 24"><path d="M12 3l7 9-7 9-7-9z" fill="currentColor" stroke="none"/></symbol><symbol id="i-magnet" viewBox="0 0 24 24"><path d="M6 4v8a6 6 0 0 0 12 0V4h-4v8a2 2 0 0 1-4 0V4z"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 10-13h-6z" fill="currentColor" stroke="none"/></symbol><symbol id="i-boom" viewBox="0 0 24 24"><path d="M12 2l2 5 5-2-2 5 4 3-5 1 1 5-5-2-4 3 1-5-5-1 4-3-3-5 5 2z" fill="currentColor" stroke="none"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2v20M4 6l16 12M20 6L4 18M12 4L9.5 2M12 4l2.5-2M12 20l-2.5 2M12 20l2.5 2M5 9l-3-1M19 15l3 1M19 9l3-1M5 15l-3 1"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol><symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 7h4l10 10h4M17 4l4 3-4 3M3 17h4l3-3.5M17 17h4l-4 3M14 10l3-3h4"/></symbol><symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21V4M6 5h12l-3 4 3 4H6"/></symbol><symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.6 0 2-1 1.5-2s0-2 1.5-2H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="8" cy="11" r="1.2" fill="currentColor"/><circle cx="12" cy="7.5" r="1.2" fill="currentColor"/><circle cx="16" cy="10" r="1.2" fill="currentColor"/></symbol></svg><main>
+</style><!-- pl-p4-seo -->
+<link rel="canonical" href="https://game.218060.xyz/games/memory-pairs.html">
+<meta property="og:site_name" content="PlayLoop Daily">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="1200">
+<meta property="og:image:alt" content="Memory Pairs cover art">
+<meta name="twitter:title" content="Memory Pairs | PlayLoop Daily">
+<meta name="twitter:description" content="Match through a chain of growing boards, earn time, pick tools, and clear a match-3 ruins every four boards. 记忆配对连闯不断变大的棋盘，赢时间、选道具，每四局清一座遗迹。">
+<meta name="twitter:image" content="https://game.218060.xyz/games/memory-pairs-square.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Memory Pairs","description":"Match through a chain of growing boards, earn time, pick tools, and clear a match-3 ruins every four boards. 记忆配对连闯不断变大的棋盘，赢时间、选道具，每四局清一座遗迹。","url":"https://game.218060.xyz/games/memory-pairs.html","image":"https://game.218060.xyz/games/memory-pairs-square.png","genre":"Puzzle","gamePlatform":"Web browser","inLanguage":["en","zh"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"PlayLoop Daily"}}</script>
+</head><body>
+<script id="pl-p0">
+/* P0 performance: background pause (rAF/interval/timeout/audio gated while hidden,
+   resume timestamp offset so no dt jump), idle-state frame throttle (menu/pause
+   ~1fps, wake on input), prefers-reduced-motion CSS + live flag.
+   No new storage keys, no new strings, no events fired. */
+(function(){
+"use strict";
+if(window.__plP0)return;
+var mq=window.matchMedia?matchMedia("(prefers-reduced-motion: reduce)"):null;
+var P=window.__plP0={reduced:!!(mq&&mq.matches),frames:0,hiddenSkips:0,idleSkips:0,version:"p0-20270101"};
+function applyReduced(){P.reduced=!!(mq&&mq.matches);try{document.documentElement.classList.toggle("pl-reduced",P.reduced);}catch(e){}}
+if(mq&&mq.addEventListener)mq.addEventListener("change",applyReduced);
+try{var st=document.createElement("style");st.id="pl-p0-css";
+st.textContent="@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}"
++".pl-reduced *, .pl-reduced *::before, .pl-reduced *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}";
+(document.head||document.documentElement).appendChild(st);}catch(e){}
+applyReduced();
+
+var nativeRaf=window.requestAnimationFrame.bind(window);
+var nativeCancel=window.cancelAnimationFrame?window.cancelAnimationFrame.bind(window):function(){};
+var nativeSI=window.setInterval.bind(window),nativeCI=window.clearInterval.bind(window);
+var nativeST=window.setTimeout.bind(window),nativeCT=window.clearTimeout.bind(window);
+var hiddenSince=0,offset=0,lastInvoke=0,wakeUntil=performance.now()+1000;
+var queue={},nextId=1,polling=false;
+
+function isIdle(){try{return !!(window.__plP0Idle&&window.__plP0Idle());}catch(e){return false;}}
+function poll(ts){
+  polling=false;
+  var ids=Object.keys(queue);
+  if(!ids.length)return;
+  if(document.hidden){P.hiddenSkips++;polling=true;nativeRaf(poll);return;}
+  var now=performance.now();
+  if(now>=wakeUntil&&isIdle()&&now-lastInvoke<1000){P.idleSkips++;polling=true;nativeRaf(poll);return;}
+  lastInvoke=now;
+  var cbs=ids.map(function(id){var cb=queue[id];delete queue[id];return cb;});
+  for(var i=0;i<cbs.length;i++){P.frames++;try{cbs[i](ts-offset);}catch(e){setTimeout(function(){throw e;},0);}}
+  if(Object.keys(queue).length&&!polling){polling=true;nativeRaf(poll);}
+}
+window.requestAnimationFrame=function(cb){
+  var id=nextId++;queue[id]=cb;
+  if(!polling){polling=true;nativeRaf(poll);}
+  return id;
+};
+window.cancelAnimationFrame=function(id){delete queue[id];};
+
+window.setInterval=function(cb,delay){
+  if(typeof cb!=="function")return nativeSI(cb,delay);
+  var last=0,args=Array.prototype.slice.call(arguments,2);
+  return nativeSI(function(){
+    if(document.hidden){P.hiddenSkips++;return;}
+    var now=performance.now();
+    if(delay<=50&&now>=wakeUntil&&isIdle()&&now-last<1000){P.idleSkips++;return;}
+    last=now;cb.apply(null,args);
+  },delay);
+};
+window.clearInterval=function(id){nativeCI(id);};
+
+var timeoutMap={};
+window.setTimeout=function(cb,delay){
+  if(typeof cb!=="function")return nativeST(cb,delay);
+  var args=Array.prototype.slice.call(arguments,2),token=nextId++;
+  var arm=function(ms){timeoutMap[token]=nativeST(function(){
+    if(document.hidden){P.hiddenSkips++;arm(200);return;}
+    delete timeoutMap[token];cb.apply(null,args);
+  },ms);};
+  arm(delay||0);
+  return token;
+};
+window.clearTimeout=function(token){
+  if(timeoutMap[token]!=null){nativeCT(timeoutMap[token]);delete timeoutMap[token];}
+  else nativeCT(token);
+};
+
+/* audio: pause HTMLAudio + suspend WebAudio while hidden, resume only what we paused */
+var mediaEls=[],audioCtxs=[],pausedMedia=[],suspendedCtxs=[];
+function regMedia(el){if(el&&mediaEls.indexOf(el)<0)mediaEls.push(el);}
+try{
+  var NativeAudio=window.Audio;
+  if(NativeAudio){window.Audio=function(src){var a=src!=null?new NativeAudio(src):new NativeAudio();regMedia(a);return a;};window.Audio.prototype=NativeAudio.prototype;}
+  if(window.HTMLMediaElement){var play=HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play=function(){regMedia(this);return play.apply(this,arguments);};}
+  ["AudioContext","webkitAudioContext"].forEach(function(name){
+    var AC=window[name];if(!AC)return;
+    var Wrapped=function(){var c=new AC();audioCtxs.push(c);return c;};
+    Wrapped.prototype=AC.prototype;window[name]=Wrapped;
+  });
+}catch(e){}
+
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden){
+    if(hiddenSince)return; /* idempotent: duplicate hidden never double-pauses */
+    hiddenSince=performance.now();
+    pausedMedia=mediaEls.filter(function(a){return a&&!a.paused&&!a.ended;});
+    pausedMedia.forEach(function(a){try{a.pause();}catch(e){}});
+    suspendedCtxs=audioCtxs.filter(function(c){return c&&c.state==="running";});
+    suspendedCtxs.forEach(function(c){try{c.suspend();}catch(e){}});
+  }else{
+    if(!hiddenSince)return; /* resume without a pause is a no-op: no duplicate resume */
+    offset+=performance.now()-hiddenSince;hiddenSince=0;wakeUntil=performance.now()+600;lastInvoke=0;
+    var pm=pausedMedia;pausedMedia=[];
+    pm.forEach(function(a){try{var p=a.play();if(p&&p.catch)p.catch(function(){});}catch(e){}});
+    var sc=suspendedCtxs;suspendedCtxs=[];
+    sc.forEach(function(c){try{c.resume();}catch(e){}});
+  }
+});
+["pointerdown","pointermove","touchstart","keydown","click","resize","orientationchange"].forEach(function(n){
+  window.addEventListener(n,function(){wakeUntil=performance.now()+600;},{passive:true,capture:true});
+});
+})();
+</script>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z" fill="currentColor" stroke="none"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1.2" fill="currentColor" stroke="none"/><rect x="14" y="4" width="4" height="16" rx="1.2" fill="currentColor" stroke="none"/></symbol><symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/><path d="M16 8.5a5 5 0 0 1 0 7M18.6 6a8.5 8.5 0 0 1 0 12"/></symbol><symbol id="i-muted" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/><path d="M16 9l5 6M21 9l-5 6"/></symbol><symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4 6.2 20.5l1.1-6.5L2.6 9.4l6.5-.9z" fill="currentColor" stroke="none"/></symbol><symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M10 17h4v3h-4z"/></symbol><symbol id="i-party" viewBox="0 0 24 24"><path d="M4 20l5-12 7 7z"/><path d="M13 4l1 2M18 5l-2 2M17 10l2 1M10 3l1 2M6 7l2 1"/></symbol><symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8C10 4 5 5 8 8M12 8c2-4 7-3 4 0"/></symbol><symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/></symbol><symbol id="i-revive" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></symbol><symbol id="i-gem" viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 10L2 10z"/><path d="M2 10h20M9 4l3 6 3-6"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.9-4M4 4v5h5"/><path d="M4 13a8 8 0 0 0 14.9 4M20 20v-5h-5"/></symbol><symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="currentColor" stroke="none"/></symbol><symbol id="i-diamond" viewBox="0 0 24 24"><path d="M12 3l7 9-7 9-7-9z" fill="currentColor" stroke="none"/></symbol><symbol id="i-magnet" viewBox="0 0 24 24"><path d="M6 4v8a6 6 0 0 0 12 0V4h-4v8a2 2 0 0 1-4 0V4z"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 10-13h-6z" fill="currentColor" stroke="none"/></symbol><symbol id="i-boom" viewBox="0 0 24 24"><path d="M12 2l2 5 5-2-2 5 4 3-5 1 1 5-5-2-4 3 1-5-5-1 4-3-3-5 5 2z" fill="currentColor" stroke="none"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2v20M4 6l16 12M20 6L4 18M12 4L9.5 2M12 4l2.5-2M12 20l-2.5 2M12 20l2.5 2M5 9l-3-1M19 15l3 1M19 9l3-1M5 15l-3 1"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol><symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 7h4l10 10h4M17 4l4 3-4 3M3 17h4l3-3.5M17 17h4l-4 3M14 10l3-3h4"/></symbol><symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21V4M6 5h12l-3 4 3 4H6"/></symbol><symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.6 0 2-1 1.5-2s0-2 1.5-2H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="8" cy="11" r="1.2" fill="currentColor"/><circle cx="12" cy="7.5" r="1.2" fill="currentColor"/><circle cx="16" cy="10" r="1.2" fill="currentColor"/></symbol></svg><main>
 <h1>Memory <span>Pairs</span></h1>
 <p class="sub"><span data-i18n="sub_1">Chain Expedition — </span><span data-i18n="sub_2">grow the board, bank time, pick tools, break the ruins.</span></p>
 <div class="panel">
@@ -257,7 +477,7 @@ $("langZh").onclick=()=>{setLang("zh",true);playSfx("click")};
 
 /* ================= V4 audio: real CC0 ogg assets (audio/memory-pairs/), one volume controller ================= */
 const AUDIO_DIR="audio/memory-pairs/";
-const SFX_FILES={flip:"flip.ogg",match:"match.ogg",miss:"miss.ogg",clear:"clear.ogg",tool:"tool.ogg",pick:"pick.ogg",click:"click.ogg",win:"win.ogg",fail:"fail.ogg",tick:"tick.ogg"};
+const SFX_FILES={}; /* P0: sfx files not shipped (only bgm.ogg); empty map = no 404, audible result unchanged */
 let muted=store.get("muted",false);
 const snd={platform:true,ad:false,hidden:document.hidden,held:false};
 const __sfxPool={};
@@ -294,8 +514,8 @@ function celebrate(){const colors=["#37e0a0","#4dc3ff","#ffb84d","#ff7d9c","#ffe
  for(let i=0;i<70;i++){const d=document.createElement("div");d.className="confetti";d.style.left=Math.random()*100+"vw";d.style.background=colors[i%colors.length];d.style.animationDelay=(Math.random()*.5)+"s";document.body.appendChild(d);setTimeout(()=>d.remove(),3000)}}
 function panelShake(){const p=document.querySelector(".panel");if(!p)return;p.classList.remove("shaking");void p.offsetWidth;p.classList.add("shaking")}
 
-function adBreak(p){/* injected: interstitial at a natural break */}
-function adReward(p,fn){/* injected: rewarded ad, grant on rewarded state */ try{fn()}catch(e){}}
+function adBreak(p){/* P3: simulated slot actually shown, then counted */ if(window.plAdSimNote)plAdSimNote(p);}
+function adReward(p,fn){/* P3: simulated slot shown; reward still granted */ if(window.plAdSimNote)plAdSimNote(p); try{fn()}catch(e){}}
 function adBanner(on,p){/* injected: banner on idle screens */}
 
 /* ---------- RNG / daily ---------- */
@@ -557,7 +777,7 @@ function recommendTool(opts){
 }
 function draftCards(opts,rec){return opts.map(g=>'<div role="button" tabindex="0" aria-label="'+t("draft_pick_aria",{name:t(TOOLS[g].nm),desc:t(TOOLS[g].ds)})+'" class="dcard'+(rec===g?' rec':'')+'" data-tool="'+g+'">'+(rec===g?'<div class="recTag">'+t("recommended")+'</div>':'')+'<div class="ic">'+TOOLS[g].ic+'</div><div class="nm">'+t(TOOLS[g].nm)+'</div><div class="ds">'+t(TOOLS[g].ds)+'</div></div>').join("")}
 function wireDraft(){document.querySelectorAll("[data-tool]").forEach(el=>{
- const pick=()=>{tools[el.dataset.tool]++;playSfx("pick");hideOverlay();stopIdx++;startBoard()};
+ const pick=()=>{window.plTrack&&window.plTrack('tool_pick',{tool:el.dataset.tool,stop:stopIdx+1});tools[el.dataset.tool]++;playSfx("pick");hideOverlay();stopIdx++;startBoard()};
  el.onclick=pick;el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick()}}})}
 function clearBoard(){
  if(isDaily&&window.plDaily){ plDaily.mark("pl_daily_memory"); try{plDailyLine();}catch(e){} }
@@ -566,7 +786,8 @@ function clearBoard(){
  const remain=Math.max(0,Math.ceil(remainMs/1000));
  const isCp=(stopIdx+1)%4===0;
  let bonus=0;
- if(isCp){bonus=CP_BONUS;checkpointsHit++;telemetry("checkpoints")}
+ if(isCp){bonus=CP_BONUS;checkpointsHit++;telemetry("checkpoints");window.plTrack&&window.plTrack('checkpoint_clear',{stop:stopIdx+1,hit:checkpointsHit})}
+ window.plTrack&&window.plTrack('board_clear',{stop:stopIdx+1,remain:remain,checkpoint:!!isCp});
  banked+=remain+bonus;telemetry("boardsCleared");
  if(stopIdx===CHAIN.length-1){winRun();return}
  adBreak("board_completed");celebrate();
@@ -614,7 +835,7 @@ function failBoard(){
   '<button id="revive" style="font-size:13px;padding:7px 14px">'+ico("revive")+" "+t("revive_btn")+"</button>"+
   '<button id="dbl" style="font-size:13px;padding:7px 14px">'+ico("gem")+" "+t("double_btn")+"</button></div>"+
   '<div style="font-size:12px;color:var(--mut);margin-top:4px">'+t("ads_optional")+"</div>"+
-  '<div style="margin-top:8px"><button id="shareBtn" class="ghost pl-share" style="font-size:13px;padding:7px 14px" data-share-text="'+t("share_text",{stops:stopIdx,score:banked}).replace(/"/g,"&quot;")+'" onclick="window.plShare({title:document.title,text:this.dataset.shareText})">'+t("share_btn")+'</button></div>',
+  '<div style="margin-top:8px"><button id="shareBtn" class="ghost pl-share" style="font-size:13px;padding:7px 14px" data-share-text="'+t("share_text",{stops:stopIdx,score:banked}).replace(/"/g,"&quot;")+'" onclick="window.plShare({title:document.title,text:this.dataset.shareText,url:\'https://game.218060.xyz/games/memory-pairs.html\',onDone:function(m){if(m===\'copied\'&&window.plShareToast)plShareToast();}})">'+t("share_btn")+'</button></div>',
   t("new_expedition"),()=>startRun(isDaily),"refresh");
  const rv=$("revive"),dbl=$("dbl");
  if(reviveUsed)rv.classList.add("hidden");
@@ -869,98 +1090,114 @@ runSeed=12345;toolOrder=seededShuffle([...TOOL_IDS],runSeed);hud();if(!restoreRu
   };
 })();
 </script>
-<script id="pl-feedback">
-/* PlayLoop one-tap feedback: button + panel, sends via the player's mail app. */
+<style id="pl-big-p1-css">#pauseBtn,#mute{position:relative}</style>
+<script id="pl-big-p1">
+/* Big-task P1: share toast + rotate-hint auto-hide (no storage, pointer-events none toast) */
 (function(){
-  var zh=false; try{ var s=localStorage.getItem('playloop_lang'); zh = s? s==='zh' : /^zh/i.test(navigator.language||''); }catch(e){ zh=/^zh/i.test(navigator.language||''); }
-  var T = zh? {btn:'反馈',title:'反馈问题',ph:'哪里不好玩？哪个按钮点不开？写在这里…',bug:'有问题',idea:'建议',other:'其他',send:'用邮件发送',copy:'复制反馈',copied:'已复制，粘贴到任意地方发给我们',close:'关闭',hint:'发送会打开你的邮件应用，收件人已填好。文本反馈即可，也可在邮件里附截图（本站不设上传口）。'}
-            : {btn:'Feedback',title:'Send feedback',ph:'What broke? Which button did nothing? Tell us…',bug:'Bug',idea:'Idea',other:'Other',send:'Send by email',copy:'Copy feedback',copied:'Copied — paste it anywhere to reach us',close:'Close',hint:'Sending opens your mail app with the address filled in. Text is fine — you can attach a screenshot in your mail app (no uploads here).'};
-  var css='#plFbBtn{position:fixed;left:6px;top:50%;transform:translateY(-50%);z-index:99990;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:rgba(20,16,34,.82);color:#fff;font:700 14px system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.35)}'
-    +'#plFbBtn:active{transform:translateY(-50%) scale(.96)}'
-    +'#plFbPanel{position:fixed;inset:0;z-index:99991;display:none;align-items:center;justify-content:center;background:rgba(10,8,20,.62)}'
-    +'#plFbCard{width:min(92vw,420px);background:#221a38;color:#fff7ea;border:1px solid #6d4c9e;border-radius:16px;padding:16px;font:14px system-ui,sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.5)}'
-    +'#plFbCard h3{margin:0 0 10px;font-size:17px;color:#ffd23f}'
-    +'#plFbCats{display:flex;gap:8px;margin-bottom:10px}'
-    +'#plFbCats button{flex:1;min-height:44px;border-radius:10px;border:1px solid #6d4c9e;background:#33254f;color:#fff7ea;font-weight:700;cursor:pointer}'
-    +'#plFbCats button.on{background:#ffd23f;color:#2b1d3a;border-color:#ffd23f}'
-    +'#plFbText{width:100%;box-sizing:border-box;min-height:96px;border-radius:10px;border:1px solid #6d4c9e;background:#171126;color:#fff7ea;padding:10px;font:14px system-ui,sans-serif;resize:vertical}'
-    +'#plFbHint{font-size:12px;color:#cbbde6;margin:8px 0}'
-    +'#plFbRow{display:flex;gap:8px;flex-wrap:wrap}'
-    +'#plFbRow button{min-height:44px;border-radius:10px;border:0;padding:8px 14px;font-weight:700;cursor:pointer;background:#ff8a3d;color:#2b1d3a}'
-    +'#plFbRow button.ghost{background:#33254f;color:#fff7ea;border:1px solid #6d4c9e}'
-    +'#plFbMsg{font-size:13px;color:#8fe3c0;margin-top:8px;min-height:18px}';
-  var st=document.createElement('style'); st.textContent=css; document.head.appendChild(st);
-  var btn=document.createElement('button'); btn.id='plFbBtn'; btn.type='button'; btn.textContent='💬 '+T.btn; btn.setAttribute('aria-label',T.title);
-  var panel=document.createElement('div'); panel.id='plFbPanel'; panel.setAttribute('role','dialog'); panel.setAttribute('aria-label',T.title);
-  panel.innerHTML='<div id="plFbCard"><h3>'+T.title+' · '+document.title+'</h3>'
-    +'<div id="plFbCats"><button type="button" data-cat="bug" class="on">'+T.bug+'</button><button type="button" data-cat="idea">'+T.idea+'</button><button type="button" data-cat="other">'+T.other+'</button></div>'
-    +'<textarea id="plFbText" placeholder="'+T.ph+'"></textarea>'
-    +'<p id="plFbHint">'+T.hint+'</p>'
-    +'<div id="plFbRow"><button type="button" id="plFbSend">'+T.send+'</button><button type="button" id="plFbCopy" class="ghost">'+T.copy+'</button><button type="button" id="plFbClose" class="ghost">'+T.close+'</button></div>'
-    +'<div id="plFbMsg"></div></div>';
-  document.body.appendChild(btn); document.body.appendChild(panel);
-  var cat='bug';
-  function track(n){ try{ if(window.plTrack) window.plTrack(n,{game:document.title}); }catch(e){} }
-  function body(){
-    var txt=document.getElementById('plFbText').value.trim();
-    return txt+'\n\n---\nGame: '+document.title+'\nType: '+cat+'\nPage: '+location.href+'\nScreen: '+innerWidth+'x'+innerHeight+'\nLang: '+(navigator.language||'')+'\nUA: '+navigator.userAgent+'\nTime: '+new Date().toISOString();
-  }
-  btn.addEventListener('click',function(){ panel.style.display='flex'; track('feedback_open'); setTimeout(function(){document.getElementById('plFbText').focus();},50); });
-  panel.addEventListener('click',function(e){ if(e.target===panel) panel.style.display='none'; });
-  document.getElementById('plFbClose').addEventListener('click',function(){ panel.style.display='none'; });
-  document.getElementById('plFbCats').addEventListener('click',function(e){ var b=e.target.closest('[data-cat]'); if(!b)return; cat=b.getAttribute('data-cat');
-    panel.querySelectorAll('[data-cat]').forEach(function(x){x.classList.toggle('on',x===b);}); });
-  document.getElementById('plFbSend').addEventListener('click',function(){ track('feedback_send');
-    location.href='mailto:'+['muse0n','outlook.com'].join('@')+'?subject='+encodeURIComponent('[PlayLoop] '+document.title+' - '+cat)+'&body='+encodeURIComponent(body()); });
-  document.getElementById('plFbCopy').addEventListener('click',function(){ track('feedback_copy');
-    var done=function(){ document.getElementById('plFbMsg').textContent=T.copied; };
-    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(body()).then(done,function(){window.prompt(T.copy,body());});
-    else window.prompt(T.copy,body()); });
-  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&panel.style.display==='flex'){ panel.style.display='none'; e.stopPropagation(); } },true);
+  window.plShareToast=function(){
+    var lang='';try{lang=localStorage.getItem('playloop_lang')||'';}catch(e){}
+    var zh=lang==='zh'||(!lang&&/^zh/i.test(document.documentElement.lang||navigator.language||''));
+    var el=document.getElementById('pl-share-toast');
+    if(!el){el=document.createElement('div');el.id='pl-share-toast';el.setAttribute('role','status');
+      el.style.cssText='position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:99999;'+
+      'background:rgba(12,20,40,.94);color:#fff;border:1px solid #5b86c9;border-radius:999px;'+
+      'padding:9px 18px;font:600 14px system-ui,sans-serif;pointer-events:none;opacity:0;transition:opacity .18s';
+      document.body.appendChild(el);}
+    el.textContent=zh?'\u94fe\u63a5\u5df2\u590d\u5236\uff01':'Link copied!';
+    el.style.opacity='1';clearTimeout(el._t);
+    el._t=setTimeout(function(){el.style.opacity='0';},2200);
+  };
+  var rot=document.getElementById('p0rotate');
+  if(rot){var hide=function(){rot.style.display='none';};
+    setTimeout(hide,8000);
+    rot.addEventListener('click',function(){setTimeout(hide,400);});}
 })();
 </script>
+<script id="pl-ret">
+(function(){var C={"g": "memory", "daily": "#dailyBtn2", "start": "#ovBtn", "goals": [["plays", 2, ["Play 2 boards", "玩2盘"]], ["completes", 1, ["Clear 1 board", "清完1盘"]], ["checkpoint_clear", 1, ["Clear 1 checkpoint", "通过1个检查点"]]], "prec": ["Sharp Memory", "记忆高手", "checkpoint_clear", 3], "coll": ["Tool Collector", "道具收集者", "tool_pick", 5], "tut": [["Tap Play / Daily", "点开始或每日"], ["Flip two cards to match", "翻两张牌配对"], ["Clear the board before moves end", "步数用完前清盘"]], "chain": null},K='pl_daily',D=document,W=window;
+function utc(d){return (d||new Date()).toISOString().slice(0,10)}
+function seed(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function load(){try{return JSON.parse(localStorage.getItem(K)||'{}')}catch(e){return{}}}
+var S=load(),R=S.ret||(S.ret={m:{},b:{},coins:0,streak:0,last:'',day:'',dp:0,done:'',tut:0,chain:0});
+var zh=false;try{var l=localStorage.getItem('playloop_lang');zh=l==='zh'||(!l&&/^zh/i.test(D.documentElement.lang||navigator.language||''))}catch(e){}
+function T(a){return zh?a[1]:a[0]}
+function save(){S.ret=R;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+var today=utc(),sd=seed(C.g+today),goal=C.goals[sd%C.goals.length];
+if(R.day!==today){R.day=today;R.dp=0}
+var B=[['first',['First Play','首玩'],2,'plays',1],['win1',['First Clear','首次通关'],3,'completes',1],
+['daily1',['Daily Done','每日达成'],3,'daily',1],['streak3',['3-Day Streak','连胜3天'],5,'streak',3],
+['plays10',['Regular ×10','常客10局'],5,'plays',10],['win5',['Clear ×5','通关5次'],8,'completes',5],
+['prec',[C.prec[0],C.prec[1]],5,C.prec[2],C.prec[3]],['coll',[C.coll[0],C.coll[1]],5,C.coll[2],C.coll[3]],
+['plays25',['Devoted ×25','忠实25局'],8,'plays',25],['win15',['Master ×15','高手15次'],10,'completes',15]];
+var css=D.createElement('style');css.textContent='#plRet{position:fixed;left:8px;bottom:8px;z-index:9998;font:12px system-ui}'+
+'#plRet button{min-height:44px;border-radius:22px;background:#111c;color:#fff;padding:6px 12px;cursor:pointer}'+
+'#plRetP{display:none;max-width:min(320px,86vw);background:#111e;border-radius:12px;padding:10px;margin-bottom:6px;line-height:1.5}'+
+'#plRetT{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:9999;background:#111e;color:#fff;border-radius:10px;padding:8px 14px;font:13px system-ui;display:none;max-width:88vw;text-align:center}'+
+'#plTut{position:fixed;left:50%;bottom:118px;transform:translateX(-50%);z-index:9997;background:#111d;color:#fff;border-radius:10px;padding:8px 12px;font:13px system-ui;display:none;max-width:88vw;text-align:center}'+
+'#plTut button{min-height:44px;margin-left:8px;border-radius:8px;background:#333;color:#fff;padding:4px 12px}';
+D.head.appendChild(css);
+var box=D.createElement('div');box.id='plRet';
+box.innerHTML='<div id="plRetP"></div><button id="plRetB" type="button"></button>';
+var toast=D.createElement('div');toast.id='plRetT';
+var tut=D.createElement('div');tut.id='plTut';
+function mount(){if(!D.body)return setTimeout(mount,50);D.body.appendChild(box);D.body.appendChild(toast);D.body.appendChild(tut);render();startTut()}
+var tt=0;function showToast(x){toast.textContent=x;toast.style.display='block';clearTimeout(tt);tt=setTimeout(function(){toast.style.display='none'},2600)}
+function nb(){return Object.keys(R.b).length}
+function render(){var b=D.getElementById('plRetB');if(!b)return;
+ b.textContent=(zh?'每日 · 连胜 ':'Daily·Streak ')+R.streak+(zh?' · 勋章 ':'·Badges ')+nb()+'/10';
+ var p=D.getElementById('plRetP'),done=R.done===today;
+ var h='<b>'+(zh?'今日目标（UTC ':'Daily goal (UTC ')+today+' · #'+(sd%10000)+')</b><br>'+T(goal[2])+' '+Math.min(R.dp,goal[1])+'/'+goal[1]+(done?(zh?' ✓ 已完成':' ✓ done'):'')+
+ '<br>'+(zh?'连胜 ':'Streak ')+R.streak+(zh?' 天 · 奖励币 ':'d · Coins ')+R.coins+'<br>'+
+ B.map(function(x){return (R.b[x[0]]?'★':'☆')+T(x[1])}).join(' · ');
+ if(C.chain)h+='<br><b>'+T(C.chain[0])+'</b> '+R.chain+'/'+C.chain[2]+(C.chain[3]?' · '+C.chain[3].map(function(n,i){return (R.chain>i?'★':'☆')+T(n)}).join(' '):'');
+ h+='<br><button id="plRetGo" type="button">'+(zh?'开始今日局':'Play today')+'</button>';
+ p.innerHTML=h;var g=D.getElementById('plRetGo');
+ if(g)g.onclick=function(){p.style.display='none';var e=C.daily&&D.querySelector(C.daily);if(!e&&C.start)e=D.querySelector(C.start);if(e)e.click();else showToast(T(goal[2]))};}
+box.onclick=function(e){if(e.target.id==='plRetB'){var p=D.getElementById('plRetP');p.style.display=p.style.display==='block'?'none':'block';render()}};
+function award(){B.forEach(function(x){if(!R.b[x[0]]&&(R.m[x[3]]||0)>=x[4]){R.b[x[0]]=today;R.coins+=x[2];save();
+ showToast((zh?'勋章解锁：':'Badge: ')+T(x[1])+' +'+x[2]);if(W.plTrack)W.plTrack('badge_unlock',{id:x[0],reward:x[2]})}});render()}
+function bump(m,n){if(D.hidden)return;R.m[m]=(R.m[m]||0)+(n||1);
+ if(R.done!==today&&m===goal[0]){R.dp+=(n||1);if(R.dp>=goal[1]){R.done=today;R.m.daily=(R.m.daily||0)+1;
+  var y=utc(new Date(Date.now()-864e5));R.streak=(R.last===y)?R.streak+1:1;R.last=today;R.coins+=3;
+  showToast((zh?'每日目标完成！连胜 ':'Daily done! Streak ')+R.streak+' +3');
+  if(W.plTrack)W.plTrack('daily_goal_complete',{streak:R.streak,seed:sd%10000})}}
+ if(C.chain&&m===C.chain[1]){var before=R.chain;R.chain=Math.min(C.chain[2],(R.m[m]||0));
+  if(R.chain>before){R.coins+=2;showToast(T(C.chain[0])+' '+R.chain+'/'+C.chain[2]+' +2')}}
+ save();award()}
+var lastPlay=0,orig=W.plTrack;
+W.plTrack=function(ev,p){var r=orig?orig(ev,p):undefined;
+ if(ev==='game_start'){var n=Date.now();if(n-lastPlay>1200){lastPlay=n;bump('plays')}}
+ else if(ev==='game_complete')bump('completes');
+ else if(ev==='share_click')bump('shares');
+ else if(C.prec[2]===ev||C.coll[2]===ev||(C.chain&&C.chain[1]===ev))bump(ev);
+ return r};
+var step=0;
+function startTut(){if(R.tut)return;step=0;showStep()}
+function showStep(){if(step>=3){tut.style.display='none';R.tut=1;save();return}
+ tut.innerHTML=(step+1)+'/3 '+T(C.tut[step])+'<button id="plTutN" type="button">'+(zh?'下一步':'Next')+'</button><button id="plTutS" type="button">'+(zh?'跳过':'Skip')+'</button>';
+ tut.style.display='block';
+ D.getElementById('plTutN').onclick=function(){step++;showStep()};
+ D.getElementById('plTutS').onclick=function(){step=3;showStep();if(W.plTrack)W.plTrack('tutorial_skip',{via:'pl-ret'})}}
+['pointerdown','keydown'].forEach(function(n){D.addEventListener(n,function(e){
+ if(R.tut||step>=3)return;if(e.target&&e.target.closest&&e.target.closest('#plTut,#plRet'))return;
+ step++;showStep()},true)});
+W.plRet={seedFor:function(d){return seed(C.g+d)},goalFor:function(d){var s=seed(C.g+d);return{seed:s,goal:C.goals[s%C.goals.length]}},
+ state:function(){return JSON.parse(JSON.stringify(R))},bump:bump,badges:B,goal:goal,today:today};
+mount();})();
+</script>
+
 <style id="pl-fb-pos">#plFbBtn{top:70%}</style><section class="pl-about-game"><h2>Memory Pairs · 记忆配对</h2><p>Chain Expedition memory matching: clear 12 stations, draft tools such as Peek and Freeze, and merge relics every four stations.</p><p>记忆配对远征：连过 12 站，抽透视、冻结等道具，每 4 站合成遗迹。</p><p>Flip two cards to find matching pairs before time runs out. Earn time, draft one of four tools after each station, and clear a match-3 ruins board every four stations.</p><p>翻开两张牌找配对，赶在时间耗尽前清完。赚取时间、每站后抽道具，每 4 站还有三消遗迹关。</p>
 <p>Free browser game, no download, no sign-up. 免费网页游戏，免下载、免注册。Feedback / 商务合作: <a href="#" class="pl-mail">muse0n#outlook.com</a>（#改@ / replace # with @）</p></section>
-<style>#plNextBtn{position:fixed;left:6px;top:calc(50% + 56px);z-index:99990;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:rgba(20,16,34,.82);color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer}
-#plNextPanel{position:fixed;left:6px;top:calc(50% + 108px);z-index:99991;display:none;gap:8px;background:rgba(16,13,30,.94);border:1px solid rgba(255,255,255,.3);border-radius:14px;padding:10px;max-width:min(92vw,340px)}
-#plNextPanel.open{display:flex;flex-direction:column}
-#plNextPanel .plNextH{color:#fff;font:700 13px system-ui,sans-serif}
-#plNextPanel a.pl-next-link{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:600 14px system-ui,sans-serif;background:rgba(255,255,255,.08);border-radius:10px;padding:6px 10px 6px 6px;min-height:44px}
-#plNextPanel a.pl-next-link img{width:40px;height:40px;border-radius:8px;object-fit:cover}
-#plNextPanel a.pl-next-link small{display:block;font-weight:400;opacity:.75}
-.pl-about-game{max-width:760px;margin:24px auto;padding:0 20px 32px;font-family:system-ui,sans-serif;line-height:1.7}</style>
-<button type="button" id="plNextBtn" aria-expanded="false">▶ Play next</button>
-<nav id="plNextPanel" aria-label="Play next"><span class="plNextH">Play next · 接着玩</span><a class="pl-next-link" data-next="kitty-trail" href="https://game.218060.xyz/games/kitty-trail.html"><img src="https://game.218060.xyz/games/kitty-trail-square.png" alt="" width="40" height="40" loading="lazy"><span>Kitty Trail<small>猫咪小径 · puzzle</small></span></a><a class="pl-next-link" data-next="marginalia" href="https://game.218060.xyz/games/marginalia.html"><img src="https://game.218060.xyz/games/marginalia-square.png" alt="" width="40" height="40" loading="lazy"><span>Marginalia<small>页边小记 · merge puzzle</small></span></a><a class="pl-next-link" data-next="star-breaker" href="https://game.218060.xyz/games/star-breaker.html"><img src="https://game.218060.xyz/games/star-breaker-square.png" alt="" width="40" height="40" loading="lazy"><span>Star Breaker<small>星星打砖块 · reaction arcade</small></span></a></nav>
-<script>(function(){"use strict";window.plTrack=window.plTrack||function(n,p){try{if(window.umami&&typeof window.umami.track==='function')window.umami.track(n,p||{});}catch(e){}};
-window.plDay=function(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
-window.plPts=function(){try{return JSON.parse(localStorage.getItem('pl_points'))||{}}catch(e){return{}}};
-window.plPtsSave=function(o){try{localStorage.setItem('pl_points',JSON.stringify(o));}catch(e){}};
-window.plAward=function(n,why){var o=plPts();o.pts=(o.pts||0)+n;plPtsSave(o);plTrack('points_earned',{points:n,why:why,total:o.pts});return o;};
-window.plCheckin=function(){var o=plPts(),t=plDay();if(o.lastCheck===t)return o;
- var y=new Date(Date.now()-864e5),ys=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();
- o.streak=(o.lastCheck===ys)?(o.streak||0)+1:1;o.lastCheck=t;o.pts=(o.pts||0)+5;plPtsSave(o);
- plTrack('daily_checkin',{streak:o.streak});plTrack('points_earned',{points:5,why:'checkin',total:o.pts});return o;};
-window.plGameStart=function(slug){var o=plPts(),t=plDay();o.seen=o.seen||{};
- if(!o.seen[slug]){o.seen[slug]=1;o.pts=(o.pts||0)+10;plTrack('points_earned',{points:10,why:'new_game',game:slug,total:o.pts});}
- if(!o.today||o.today.day!==t)o.today={day:t,slugs:[],quest:0};
- if(o.today.slugs.indexOf(slug)<0)o.today.slugs.push(slug);
- if(o.today.slugs.length>=3&&!o.today.quest){o.today.quest=1;o.pts=(o.pts||0)+15;
-  plTrack('daily_quest_complete',{quest:'play_3_games'});plTrack('points_earned',{points:15,why:'daily_quest',total:o.pts});}
- plPtsSave(o);return o;};
-window.plBadge=function(pts){return pts>=300?['Loop Legend','循环传奇']:pts>=150?['Daily Regular','每日常客']:pts>=50?['Getting Warm','渐入佳境']:['New Player','新玩家'];};
 
-var SLUG="memory-pairs";
-try{var r=JSON.parse(localStorage.getItem('pl_recent'))||[];r=r.filter(function(x){return x&&x.slug!==SLUG;});
-r.unshift({slug:SLUG,t:Date.now()});localStorage.setItem('pl_recent',JSON.stringify(r.slice(0,6)));}catch(e){}
-var started=false;function start(){if(started)return;started=true;plGameStart(SLUG);}
-document.addEventListener('pointerdown',start,{once:true});document.addEventListener('keydown',start,{once:true});
-var btn=document.getElementById('plNextBtn'),panel=document.getElementById('plNextPanel');
-var zh=(localStorage.getItem('playloop_lang')==='zh')||((navigator.language||'').toLowerCase().indexOf('zh')===0&&localStorage.getItem('playloop_lang')!=='en');
-btn.textContent=zh?'▶ 接着玩':'▶ Play next';
-btn.addEventListener('click',function(){var open=panel.classList.toggle('open');btn.setAttribute('aria-expanded',open?'true':'false');
- if(open)plTrack('play_next_open',{game:SLUG});});
-document.querySelectorAll('.pl-mail').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();location.href='mailto:'+['muse0n','outlook.com'].join('@');});});
-panel.querySelectorAll('a.pl-next-link').forEach(function(a){a.addEventListener('click',function(){
- plTrack('play_next_click',{game:SLUG,next:a.getAttribute('data-next')});});});
-})();</script>
+
+
+<script id="pl-live-boot">(function(){var l=0;function go(){if(l)return;l=1;var s=document.createElement('script');s.src='../shared/pl-live.js';s.dataset.slug='memory-pairs';document.body.appendChild(s);}
+if(!window.plShare)window.plShare=function(o){(window.__plShareQ=window.__plShareQ||[]).push(o);go();};
+var zh=false;try{var v=localStorage.getItem('playloop_lang');zh=v?v==='zh':/^zh/i.test(navigator.language||'');}catch(e){}
+var b=document.createElement('button');b.id='plFbBtn';b.type='button';b.textContent='\uD83D\uDCAC '+(zh?'\u53CD\u9988':'Feedback');
+b.style.cssText='position:fixed;left:6px;top:50%;transform:translateY(-50%);z-index:99990;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:rgba(20,16,34,.82);color:#fff;font:700 14px system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.35)';
+b.onclick=function(){window.__plFbOpen=1;go();};
+(document.body||document.documentElement).appendChild(b);
+['pointerdown','keydown','touchstart'].forEach(function(n){addEventListener(n,go,{once:true,passive:true});});
+if(window.requestIdleCallback)requestIdleCallback(go,{timeout:1500});else setTimeout(go,1200);})();</script>
 </body></html>
