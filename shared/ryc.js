@@ -31,7 +31,7 @@ if(this.ac.state==="suspended")this.ac.resume();
 audioTick(h){if(!this.ac)return;const on=RYC_ON&&!__C.S.muted&&h.phase==="flying"&&h.status==="flying";
 const g=on?0.05+0.16*h.throttle:0,t=this.ac.currentTime;
 try{this.noiseGain.gain.setTargetAtTime(g,t,0.12);this.oscGain.gain.setTargetAtTime(g*0.35,t,0.12);}catch(e){}},
-say(k){if(!RYC_ON){this.lastSayBlocked='ryc0';return;}if(__C.S.muted){this.lastSayBlocked='muted';return;}try{const f=(__C.LANG==="zh"?"zh-":"")+k+".mp3";
+say(k){if(!RYC_ON){this.lastSayBlocked='ryc0';return;}if(__C.S.muted){this.lastSayBlocked='muted';return;}delete this.lastSayBlocked;try{const f=(__C.LANG==="zh"?"zh-":"")+k+".mp3";
 if(!this.voice[f]){this.voice[f]=new Audio("audio/"+f);this.voice[f].preload="auto";}
 const a=this.voice[f];a.currentTime=0;a.volume=.9;a.play().catch(()=>{});}catch(e){}},
 music(){ /* procedural score: string pad + arp + drums, intensity by altitude */
